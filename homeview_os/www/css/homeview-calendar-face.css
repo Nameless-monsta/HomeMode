@@ -1,0 +1,20 @@
+/* Calendar face — a single layered date composition, including landscape. */
+.hv-calendar-face {position:absolute;inset:0;top:0;right:0;bottom:0;left:0;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hv-cal-unit)*4.4) calc(var(--hv-cal-unit)*6);font-size:calc(var(--hv-cal-unit)*3.3);overflow:hidden}
+.hv-calendar-face header {display:flex;align-items:center;justify-content:space-between;font-weight:600;padding-bottom:calc(var(--hv-cal-unit)*2.4);flex:none}
+.hv-calendar-face button {font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.hv-calendar-face button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.hv-cal-month {position:relative;flex:1;min-height:0;display:flex;flex-direction:column;isolation:isolate}
+.hv-cal-big {position:absolute;z-index:0;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:calc(var(--hv-cal-unit)*71);font-weight:var(--hv-cal-weight);letter-spacing:-.085em;line-height:.9;opacity:.26;transform:translateY(5%)}
+.hv-cal-week,.hv-cal-grid {position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;align-items:center}
+.hv-cal-week {opacity:.77;font-size:calc(var(--hv-cal-unit)*3.1);font-weight:600;height:12%;flex:none}
+.hv-cal-grid {flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));font-size:calc(var(--hv-cal-unit)*4.2);font-variant-numeric:tabular-nums;gap:2px}
+.hv-cal-day {position:relative;display:flex;align-items:center;justify-content:center;height:100%;min-width:0;font-weight:500}
+.hv-cal-day.adjacent {opacity:.35}
+.hv-cal-day.today span {display:flex;align-items:center;justify-content:center;width:1.78em;height:1.78em;border-radius:50%;background:var(--hv-cal-ink);color:var(--hv-cal-paper);font-weight:750}
+.hv-cal-day i {position:absolute;bottom:3%;height:.13em;width:.13em;border-radius:50%;background:currentColor}
+
+/* Date-only layouts share the original month's live date and palette. */
+.hv-calendar-face.hf-cal-date-only {padding:calc(var(--hv-cal-unit)*6);font-size:calc(var(--hv-cal-unit)*5)}
+.hv-calendar-face.hf-cal-date-only header{padding-bottom:0}
+.hv-calendar-face .hf-cal-date-number{display:flex;flex:1;align-items:center;justify-content:center;width:100%;font-size:calc(var(--hv-cal-unit)*70);font-weight:var(--hv-cal-weight);letter-spacing:-.085em;line-height:.9}
+.hv-calendar-face.hf-cal-serif .hf-cal-date-number,.hv-calendar-face.hf-cal-serif .hv-cal-big{font-family:Georgia,"Times New Roman",serif;font-weight:400}

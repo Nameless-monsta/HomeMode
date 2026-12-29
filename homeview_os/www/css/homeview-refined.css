@@ -1,0 +1,181 @@
+/* HomeMode: shared neutral surfaces, restrained functional colour and Inter. */
+:root {
+  --hv-neutral-bg:#f0f1f3;
+  --hv-neutral-card:#fafafb;
+  --hv-neutral-ink:#1d2025;
+  --hv-neutral-muted:#626771;
+  --hv-neutral-rule:#d9dadd;
+  --hv-neutral-fill:#e5e6e9;
+  --hv-functional-blue:#256990;
+  --hv-destructive:#b52c37;
+}
+html.hv-dark {
+  --hv-neutral-bg:#17181b;
+  --hv-neutral-card:#25262a;
+  --hv-neutral-ink:#f0f1f3;
+  --hv-neutral-muted:#b4b7be;
+  --hv-neutral-rule:#3c3e43;
+  --hv-neutral-fill:#36383d;
+  --hv-functional-blue:#4c9bc8;
+  --hv-destructive:#c8343d;
+}
+body,.st.hv-settings-shell {font-family:Inter,system-ui,sans-serif}
+
+/* Settings: no wallpaper tint, scrolling search, consistent control geometry. */
+.st.hv-settings-shell,html.hv-dark .st.hv-settings-shell {
+  --system-grouped-background:var(--hv-neutral-bg);
+  --secondary-system-grouped-background:var(--hv-neutral-card);
+  --label:var(--hv-neutral-ink);
+  --secondary-label:var(--hv-neutral-muted);
+  --separator:var(--hv-neutral-rule);
+  --system-fill:var(--hv-neutral-fill);
+  --secondary-system-fill:var(--hv-neutral-fill);
+  --tertiary-system-fill:var(--hv-neutral-fill);
+  --system-blue:var(--hv-functional-blue);
+  --system-red:var(--hv-destructive);
+  --hv-settings-header:color-mix(in srgb,var(--hv-neutral-bg) 92%,transparent);
+  --hv-settings-header-clear:transparent;
+  --hv-settings-glass:color-mix(in srgb,var(--hv-neutral-card) 85%,transparent);
+  --hv-settings-gap:18px;--hv-settings-radius:16px;
+}
+.st.hv-settings-shell .st-in{max-width:640px}
+.st.hv-settings-shell .st-search{height:44px;border-radius:15px;gap:9px;padding:0 13px}
+.st.hv-settings-shell .st-search input{font-size:16px}
+.st .hv-settings-search-dock{position:static;margin:2px 0 18px}
+.st.hv-settings-shell .st-srow,.st.hv-settings-shell .st-line{min-height:52px}
+.st.hv-settings-shell .st-card,.st.hv-settings-shell .st-sgroup{box-shadow:none}
+.st.hv-settings-shell .st-ic,html.hv-dark .st.hv-settings-shell .st-ic{width:30px;height:30px;flex-basis:30px;border-radius:9px;background:color-mix(in srgb,var(--hv-icon-accent,#66717d) 22%,var(--hv-neutral-card));color:color-mix(in srgb,var(--hv-icon-accent,#66717d) 72%,var(--hv-neutral-ink))}
+.st.hv-settings-shell .st-ic svg{width:19px;height:19px}
+.st .hv-account-hero{padding:24px 0 22px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.st .hv-account-hero .hv-profile-avatar{width:82px;height:82px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.st .hv-account-hero h3{margin:12px 0 0;text-align:center}
+.st .hv-app-choice{padding:3px;gap:3px;border-radius:12px;background:var(--hv-neutral-fill);border:0}
+.st .hv-app-choice button{border:0;min-height:35px;border-radius:9px;font-family:Inter,system-ui,sans-serif}
+.st .hv-app-choice button[aria-pressed=true]{background:var(--hv-neutral-card);color:var(--hv-neutral-ink);box-shadow:0 1px 3px #00000020}
+.st .hv-reset-entry{margin-top:24px}
+.st .hv-reset-entry button,.st .hv-reset-actions .hv-reset-danger{width:100%;min-height:50px;border:0;border-radius:15px;background:var(--hv-destructive);color:white!important;font:600 16px/1.25 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.st .hv-reset-entry button:active,.st .hv-reset-actions .hv-reset-danger:active{filter:brightness(.88)}
+.st .hv-reset-actions .hv-reset-danger:disabled{opacity:.55;cursor:wait}
+.st .hv-setting-device{display:flex;align-items:center;text-align:start;gap:10px;border:0;background:transparent;color:var(--hv-neutral-ink);width:100%;min-height:52px;font:inherit;padding:10px 14px 10px 0;cursor:pointer}
+.st .hv-setting-device>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.st .hv-setting-device small{color:var(--hv-neutral-muted);font-size:13px}
+.st .hv-setting-device svg{color:var(--hv-neutral-muted);flex:none}
+.st .hv-settings-device-add{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 0}
+.st .hv-settings-device-add select{flex:1;min-width:0;border:0;border-radius:11px;background:var(--hv-neutral-fill);color:var(--hv-neutral-ink);padding:10px;font:inherit;font-size:14px}
+.st .hv-settings-device-add button{background:var(--hv-functional-blue);color:#fff;border:0;border-radius:11px;padding:10px 15px;font:inherit}
+
+/* Same .hv-device-surface and header as the light/climate detail. */
+.hv-fan-full .hv-device-surface{background:#292c31;color:#f0f1f3}
+.hv-fan-full .hv-device-title{text-shadow:none}
+.hv-shared-fan-body{position:absolute;inset:13% 3% 8%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:8px 0 20px;font:400 clamp(14px,1.8vmin,18px)/1.4 Inter,system-ui,sans-serif;--fan-card:#3b3e44;--fan-fill:#4a4d54;--fan-accent:#8acbe0;--fan-muted:#b7bbc3;color:#f1f2f5}
+.hv-fan-primary{display:grid;grid-template-columns:minmax(130px,1fr) minmax(190px,1.5fr);gap:clamp(12px,3vw,34px);align-items:start;max-width:850px;margin:auto}
+.hv-fan-static{display:grid;place-items:center;width:110px;height:110px;background:var(--fan-fill);border-radius:30px;color:var(--fan-accent)}
+.hv-fan-controls{display:grid;gap:8px;min-width:0}
+.hv-fan-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.hv-fan-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--fan-card);color:#e8e9ec;border:1px solid #ffffff12;border-radius:17px;font:inherit;font-size:13px;min-height:81px;padding:10px 5px;cursor:pointer}
+.hv-fan-button[aria-pressed=true]{color:var(--fan-accent);background:#434a50}
+.hv-fan-button:disabled,.hv-fan-switch-row:disabled,.hv-fan-setting:has(:disabled){opacity:.5}
+.hv-fan-switch-row,.hv-fan-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;width:100%;background:var(--fan-card);border:0;border-radius:13px;padding:10px 12px;color:inherit;font:inherit;text-align:start}
+.hv-fan-switch-row i{display:block;position:relative;width:42px;height:25px;border-radius:999px;background:#5f6269;flex:none}
+.hv-fan-switch-row i:before{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#f1f2f3;transition:transform .18s}
+.hv-fan-switch-row[aria-checked=true] i{background:#287c95}
+.hv-fan-switch-row[aria-checked=true] i:before{transform:translateX(17px)}
+.hv-fan-setting select{min-width:0;max-width:56%;background:var(--fan-fill);border:0;border-radius:8px;color:inherit;font:inherit;padding:7px 6px}
+.hv-fan-range{display:grid;grid-template-columns:1fr auto}
+.hv-fan-range output{color:var(--fan-muted);font-variant-numeric:tabular-nums}
+.hv-fan-range input{grid-column:1/-1;width:100%;accent-color:var(--fan-accent)}
+.hv-fan-sensors,.hv-fan-history,.hv-fan-mapping{max-width:850px;margin:18px auto 0}
+.hv-fan-sensors h3,.hv-fan-history h3,.hv-fan-mapping h3{font-size:14px;font-weight:500;color:var(--fan-muted);margin:0 0 8px}
+.hv-fan-sensors>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.hv-fan-reading{display:flex;flex-direction:column;gap:5px;background:var(--fan-card);color:inherit;border:0;border-radius:13px;padding:11px;text-align:start;font:inherit}
+.hv-fan-reading span{color:var(--fan-muted);font-size:12px}.hv-fan-reading strong{font-size:17px;overflow-wrap:anywhere}
+.hv-fan-map-link{display:block;margin:16px auto 0;background:var(--fan-card);border:0;color:var(--fan-accent);font:inherit;font-weight:500;border-radius:13px;padding:11px 18px;min-height:44px}
+.hv-fan-mapping{display:grid;gap:6px}.hv-fan-history p{margin:0}
+.hv-shared-fan-feedback{position:absolute;bottom:2%;left:5%;right:5%;text-align:center;font-size:13px;color:#d3d5da;pointer-events:none}
+@media(max-width:520px){.hv-fan-primary{grid-template-columns:minmax(0,1fr)}.hv-fan-speed{min-height:0}.hv-fan-level{height:180px;width:105px}.hv-shared-fan-body{inset:13% 5% 8%}}
+@media(prefers-reduced-motion:reduce){.hv-fan-level-fill,.hv-fan-switch-row i:before{transition:none}}
+
+/* Appliance faces share Settings materials rather than brand-specific wallpaper shades. */
+
+/* 0.7.0: HomeMode's neutral materials with vivid semantic settings accents.
+   Scoped here so appliances and the user's selected global theme aren't recoloured. */
+.st.hv-settings-shell{
+  --hv-neutral-bg:#f1f2f5;--hv-neutral-card:#ffffff;--hv-neutral-ink:#17191d;
+  --hv-neutral-muted:#777b84;--hv-neutral-rule:#dcdde2;--hv-neutral-fill:#e6e7eb;
+  --hv-destructive:#e13838;--hv-settings-gap:14px;--hv-settings-radius:20px;
+}
+html.hv-dark .st.hv-settings-shell{
+  --hv-neutral-bg:#151619;--hv-neutral-card:#26272c;--hv-neutral-ink:#f4f4f6;
+  --hv-neutral-muted:#b3b5bc;--hv-neutral-rule:#404147;--hv-neutral-fill:#3b3c43;
+  --hv-destructive:#ff6969;--hv-settings-gap:14px;--hv-settings-radius:20px;
+}
+.st.hv-settings-shell .st-srow,.st.hv-settings-shell .hv-profile-nav{min-height:57px;padding:10px 17px;gap:13px}
+.st.hv-settings-shell .st-line{min-height:max(52px,var(--hv-row-min,52px));gap:11px;padding-top:8px;padding-bottom:8px}
+.st.hv-settings-shell .st-srow+.st-srow:before{left:65px;opacity:.9}
+.st.hv-settings-shell .st-srow .st-ic,html.hv-dark .st.hv-settings-shell .st-srow .st-ic{
+  width:34px;height:34px;flex-basis:34px;border-radius:10px;
+  background:var(--hv-icon-accent,#68717f);color:white;box-shadow:inset 0 1px 1px #ffffff30;
+}
+.st.hv-settings-shell .st-srow .st-ic svg{width:21px;height:21px}
+.st.hv-settings-shell .st-line .st-ic{width:32px;height:32px;flex-basis:32px;border-radius:10px;
+  background:color-mix(in srgb,var(--hv-icon-accent,#68717f) 14%,var(--hv-neutral-card));color:var(--hv-icon-accent,#68717f)}
+html.hv-dark .st.hv-settings-shell .st-line .st-ic{color:color-mix(in srgb,var(--hv-icon-accent,#68717f) 75%,white)}
+.st.hv-settings-shell .st-search{height:42px;border-radius:14px}
+.st.hv-settings-shell .hv-settings-header{background:linear-gradient(to bottom,var(--hv-neutral-bg) 0%,color-mix(in srgb,var(--hv-neutral-bg) 87%,transparent) 58%,transparent 100%);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.st .hv-reset-entry{margin-top:14px}
+.st.hv-settings-shell .hv-reset-entry button{
+  min-height:54px;border-radius:20px;background:var(--hv-neutral-card);color:var(--hv-destructive)!important;
+  font-weight:500;box-shadow:none;text-align:center;padding:12px 14px;
+}
+.st.hv-settings-shell .hv-reset-actions .hv-reset-danger{background:var(--hv-destructive);color:white!important}
+.st.hv-settings-shell .st-sw.hv-toggle{appearance:none;-webkit-appearance:none;width:54px;flex-basis:54px;border:0;box-shadow:none}
+.st.hv-settings-shell .hv-toggle-track{width:46px;height:27px;background:#d3d5da;border-radius:999px}
+html.hv-dark .st.hv-settings-shell .hv-toggle-track{background:#52545b}
+.st.hv-settings-shell .hv-toggle.on .hv-toggle-track{background:#22b965}
+.st.hv-settings-shell .hv-toggle-track i{width:21px;height:21px;left:3px;top:3px;box-shadow:0 1px 3px #0003}
+.st.hv-settings-shell .hv-toggle.on .hv-toggle-track i{transform:translateX(19px)}
+.st.hv-settings-shell .hv-app-choice{padding:2px;gap:0;max-width:58%;border-radius:999px;background:var(--hv-neutral-fill)}
+.st.hv-settings-shell .hv-app-choice button{min-width:0;min-height:30px;border-radius:999px;font-size:12px;font-weight:500;padding:4px 9px;box-shadow:none;transition:background .2s,color .2s}
+.st.hv-settings-shell .hv-app-choice button[aria-pressed=true]{background:var(--hv-neutral-card);color:var(--hv-neutral-ink);box-shadow:0 1px 2px #00000018}
+.st.hv-settings-shell .hv-app-choice button:focus-visible,.st.hv-settings-shell .hv-toggle:focus-visible{outline:2px solid #167ee6;outline-offset:2px}
+
+/* Glass: eliminate UA button bevels and rectangular inherited icon highlights.
+   Neutral transparency derives its colour from the face beneath it. */
+.hs .hs-person:focus-visible{outline:2px solid #e2e7ed;outline-offset:3px}
+.hs .hs-sheet{background:rgba(24,26,31,.12);box-shadow:inset 0 0 0 1px #ffffff25,inset 0 1px 4px #ffffff20,0 12px 38px #00000016;-webkit-backdrop-filter:blur(24px) saturate(1.12);backdrop-filter:blur(24px) saturate(1.12)}
+.hs .hs-sheet:before{display:none}
+.hs .hs-person{appearance:none;-webkit-appearance:none;border:0;box-shadow:none;background:rgba(255,255,255,.48);overflow:hidden}
+.hs .hs-cell .hs-icon{border-radius:24%;box-shadow:none!important;border:0;isolation:isolate}
+.hs .hs-cell .hs-icon.art{background:none;box-shadow:none!important}
+html.flat .hs .hs-sheet,html.classic .hs .hs-sheet,html.style-flat .hs .hs-sheet{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background-color:#34363c!important;background-image:var(--hv-launch-wall,none)!important;
+  background-position:center;background-size:cover;box-shadow:none
+}
+@media(prefers-reduced-transparency:reduce){ .hs .hs-sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:#34363c}}
+
+.st.hv-settings-shell .hv-reset-entry{padding-bottom:20px}
+.st.hv-settings-shell [data-page] .st-ic:not(.st-ic-img){background:var(--tone,var(--hv-icon-accent,#086cd7))!important;color:white!important;opacity:1;filter:none;mix-blend-mode:normal}
+.st .st-ic svg.hv-setting-glyph{fill:none;stroke:currentColor}
+/* Legacy galleries kept the ring invisible; the focused face editor (and its
+   transition ghost) must always show its independent preview outline. */
+.fx:not(.hf-focused-editor) .fx-ring{border:none!important;box-shadow:none!important}
+.st [data-page="about"]{--tone:#0879dc}
+.st [data-page="home"]{--tone:#0879dc}
+.st [data-page="softwareUpdate"]{--tone:#008462}
+.st [data-page="restartDisplay"]{--tone:#008462}
+.st [data-page="release"]{--tone:#814ddd}
+.st [data-page="voice"]{--tone:#814ddd}
+.st [data-page="mediaContinuity"]{--tone:#1168ec}
+.st [data-page="connectivity"]{--tone:#1168ec}
+.st [data-page="legal"]{--tone:#5061bd}
+.st [data-page="inventory"]{--tone:#5061bd}
+.st [data-page="performance"]{--tone:#be500e}
+.st [data-page="deviceControls"]{--tone:#be500e}
+.st [data-page="language"]{--tone:#007f99}
+
+.hv-shared-fan-body>[hidden]{display:none!important}
+.hv-shared-fan-body .hv-fan-primary{display:block}
+
+.hv-light-full .hv-device-options:not(.hv-light-colour){width:clamp(42px,8vmin,84px);height:clamp(42px,8vmin,84px);display:grid;place-items:center;padding:0}
+.hv-ap-page .hv-ap-body{box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.hv-w-swirl,.hv-vac-3d,.hv-w-glass{animation:none!important}}

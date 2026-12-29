@@ -1,0 +1,86 @@
+/* Control Center: layout, materials, legacy compatibility and overlay hooks. */
+/* ---------- Control Center ---------- */
+.cc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 50; }
+.cc-back { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* no blur on old iPads (classic / flat): a solid dim instead, dark enough that a bright photo face doesn't show through */
+html.flat .cc-back, html.classic .cc-back { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0,0,0,.78); }
+.cc-body { position: absolute; left: 0; top: 0; width: 100%; height: 100%; color: #fff; }
+.cc-head { position: absolute; white-space: nowrap; }
+.ccg { position: absolute; background: rgba(44,44,46,.36);  /* neutral glass (A-CO-06) */ -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow: inset 0 1.2px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.05); overflow: hidden; }
+html.flat .ccg { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(44,44,46,.82); }
+.ccg.round { border-radius: 50%; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; }
+.ccg.btn:active { background: rgba(255,255,255,.3); }
+.np-art, .np-t, .np-bar, .np-b { position: absolute; }
+.np-art { background: rgba(255,255,255,.14); /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; }
+.np-t { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-orient: vertical; flex-direction: column; /* oldflex */-webkit-box-pack: center; justify-content: center; }
+.np-bar { border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+.np-bar i { display: block; height: 100%; background: #fff; }
+.np-b { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; }
+.cc .slider { -webkit-transition: -webkit-transform .15s; transition: transform .15s; }
+.cc .slider.touch { -webkit-transform: scaleX(1.04); transform: scaleX(1.04); }
+.sl-fill { position: absolute; left: 0; bottom: 0; width: 100%; background: #fff; }
+.sl-g { position: absolute; left: 0; width: 100%; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-pack: center; justify-content: center; }
+.cc-row { position: absolute; }
+.cc-line { /* oldflex */display: -webkit-box; display: flex; }
+.ccg.acc { position: relative; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; box-sizing: border-box; }
+.ccg.acc.on { background: rgba(255,255,255,.9); color: #000; }
+.ccg.scene { position: relative; /* oldflex */display: -webkit-inline-box; display: inline-flex; /* oldflex */-webkit-box-align: center; align-items: center; }
+
+.np-art { overflow: hidden; }
+.np-art svg { position: absolute; }
+html.oldflex .ccg.acc > span + span { -webkit-box-flex: 1; width: 0; }
+html.ccopen .lic-note { display: none; }
+html.style-flat .cc-back { background: rgba(0,0,0,.8) !important; }
+html.style-flat .ccg { background: #2C2C2E !important; }
+/* Control Center's AirPlay button on Now Playing (js/homeview-control-center.js) */
+.np-air { position: absolute; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; color: #fff; opacity: .9; cursor: pointer; }
+
+html.classic .ccg, html.classic .cc-back { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+html.oldflex .ccg.acc > span, html.oldflex .ccg.scene > span { display: block; }
+.cc .cc-profile {display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid #ffffff36;border-radius:999px;color:#fff;font:inherit;font-size:clamp(11px,1.5vw,18px);text-align:left;cursor:pointer;}
+.cc .cc-avatar {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;overflow:hidden;background:#435762;}
+.cc .cc-profile .ell {min-width:0;}
+.cc button.acc {font:inherit;color:inherit;border:1px solid #ffffff26;cursor:pointer;}
+.cc button.acc.on {color:#182329;}
+html.ccopen .de-pill { display: none !important; }
+.cc-edit-trigger {position:absolute;background:transparent;border:0;color:inherit;text-align:left;font-weight:600;font-size:clamp(13px,1.7vmin,20px);cursor:pointer;text-decoration:underline;text-underline-offset:3px;z-index:2;}
+.ccg.acc:disabled {opacity:.58;cursor:default;}
+.ccg.round.btn {color:inherit;cursor:pointer;}
+/* Direct arrangement on the actual panel; no separate up/down settings list. */
+.cc-edit-trigger {text-decoration:none;font-weight:600;}
+.hv-cc-toolbar{position:absolute;top:1%;left:50%;transform:translateX(-50%);width:min(90%,650px);display:flex;align-items:center;justify-content:space-between;z-index:8;pointer-events:none}
+.hv-cc-toolbar:empty{display:none}.hv-cc-toolbar button,.hv-cc-gallery header button{pointer-events:auto;border:1px solid #ffffff38;background:#344550b8;border-radius:99px;color:#fff;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.hv-cc-toolbar span{font-size:clamp(12px,2.2vmin,19px);font-weight:600}
+.hv-cc-editing .np,.hv-cc-editing .slider,.hv-cc-editing .cc-profile{opacity:.45;pointer-events:none}
+.ccg.hv-cc-empty{border:1px dashed #ffffff75;background:#ffffff12;color:#fff;justify-content:center;gap:8px}
+.ccg.hv-cc-selected{outline:2px solid #f4f7fc;outline-offset:3px}
+.ccg.hv-cc-drag{z-index:12;box-shadow:0 12px 40px #0008;opacity:.92}
+.hv-cc-remove{position:absolute;z-index:14;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#f5fbffdf,#9cb4c2ab);color:#162b3c;border:1px solid #fff9;box-shadow:0 4px 12px #0006,inset 0 1px 1px #fff;backdrop-filter:blur(18px);font-size:23px;padding:0;line-height:1;cursor:pointer}
+.hv-cc-remove[hidden]{display:none}
+.hv-cc-gallery{position:absolute;top:12%;bottom:7%;left:50%;transform:translateX(-50%);width:min(86%,680px);padding:18px;box-sizing:border-box;z-index:20;background:linear-gradient(145deg,#384b57f5,#18242ef5);backdrop-filter:blur(30px);border:1px solid #ffffff35;border-radius:26px;overflow:auto;color:#fff;box-shadow:0 20px 70px #0008}
+.hv-cc-gallery header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hv-cc-gallery input{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:15px;border:1px solid #ffffff30;color:white;background:#ffffff10;font:inherit}
+.hv-cc-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:12px}
+.hv-cc-candidate{padding:14px 7px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:80px;color:white;background:#ffffff10;border:1px solid #ffffff18;border-radius:16px;font:inherit;font-size:13px;overflow-wrap:anywhere}
+.ccg.hv-cc-placeholder{opacity:.24;outline:2px dashed #ffffffb0;outline-offset:2px}
+.ccg.hv-cc-drag{pointer-events:none;opacity:1;z-index:15;will-change:transform}
+.hv-cc-remove>span{display:block;font-size:0;width:42%;height:2.5px;border-radius:3px;background:currentColor}
+.hv-cc-editing .ccg[data-cc-group=core]{opacity:1;pointer-events:auto}
+.hv-cc-core-add{display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:22px;gap:8px;color:white;font:inherit}
+.hv-cc-editing .ccg.hv-cc-placeholder{opacity:.24}
+
+/* 0.7.0: subdued glass, no browser-default bevel. */
+html:not(.flat):not(.classic):not(.style-flat) .cc-back{background:rgba(15,17,22,.19);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.cc .ccg{appearance:none;-webkit-appearance:none;border:0;box-shadow:inset 0 0 0 1px #ffffff19,inset 0 1px 2px #ffffff13,0 3px 12px #0000000c}
+.cc .ccg.round.btn:not(.hv-cc-empty){background:rgba(24,26,31,.24);border:0;box-shadow:inset 0 0 0 1px #ffffff19,inset 0 1px 2px #ffffff18}
+.cc .ccg.round.btn:not(.hv-cc-empty):active{background:rgba(255,255,255,.23)}
+.cc .ccg.hv-cc-empty{border:1px dashed #ffffff75}
+html.flat .cc .ccg.round.btn,html.classic .cc .ccg.round.btn,html.style-flat .cc .ccg.round.btn{background:#34353a}
+.cc .ccg:focus-visible{outline:2px solid #e2e7ed;outline-offset:3px}
+
+@media(prefers-reduced-transparency:reduce){.cc .ccg{backdrop-filter:none;-webkit-backdrop-filter:none;background:#34363c}}
+
+/* The Control Centre's manual Night Mode control follows the established quick-control geometry. */.cc .ccg.round.btn.on { background: rgba(255,255,255,.9); color: #000; }
+html.flat .cc .ccg.round.btn.on, html.classic .cc .ccg.round.btn.on, html.style-flat .cc .ccg.round.btn.on { background: #ff7968; color: #14181c; }

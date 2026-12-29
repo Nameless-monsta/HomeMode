@@ -1,0 +1,14 @@
+/* Apply a red-only palette to the display's visible layers. Built-in CSS filters
+   avoid SVG fragment references and preserve the current clock/face and all touch controls.
+   The initial low brightness prevents clipping before saturation. */
+html.night-mode #stage,
+html.night-mode #voice-satellite-ui,
+html.night-mode #hv-launch,
+html.night-mode .de-root,
+html.night-mode #rw-iconsheet {
+  -webkit-filter: grayscale(1) brightness(.14) sepia(1) hue-rotate(-40deg) saturate(20) brightness(.55);
+  filter: grayscale(1) brightness(.14) sepia(1) hue-rotate(-40deg) saturate(20) brightness(.55);
+  -webkit-filter: grayscale(1) brightness(.14) sepia(1) hue-rotate(-40deg) saturate(20) brightness(var(--nm-brightness, .55));
+  filter: grayscale(1) brightness(.14) sepia(1) hue-rotate(-40deg) saturate(20) brightness(var(--nm-brightness, .55));
+}
+html.night-mode #hv-launch { background: #000; }

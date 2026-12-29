@@ -1,0 +1,1 @@
+User-supplied iclarified-homeview-2026-wallpapers.zip. JPEG images copied unmodified, with shortened filenames. The archive also included redundant PNG versions and macOS metadata; omitted to reduce package size. thumb/ contains 340×240 JPEG previews. Names displayed in HomeView settings are local descriptive labels. No runtime external URLs.

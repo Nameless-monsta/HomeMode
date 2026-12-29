@@ -1,0 +1,98 @@
+/* Rehome Web: Settings → Photos (js/photos-import.js) and Intercom between displays (js/displays.js).
+   Normal flexbox here; tools/oldflex.py adds the 2009 fallbacks for iOS 5–8. */
+
+/* ---------- Settings → Photos ---------- */
+.phx-grid { font-size: 0; line-height: 0; }
+.phx-tile { position: relative; display: inline-block; vertical-align: top; overflow: hidden; background: #CEDDE6; }
+.phx-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.phx-del { position: absolute; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+.phx-confirm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; background: rgba(0,0,0,.45); cursor: pointer; }
+.phx-confirm span { display: block; background: #FF3B30; color: #fff; font-weight: 600; line-height: 1.2; }
+/* The add choices: full-width button rows (76 pt). No tap highlight, focus ring or halo: the old 200px font in the file field
+   gave iOS's photo menu an outsized, round highlight. The field stays a transparent box exactly over its row (never
+   display:none), so the tap reaches it natively from iOS 6 to 17. A grey press shows instead, as iPadOS Settings does. */
+.phx-choice { position: relative; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.phx-choice:active { background: rgba(0,0,0,.07); }
+.phx-choice.phx-dim { opacity: .45; }
+.phx-choice.phx-dim:active { background: transparent; }
+.phx-ct { display: block; /* oldflex */-webkit-box-flex: 1; flex: 1; min-width: 0; }
+.phx-t { display: block; color: #000; }
+.phx-s { display: block; color: #8A8A8E; }
+.phx-chev { display: block; /* oldflex */-webkit-box-flex: 0; flex: none; }
+.phx-file { position: absolute; left: 0; top: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; opacity: 0;
+  font-size: 16px; line-height: 1; color: transparent; background: transparent; overflow: hidden; cursor: pointer;
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: rgba(0,0,0,0); box-shadow: none; }
+.phx-file:focus, .phx-file:active { outline: 0; box-shadow: none; }
+.phx-file::-webkit-file-upload-button { -webkit-appearance: none; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; font-size: 16px; cursor: pointer; }
+.phx-why { -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.phx-wi { display: block; /* oldflex */-webkit-box-flex: 0; flex: none; }
+.phx-wt { display: block; /* oldflex */-webkit-box-flex: 1; flex: 1; min-width: 0; color: #000; line-height: 1.3; white-space: normal; }
+.phx-bar { display: block; background: #E5E5EA; overflow: hidden; }
+.phx-bar i { display: block; height: 100%; width: 0; background: #007AFF; -webkit-transition: width .2s; transition: width .2s; }
+html.oldflex .phx-ct, html.oldflex .phx-wt { width: 0; }
+
+/* The Photos face's "Add Photo Here" (a real home with no photos yet): Deep Slate, a glass capsule with a plus. */
+.phx-prompt { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #2D4051;
+  background-image: -webkit-linear-gradient(top, #4F6A7E, #2D4051 70%); background-image: linear-gradient(to bottom, #4F6A7E, #2D4051 70%); }
+.phx-phit { position: absolute; text-align: center; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.phx-psub { text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+.phx-pbtn { display: inline-block; /* oldflex */display: -webkit-inline-box; display: inline-flex; /* oldflex */-webkit-box-align: center; align-items: center; box-sizing: border-box; vertical-align: top;
+  color: #fff; font-weight: 600; white-space: nowrap; background: rgba(32,48,62,.72); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 10px 30px rgba(0,0,0,.25);
+  -webkit-transition: -webkit-transform .2s, background .2s; transition: transform .2s, background .2s; }
+html:not(.flat) .phx-pbtn { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+.phx-phit:active .phx-pbtn { background: rgba(60,82,100,.85); -webkit-transform: scale(.97); transform: scale(.97); }
+.phx-pplus { display: block; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; /* oldflex */-webkit-box-flex: 0; flex: none; border-radius: 50%; background: #fff; color: #2D4051; }
+.phx-plab { display: block; }
+.phx-psub { display: block; color: rgba(255,255,255,.78); }
+html.oldflex .phx-pplus > svg { display: block; }
+.phx-sheet .st-qr { border: 1px solid #CEDDE6; }
+[data-phalbum], [data-phopen], [data-phup], [data-phuse], [data-phphone], [data-phchoice] { cursor: pointer; }
+
+/* ---------- Intercom ---------- */
+.dsp-page { background: rgb(18,18,18) !important; color: #fff; }
+.dsp-talk { position: absolute; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-orient: vertical; flex-direction: column; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: start; justify-content: flex-start; }
+.dsp-disc { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; border-radius: 50%; color: #fff; cursor: pointer;
+  background: #F57314; background-image: -webkit-linear-gradient(top, rgb(255,168,51), rgb(245,115,20)); background-image: linear-gradient(to bottom, rgb(255,168,51), rgb(245,115,20));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.28); -webkit-transition: -webkit-transform .3s cubic-bezier(.3,1.4,.5,1), box-shadow .3s; transition: transform .3s cubic-bezier(.3,1.4,.5,1), box-shadow .3s;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.dsp-disc.on { background: #FF3B30; background-image: -webkit-linear-gradient(top, rgb(255,107,92), rgb(255,59,48)); background-image: linear-gradient(to bottom, rgb(255,107,92), rgb(255,59,48));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.28), 0 0 80px rgba(255,59,48,.7); -webkit-transform: scale(1.08); transform: scale(1.08); }
+.dsp-lab { display: block; font-weight: 600; text-align: center; white-space: nowrap; }
+.dsp-list { position: absolute; }
+.dsp-h { color: rgba(255,255,255,.5); font-weight: 600; }
+.dsp-card { background: rgba(255,255,255,.08); overflow: hidden; }
+.dsp-row { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; box-sizing: border-box; }
+.dsp-ic { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; /* oldflex */-webkit-box-flex: 0; flex: none; background: rgb(245,140,31); color: #fff; }
+.dsp-rt { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-orient: vertical; flex-direction: column; /* oldflex */-webkit-box-flex: 1; flex: 1; min-width: 0; }
+.dsp-rt > span { display: block; font-weight: 500; }
+.dsp-rt > .dsp-dt { color: rgba(255,255,255,.55); font-weight: 400; }
+.dsp-sep { height: 1px; background: rgba(255,255,255,.12); }
+html.hair .dsp-sep { height: .5px; }
+.dsp-note { color: rgba(255,255,255,.5); }
+.dsp-form { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; box-sizing: border-box; margin: 0; background: rgba(255,255,255,.08); }
+.dsp-form input { display: block; /* oldflex */-webkit-box-flex: 1; flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; margin: 0; background: transparent; color: #fff; font-family: inherit; -webkit-appearance: none; appearance: none; }
+.dsp-form input::-webkit-input-placeholder { color: rgba(255,255,255,.4); }
+.dsp-send { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; /* oldflex */-webkit-box-flex: 0; flex: none; border-radius: 50%; background: rgb(245,140,31); color: #fff; cursor: pointer; margin-left: 8px; }
+
+.dsp-seg { position: absolute; /* oldflex */display: -webkit-box; display: flex; padding: 2px; box-sizing: border-box; background: rgba(118,118,128,.24); z-index: 11; }
+.dsp-seg > span { display: block; /* oldflex */-webkit-box-flex: 1; flex: 1; text-align: center; line-height: 36px; border-radius: 9px; color: #fff; font-weight: 500; cursor: pointer; }
+.dsp-seg > span.on { background: rgba(255,255,255,.22); font-weight: 600; }
+.dsp-page.dsp-assist .dsp-talk, .dsp-page.dsp-assist .dsp-list, .dsp-page.dsp-displays .ic-log, .dsp-page.dsp-displays .ic-talk, .dsp-page.dsp-displays .ic-form { display: none; }
+
+/* ---------- the incoming-message banner ---------- */
+.dsp-banner { position: fixed; z-index: 95; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; box-sizing: border-box; color: #fff; background: rgba(40,40,42,.96); cursor: pointer;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35); opacity: 0; -webkit-transform: translate3d(0,-140%,0); transform: translate3d(0,-140%,0); pointer-events: none;
+  -webkit-transition: -webkit-transform .42s cubic-bezier(.2,.9,.25,1), opacity .3s; transition: transform .42s cubic-bezier(.2,.9,.25,1), opacity .3s; font-family: "Inter",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif; }
+html:not(.flat) .dsp-banner { background: rgba(40,40,42,.72); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); }
+.dsp-banner.on { opacity: 1; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); pointer-events: auto; }
+.dsp-bic { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; /* oldflex */-webkit-box-flex: 0; flex: none; background: rgb(245,140,31); color: #fff; }
+.dsp-btx { /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-orient: vertical; flex-direction: column; /* oldflex */-webkit-box-flex: 1; flex: 1; min-width: 0; }
+.dsp-btx > span { display: block; }
+.dsp-bnow { display: block; /* oldflex */-webkit-box-flex: 0; flex: none; color: rgba(255,255,255,.55); margin-left: 10px; align-self: flex-start; }
+
+/* iOS 5–8: the 2009 box model wants block children with a width */
+html.oldflex .dsp-rt, html.oldflex .dsp-btx, html.oldflex .dsp-form input, html.oldflex .dsp-seg > span { width: 0; }
+html.oldflex .dsp-rt, html.oldflex .dsp-btx { -webkit-box-orient: vertical; -webkit-box-align: stretch; }
+html.oldflex .dsp-row > span, html.oldflex .dsp-banner > span, html.oldflex .dsp-form > span, html.oldflex .dsp-ic > svg, html.oldflex .dsp-bic > svg, html.oldflex .dsp-disc > svg, html.oldflex .phx-del > svg { display: block; }
+html.oldflex .dsp-talk { -webkit-box-orient: vertical; -webkit-box-align: center; }
+html.oldflex .dsp-row > .dsp-ic, html.oldflex .dsp-banner > .dsp-bic, html.oldflex .dsp-form > .dsp-send { display: -webkit-box; }

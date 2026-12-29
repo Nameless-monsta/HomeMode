@@ -1,0 +1,6 @@
+# Merge with your existing frontend section in configuration.yaml.
+frontend:
+  extra_module_url:
+    - /local/homemode/icons.js?v=3
+  extra_js_url_es5:
+    - /local/homemode/icons.js?v=3

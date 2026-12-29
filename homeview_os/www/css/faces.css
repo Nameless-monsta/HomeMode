@@ -1,0 +1,399 @@
+/* Rehome Web: the faces beyond the grid ones, the face gallery and the editor (js/faces-extra.js). Positions are inline, in canvas points. */
+
+/* ---------- faces ---------- */
+.xf { background: #000; color: #fff; }
+.xf-fill, .xf-abs, .xf-photo, .xf-dial { position: absolute; left: 0; top: 0; }
+.xf-fill, .xf-photo { width: 100%; height: 100%; }
+.xf-abs { width: 100%; height: 100%; pointer-events: none; }
+.xf-t { position: absolute; white-space: nowrap; overflow: visible; }
+.xf-t.ell { overflow: hidden; text-overflow: ellipsis; }
+.xf-big { -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; }
+.xf-round { font-family: ui-rounded, "SF Pro Rounded", "Inter", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.xf-ic { display: inline-block; vertical-align: -0.1em; }
+.xf-ic .ic, .xf-t .ic, .xf-col .ic { display: inline-block; vertical-align: -0.12em; }
+.xf-disc { position: absolute; border-radius: 50%; }
+.xf-plus { position: absolute; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 .5px 1.5px rgba(0,0,0,.08), inset 0 1px 0 #fff; text-align: center; }
+.xf-plus .ic, .fg-round .ic, .fx-empty i .ic { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); }
+.xf-empty i { position: absolute; }
+.xf-canvas { position: absolute; left: 0; top: 0; display: block; }
+.xf-hands { display: block; }
+.xf-photo { background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; overflow: hidden; }
+.xf-cam { position: absolute; overflow: hidden; background: #111 no-repeat 50% 50%; background-size: cover; }
+.xf-empty { position: absolute; left: 0; text-align: center; color: #fff; }
+.xf-cap { color: #fff; font-weight: 600; text-shadow: 0 0 2px rgba(0,0,0,.2), 0 0 10px rgba(0,0,0,.14); }
+.xf-col { position: absolute; line-height: 1.193; }
+.xf-col > div { display: block; white-space: nowrap; }
+.xf-wx .xf-t { color: #fff; }
+.xf-clouds { position: absolute; left: -10%; top: 0; width: 120%; height: 100%; pointer-events: none; -webkit-animation: xf-drift 240s linear infinite alternate; animation: xf-drift 240s linear infinite alternate; }
+.xf-clouds i { position: absolute; border-radius: 50%; background: -webkit-radial-gradient(center, ellipse, rgba(255,255,255,.6) 0%, rgba(255,255,255,.28) 40%, rgba(255,255,255,0) 70%); background: radial-gradient(ellipse at center, rgba(255,255,255,.6) 0%, rgba(255,255,255,.28) 40%, rgba(255,255,255,0) 70%); }
+@-webkit-keyframes xf-drift { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(-8%,0,0); } }
+@keyframes xf-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-8%,0,0); } }
+html.classic .xf-anim { -webkit-animation: none; animation: none; }
+/* a face that isn't the live one doesn't tick: its CSS animations (second hands, clouds) wait */
+.xf-idle .sweep, .xf-idle .xf-anim, .page.idle .sweep, .page.idle .xf-anim { -webkit-animation-play-state: paused; animation-play-state: paused; }
+
+/* ---------- the gallery ---------- */
+.fg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; color: #fff; }
+.fg-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; }
+.fg-strip, .fg-ui { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.fg-ui { pointer-events: none; z-index: 10; }
+.fg-ui > * { pointer-events: auto; }
+.fg-card { position: absolute; left: 0; top: 0; overflow: hidden; background: #000; -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; -webkit-backface-visibility: hidden; }
+.fg-title { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.fg-btn { position: absolute; cursor: pointer; color: #fff; }
+.fg-glass { background: rgba(255,255,255,.13); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.18), inset 0 0 0 1.5px rgba(255,255,255,.2); }
+.fg-pill { text-align: center; font-weight: 600; white-space: nowrap; }
+.fg-round { border-radius: 50%; }
+.fg-trash { background: rgb(255,59,48); }
+.fg-btn:active { opacity: .7; }
+.fg-layout-rail { position: absolute; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; border-radius: 20px; background: rgba(18,20,26,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.fg-layout-rail::-webkit-scrollbar { display: none; }
+.fg-layout-choice { position: relative; display: block; flex-shrink: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 6px; border: 2px solid transparent; border-radius: 13px; background: rgba(255,255,255,.055); cursor: pointer; color: #8b9bb0; -webkit-appearance: none; appearance: none; }
+.fg-layout-choice[aria-pressed="true"] { color: #dceafb; border-color: #dceafb; background: rgba(112,162,223,.24); box-shadow: 0 0 0 2px rgba(145,190,255,.16); }
+.fg-layout-choice:focus-visible { outline: 2px solid #6eafff; outline-offset: 2px; }
+.fg-layout-choice:active { background: rgba(112,162,223,.35); }
+.fg-layout-diagram { display: block; width: 100%; height: 100%; overflow: visible; }
+.fg-layout-diagram rect { fill: currentColor; }
+.fg-recommendation-name small { display: inline-block; margin-left: 10px; font-size: .72em; color: rgba(255,255,255,.5); }
+html.classic .fg.fg-anim .fg-card, html.classic .fg.fg-anim .fg-ui, html.classic .fg.fg-anim .fg-bg { -webkit-transition: -webkit-transform .42s cubic-bezier(.2,.8,.25,1), opacity .3s ease-out; transition: transform .42s cubic-bezier(.2,.8,.25,1), opacity .3s ease-out; }
+.fg-add { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; z-index: 20; }
+.fg-addtitle { position: absolute; left: 20%; width: 60%; text-align: center; font-weight: 600; }
+.fg-scroll { position: absolute; left: 0; right: 0; bottom: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; }
+.fg-item { display: inline-block; vertical-align: top; position: relative; text-align: center; cursor: pointer; }
+.fg-thumb { position: relative; overflow: hidden; background: #111; -webkit-transform: translateZ(0); transform: translateZ(0); }
+.fg-thumb .face { position: absolute; left: 0; top: 0; }
+.fg-added { position: absolute; background: rgba(0,0,0,.55); font-weight: 600; white-space: nowrap; }
+.fg-name { font-weight: 500; }
+.fg-added .ic, .fx-chk .ic, .fx-pw .ic, .fx-opt .ic, .fx-chip .ic, .fx-auto .ic { display: inline-block; vertical-align: middle; }
+.fx-chk { line-height: inherit; }
+
+/* ---------- the editor ---------- */
+.fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; color: #fff; }
+.fx-card { position: absolute; overflow: hidden; background: #000; -webkit-transform: translateZ(0); transform: translateZ(0); }
+.fx-holder { position: absolute; left: 0; top: 0; -webkit-transform-origin: 0 0; transform-origin: 0 0; pointer-events: none; }
+.fx-ring, .fx-selring, .fx-swring { position: absolute; box-sizing: border-box; border: 3px solid #fff; pointer-events: none; }
+.fx-swring { border-radius: 50%; }
+.fx-ov, .fx-side, .fx-tabs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx-side > *, .fx-tabs > *, .fx-ov > * { pointer-events: auto; }
+.fx-ov > * { pointer-events: none; }
+.fx-tab { position: absolute; text-align: center; font-weight: 600; color: rgba(255,255,255,.45); white-space: nowrap; cursor: pointer; }
+.fx-tab.on { color: #fff; font-weight: 700; }
+.fx-done { background: rgb(10,92,179); }
+.fx-auto { position: absolute; box-sizing: border-box; border: 2px solid #fff; text-align: center; font-weight: 600; white-space: nowrap; cursor: pointer; color: #fff; }
+.fx-auto.on { background: #fff; color: #000; }
+.fx-panel { position: absolute; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.fx-wpanel { overflow: visible; }
+.fx-h { font-weight: 600; color: rgba(255,255,255,.55); }
+.fx-opt, .fx-pw, .fx-chip { display: block; box-sizing: border-box; border: 2px solid #fff; text-align: center; font-weight: 500; cursor: pointer; color: #fff; white-space: normal; }
+.fx-opt.on, .fx-pw.on, .fx-chip.on { background: #fff; color: #000; }
+.fx-opt.half, .fx-pw.half { display: inline-block; vertical-align: top; width: 47%; margin-right: 3%; }
+.fx-pw { position: relative; text-align: left; white-space: nowrap; }
+.fx-chk { position: absolute; right: 12px; top: 0; }
+.fx-chip { border: 0; text-align: left; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+.fx-chip.off { opacity: .35; }
+.fx-half { display: inline-block; vertical-align: top; width: 49%; margin-right: 1%; }
+.fx-third { display: inline-block; vertical-align: top; width: 32.3%; margin-right: 1%; }
+.fx-walls { white-space: normal; }
+.fx-wall { display: inline-block; border-radius: 50%; background-size: cover; background-position: 50% 50%; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
+.fx-wall.on { box-shadow: 0 0 0 4px #000, 0 0 0 7px #fff; }
+.fx-astw { position: relative; box-sizing: border-box; border: 3px solid transparent; cursor: pointer; }
+.fx-astw.on { border-color: #fff; }
+.fx-ast { position: absolute; overflow: hidden; pointer-events: none; }
+.fx-sw { position: absolute; border-radius: 50%; cursor: pointer; }
+.fx-empty { position: absolute; box-sizing: border-box; border: 2px dashed rgba(255,255,255,.4); color: rgba(255,255,255,.7); }
+.fx-empty.on { border: 3px solid #fff; }
+.fx-sizes { position: absolute; left: 0; top: 0; width: 100%; }
+.fx-size { position: absolute; top: 0; box-sizing: border-box; border: 1.5px solid #fff; text-align: center; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fx-size.on { background: #fff; color: #000; }
+.fx-size.off { opacity: .3; }
+.fx-foot { position: absolute; left: 0; right: 0; bottom: 0; }
+.fx-pick { position: absolute; left: 0; right: 0; }
+
+/* ---------- rearranging: the corner resize handle (face.js) ---------- */
+.face .chrome .rzh { position: absolute; z-index: 24; cursor: nwse-resize; }
+.face .chrome .rzh svg { display: block; -webkit-filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+html.classic .face .chrome .rzh svg { -webkit-filter: none; filter: none; }
+.face .chrome .rzh.on svg path { stroke: #FFD60A; }
+.face.resizing .chrome > * { visibility: hidden; }
+.face.resizing .chrome > .rzh.on { visibility: visible; }
+/* a size that had to shrink to fit: one short wiggle */
+.tile .wig.nudge, .face.editing .tile .wig.nudge { -webkit-animation: rz-nudge .42s ease-in-out; animation: rz-nudge .42s ease-in-out; }
+@-webkit-keyframes rz-nudge { 0%, 100% { -webkit-transform: translateX(0); } 20% { -webkit-transform: translateX(-6px); } 40% { -webkit-transform: translateX(5px); } 60% { -webkit-transform: translateX(-4px); } 80% { -webkit-transform: translateX(2px); } }
+@keyframes rz-nudge { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+/* Photos face: the subject cut out of the photo, in front of the clock (PhotosFace SubjectCutout) */
+.xf-cutl { pointer-events: none; }
+.xf-cut, .xf-cutimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.xf-cutimg { background-size: cover; background-position: 50% 50%; background-repeat: no-repeat;
+  -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 50% 50%; mask-position: 50% 50%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.xf-cut.glow { -webkit-filter: drop-shadow(0 0 2.2vmin rgba(255,255,255,.45)); filter: drop-shadow(0 0 2.2vmin rgba(255,255,255,.45)); }
+
+/* Home Assistant tiles (tiles.js T.ha*): absolute boxes only, so iOS 5 draws them as Safari 17 does */
+.dt-t { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-t.tx2 { white-space: pre-line; }
+.dt-rule { position: absolute; background: currentColor; opacity: .15; }
+.dt-btn { position: absolute; background: rgba(255,255,255,.16); text-align: center; }
+.dt-btn .ic { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); }
+.tile.on .dt-btn { background: rgba(0,0,0,.08); }
+.dt-pill { position: absolute; background: rgba(255,255,255,.16); font-weight: 600; text-align: center; white-space: nowrap; }
+.dt-pill.sel { background: rgba(255,255,255,.9); color: rgba(0,0,0,.8); }
+.dt-pill .ic { display: inline-block; vertical-align: middle; }
+.dt-bar { position: absolute; background: rgba(255,255,255,.18); overflow: hidden; }
+.dt-bar i { position: absolute; left: 0; top: 0; height: 100%; border-radius: inherit; }
+.dt-art, .dt-face { position: absolute; overflow: hidden; background: rgba(255,255,255,.16); }
+.dt-check { position: absolute; border-style: solid; border-color: rgba(255,255,255,.55); box-sizing: border-box; }
+.dt-dot { position: absolute; border-radius: 50%; }
+.dt-arc { position: absolute; }
+.dt-arc svg { display: block; }
+.tile.on .dt-pill { background: rgba(0,0,0,.08); }
+.tile.on .dt-pill.sel { background: rgba(0,0,0,.75); color: #fff; }
+/* Change…'s close X (the edit/wiggle UI, picker.js panel): a round glass button in the panel's top-right corner, above the list */
+.picker .pk-x { position: absolute; z-index: 2; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; /* oldflex */-webkit-box-pack: center; justify-content: center; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
+.picker .pk-x svg { fill: currentColor; }
+
+/* ---------- Style: Flat (Settings → Display → Style; html.style-flat, not classic mode's html.flat) ----------
+   Tiles and face widgets are solid and opaque: the OFF plate a solid dark grey, the ON plate the same white made opaque, no
+   wallpaper glass, highlight, rim or glow; pills and chips solid. Layout and type are unchanged. (The tile's glass is drawn
+   inline by face.js, so these rules use !important.) */
+html.style-flat .tile.glass .tc { background-image: none !important; background-color: #2C2C2E !important; }
+html.style-flat .tile.on .tc, html.style-flat .tile.on.lifted .tc { background-image: none !important; background-color: rgb(235,235,235) !important; }
+html.style-flat .tile.lifted .tc { background-image: none !important; background-color: #3A3A3C !important; }
+html.style-flat .tile .rim { box-shadow: none !important; }
+html.style-flat .dt-btn, html.style-flat .dt-pill, html.style-flat .dt-art, html.style-flat .dt-face { background: #48484A; }
+html.style-flat .dt-bar { background: #48484A; }
+html.style-flat .tile.on .dt-btn, html.style-flat .tile.on .dt-pill { background: #D1D1D6; }
+html.style-flat .dt-pill.sel { background: rgb(235,235,235); }
+html.style-flat .tile.on .dt-pill.sel { background: #3A3A3C; color: #fff; }
+html.style-flat .xf-plus { background: rgb(235,235,235); box-shadow: none; }
+html.style-flat .xf-cut.glow { -webkit-filter: none; filter: none; }
+html.style-flat .xf-rim { display: none; }
+.picker .pk-fade { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none; background: -webkit-linear-gradient(top, rgba(23,23,23,0), rgba(23,23,23,.985)); background: linear-gradient(to bottom, rgba(23,23,23,0), rgba(23,23,23,.985)); }
+/* TileWash: a light neutral veil, shared by small and large glass tiles. */
+.tile .wash { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+html.style-flat .tile .wash { display: none; }
+html.style-flat .tile .tc { text-shadow: none !important; }
+/* Change… beside a tile upright (under 340 pt wide): the categories one per row, glyph then name, so the names stay on one line */
+.picker.narrow .pk-cat { width: 100% !important; height: 64px !important; -webkit-box-orient: horizontal; /* oldflex */-webkit-box-orient: horizontal; flex-direction: row; -webkit-box-pack: start; /* oldflex */-webkit-box-pack: start; justify-content: flex-start; padding: 0 14px; box-sizing: border-box; }
+.picker.narrow .pk-cat span { margin: 0 0 0 12px !important; }
+html.oldflex .picker.narrow .pk-cat { display: -webkit-box; margin: 4px 0 !important; }
+/* the Weather face on a day sky (the weatherPage recipe): shadowed words, a glow on the big digits, a soft veil behind each block */
+.xf-wx .xf-t { text-shadow: 0 1px 3px rgba(0,0,0,.16), 0 0 16px rgba(0,0,0,.24); }
+.xf-wxbig { -webkit-filter: drop-shadow(0 0 3px rgba(0,25,70,.3)) drop-shadow(0 0 24px rgba(0,25,70,.35)); filter: drop-shadow(0 0 3px rgba(0,25,70,.3)) drop-shadow(0 0 24px rgba(0,25,70,.35)); }
+.xf-veil { position: absolute; pointer-events: none; background: -webkit-radial-gradient(center, ellipse closest-side, rgba(0,30,80,.42), rgba(0,30,80,.24) 55%, rgba(0,30,80,0)); background: radial-gradient(ellipse closest-side, rgba(0,30,80,.42), rgba(0,30,80,.24) 55%, rgba(0,30,80,0)); }
+html.classic .xf-wxbig { -webkit-filter: none; filter: none; }
+/* Change…'s categories in classic mode (picker.js): inline boxes that wrap, two to a row */
+.pk-cats-old { display: block !important; font-size: 0; }
+.pk-cats-old .pk-cat { display: -webkit-inline-box !important; -webkit-box-orient: vertical; -webkit-box-pack: center; -webkit-box-align: center; vertical-align: top; width: 46% !important; margin: 2% !important; font-size: 16px; }
+/* Flat is the high-contrast style: subtitles on lit (ON) tiles at 72% of their dark ink (4.5:1 or better on the light plate; 50%
+   read 2.78:1 on an iPad 5); the hero's line too */
+html.style-flat .tile.on [data-role="subtitle"] { opacity: .72 !important; }
+html.style-flat .tile.on [data-role="title"] { opacity: 1 !important; }
+/* the 5 s Undo after removing a tile (face.js removeWithUndo): a capsule above + / Customize / Done */
+.face .chrome .undopill { position: absolute; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); z-index: 27; /* oldflex */display: -webkit-box; display: flex; /* oldflex */-webkit-box-align: center; align-items: center; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.face .chrome .undopill .undo { font-weight: 700; color: #fff; text-decoration: underline; }
+
+/* Sandbot dunes (js/face-bb8.js): a 1366x1024 stage of layers, scaled to cover the face */
+.bb8-stage { position: absolute; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0; background: #8a6a3a; }
+.bb8-stage > *, .bb8-world > * { position: absolute; left: 0; top: 0; width: 1366px; height: 1024px; }
+.bb8-stage video { pointer-events: none; background: transparent; }
+.bb8-digits { pointer-events: none; }
+.bb8-plain { display: none; text-align: center; top: 322px !important; height: auto !important; color: #fff6e6; font-weight: 700; font-size: 300px; line-height: 1; letter-spacing: -6px; text-shadow: 0 14px 30px rgba(60,30,0,.45); pointer-events: none; }
+.bb8-vig { pointer-events: none; background: -webkit-radial-gradient(50% 50%, ellipse, rgba(0,0,0,0) 55%, rgba(0,0,0,.3) 100%); background: radial-gradient(ellipse 78% 82% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.3) 100%); }
+
+/* Preserve the ordinary wallpaper and rim underneath until the lens mounts. */
+.modular-lens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  color-scheme: dark;
+  --lg-rim-shine: .78;
+  box-shadow: inset 0 1px 1px #ffffffaa, inset 0 -1px 1px #ffffff66, 0 4px 12px #251a1420;
+}
+.tile.glass .modular-lens:has(.lg-glass) + .tc { background-image: none !important; }
+.tile.glass .modular-lens:has(.lg-glass) + .tc .rim { display: none; }
+.tile.on .modular-lens, .tile.bare .modular-lens,
+html.flat .modular-lens, html.style-flat .modular-lens { display: none; }
+
+/* HomeMode customization: responsive scroll surface, independent palette, accessible selections. */
+.fx .hv-colour-panel, .fx .fx-panel.rw-scroll {touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;}
+.fx .hv-colour-panel {padding:8px;box-sizing:border-box;border-radius:20px;background:#141820;border:1px solid #343c47;}
+.fx .hv-palette-heading {font-size:clamp(13px,1.5vw,18px);font-weight:600;color:#c1c9d4;margin:12px 2px 5px;}
+.fx .hv-palette-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;}
+.fx .hv-palette-swatch {width:100%;min-height:44px;aspect-ratio:1;border:2px solid transparent;border-radius:50%;background:none;padding:4px;cursor:pointer;display:grid;place-items:center;box-sizing:border-box;}
+.fx .hv-palette-swatch span {width:100%;height:100%;min-height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);}
+.fx .hv-palette-swatch[aria-pressed=true] {border-color:#dfeeff;}
+.fx .hv-palette-default {min-height:44px;width:100%;border:1px solid #485363;border-radius:16px;background:#1f2731;color:#fff;font:inherit;font-size:15px;cursor:pointer;}
+.fx .hv-palette-default[aria-pressed=true] {background:#dfeeff;color:#1b314a;}
+.fx .hv-style-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;}
+.fx .hv-style-choice {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:7px 4px 9px;min-height:44px;border:1px solid #3b424d;border-radius:16px;background:#1b2028;color:#dbe2ee;font:inherit;font-size:13px;cursor:pointer;}
+.fx .hv-style-choice.on {border:2px solid #deebff;background:#2c3b51;}
+.fx .hv-style-thumb {display:block;position:relative;max-width:100%;overflow:hidden;border-radius:16%;flex-shrink:0;}
+.fx .hv-palette-swatch:focus-visible,.fx .hv-style-choice:focus-visible,.fx .hv-palette-default:focus-visible {outline:2px solid #85bdff;outline-offset:2px;}
+
+/* Home Modular's original glass remains the default. State-dependent active plates stay intact. */
+.face[data-material="soft"] .tile.glass .tc {background-image:none!important;background-color:rgba(15,24,40,.25)!important;}
+.face[data-material="soft"] .tile.glass .rim {box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;}
+.face[data-material="outline"] .tile.glass .tc {background-image:none!important;background-color:rgba(15,24,40,.10)!important;}
+.face[data-material="outline"] .tile.glass .rim {box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)!important;}
+
+/* Preview-only concentric corners. The underlying live face keeps its normal tile geometry. */
+.fg-card .tile:not(.mod),.fg-thumb .tile:not(.mod),.fx-card .tile:not(.mod),
+.fg-card .tile:not(.mod) .wig,.fg-thumb .tile:not(.mod) .wig,.fx-card .tile:not(.mod) .wig,
+.fg-card .tile:not(.mod) .tc,.fg-thumb .tile:not(.mod) .tc,.fx-card .tile:not(.mod) .tc,
+.fg-card .tile:not(.mod) .rim,.fg-thumb .tile:not(.mod) .rim,.fx-card .tile:not(.mod) .rim,
+.fg-card .tile:not(.mod) .wash,.fg-thumb .tile:not(.mod) .wash,.fx-card .tile:not(.mod) .wash {
+  border-radius:var(--hv-preview-radius,inherit)!important;
+}
+/* Layout gallery stays scrollable; face editing uses a right-hand selector. */
+.fg-layout-rail {flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scroll-snap-type:y proximity;}
+.fg-layout-choice {flex:0 0 auto;scroll-snap-align:center;border-radius:13px;}
+.fx .hv-colour-panel,.fx .hv-vertical-options {overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box;background:transparent;border:0;padding:8px 4px;}
+.fx .hv-palette-grid {display:flex;flex-direction:column;align-items:center;gap:6px;}
+.fx .hv-palette-heading {font-size:11px;line-height:1.25;text-align:center;white-space:normal;margin:12px 0 4px;}
+.fx .hv-palette-default {width:100%;min-height:44px;font-size:12px;background:#181e23;color:#e8edf0;border:1px solid #52606a;border-radius:18px;}
+.fx .hv-palette-default[aria-pressed=true] {background:#283b48;color:#fff;border-color:#d5e3ec;}
+.fx .hv-palette-swatch {width:54px;height:54px;min-height:54px;min-width:54px;padding:9px;border:1px solid transparent;transition:transform .16s,padding .16s,border-color .16s;flex:none;}
+.fx .hv-palette-swatch span {width:100%;height:100%;display:block;min-height:0;}
+.fx .hv-palette-swatch[aria-pressed=true] {padding:3px;border:2px solid #e6f1ff;transform:scale(1.09);box-shadow:0 0 0 3px #92a7ba33;}
+.fx .hv-vertical-options .hv-style-grid {display:flex;flex-direction:column;gap:10px;align-items:stretch;}
+.fx .hv-vertical-options .hv-style-choice {min-width:0;max-width:100%;padding:8px 5px;background:#151b22;border:1px solid #46515f;border-radius:18px;}
+.fx .hv-vertical-options .hv-style-choice.on {background:#293c4a;border:2px solid #e0edf6;}
+.fx .hv-vertical-options .fx-opt,.fx .hv-vertical-options .fx-pw {white-space:normal;line-height:1.3!important;min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;height:auto!important;padding:10px!important;border-radius:18px!important;}
+.fx .hv-vertical-options .fx-opt.on {box-shadow:0 0 0 2px #b7d7f077;background:#d8eaf5;color:#142c3b;}
+.fx .fx-auto {background:#19252c;border:1px solid #9cabb5;color:#e7eef3;box-shadow:inset 0 1px 1px #ffffff25,0 4px 16px #0005;}
+.fx .fx-auto.on {background:#2e4655;color:white;border-color:#c1d3e1;}
+.fx .fx-done {background:linear-gradient(145deg,#4383b0,#245271);border-color:#c2def4;box-shadow:inset 0 1px 2px #ffffff44,0 3px 14px #0005;}
+.fx .fx-tab {font-weight:600;letter-spacing:.015em;background:transparent;border:0;padding:0;font-family:inherit;}
+.fx .hv-style-thumb,.fx .hv-style-thumb * {pointer-events:none;}
+html.reduce .fx .hv-palette-swatch {transition:none;}
+
+.fg-layout-rail {background:#151c24aa;border-radius:20px;padding:8px;scrollbar-width:thin;}
+.fg-layout-choice[aria-pressed="true"] {transform:scale(1.05);}
+.fx .hv-vertical-options .fx-opt,.fx .hv-vertical-options .fx-pw {font-size:clamp(12px,1.3vw,17px)!important;}
+.fx .hv-vertical-options .fx-opt.half,.fx .hv-vertical-options .fx-pw.half {width:100%!important;float:none;}
+
+/* Live-page swipe corners: round the edge tile, its material and all overlays together.
+   The rule is disabled at rest so the original tile layout is untouched. */
+.page.hv-paging-rounded .tile:not(.mod),
+.page.hv-paging-rounded .tile:not(.mod) .wig,
+.page.hv-paging-rounded .tile:not(.mod) .tc,
+.page.hv-paging-rounded .tile:not(.mod) .rim,
+.page.hv-paging-rounded .tile:not(.mod) .wash {
+  border-radius:var(--hv-page-radius, var(--hv-preview-radius))!important;
+}
+/* 0.5.3: a frozen preview must never start a sweeping seconds animation. */
+.hv-still-sweep { -webkit-animation:none!important;animation:none!important;-webkit-transform:rotate(180deg)!important;transform:rotate(180deg)!important; }
+.fg-card .tile:not(.mod),.fg-card .tile:not(.mod) .wig,.fg-card .tile:not(.mod) .tc,.fg-card .tile:not(.mod) .rim,.fg-card .tile:not(.mod) .wash { border-radius:var(--hv-page-radius,var(--hv-preview-radius,inherit))!important; }
+
+/* Face catalogue uses square preview frames at every orientation. The installed face keeps its true aspect ratio. */
+.fg-square-grid {display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;}
+.fg-group-label {font-size:clamp(16px,2vw,26px);margin:0 14px 18px;font-weight:600;color:#e0eaf0;}
+.fg-thumb.fg-square {background:linear-gradient(145deg,#212d36,#10181e);border:1px solid #506575;box-shadow:0 6px 18px #0005;box-sizing:border-box;}
+.fg-item:hover .fg-square,.fg-item:focus-visible .fg-square {outline:2px solid #83becc;outline-offset:3px;}
+
+/* Independent analog channels and the open sector dial. */
+.hv-sector-numeral {position:absolute;inset:0;transition:opacity .24s ease;pointer-events:none;}
+html.reduce .hv-sector-numeral {position:absolute;inset:0;transition:none;}
+.hv-channel-custom {display:block;text-align:center;font-size:12px;color:#e0eaf0;margin:12px 0 6px;}
+.hv-channel-custom input {display:block;box-sizing:border-box;width:50px;height:44px;padding:3px;border:1px solid #627281;border-radius:15px;background:#263440;margin:5px auto 0;cursor:pointer;}
+
+/* Direct widget edit controls belong above the selection outline. */
+.fx-ov > .hv-widget-minus {position:absolute;z-index:5;pointer-events:auto;display:grid;place-items:center;box-sizing:border-box;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;}
+.hv-widget-minus span {position:relative;display:block;border-radius:50%;box-sizing:border-box;border:1px solid rgba(255,255,255,.78);background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(215,231,239,.27));-webkit-backdrop-filter:blur(13px) saturate(1.3);backdrop-filter:blur(13px) saturate(1.3);box-shadow:inset 0 1px 1px #fffc,inset 0 -1px 2px #ffffff30,0 3px 10px #0003;color:#132635;}
+.hv-widget-minus span::after {content:"";position:absolute;width:38%;height:9%;min-height:2px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:99px;background:currentColor;}
+.fx-ov > button.fx-empty {z-index:2;pointer-events:auto;background:#ffffff0d;cursor:pointer;padding:0;font:inherit;touch-action:manipulation;}
+.hv-widget-minus:focus-visible,.fx-empty:focus-visible {outline:2px solid #8ed6f0;outline-offset:2px;}
+
+/* Dial lettering stays below one unified foreground hand layer, including
+   the frozen seconds hand passing over the large six at 10:09:30. */
+.xf-hand-layer {position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;}
+.xf-hand-layer .xf-hands {z-index:1;}
+.xf-hand-layer .sweep {z-index:2;}
+.xf-hand-layer .xf-hub {z-index:3;}
+
+/* HomeMode fixed-cell editing: the destination is clear before release.
+   No new blur or animation workload while dragging; shape conveys rejection
+   independently of tint, and the existing tile corners are retained. */
+.hf-grid-target {position:absolute;box-sizing:border-box;z-index:11;pointer-events:none;border:2px solid #defff7;box-shadow:0 0 0 2px rgba(15,91,80,.55),inset 0 0 0 1px rgba(6,35,32,.45);background:rgba(101,205,186,.11);}
+.hf-grid-target.blocked {border:2px dashed #ffe6ba;box-shadow:0 0 0 2px rgba(60,36,6,.65);background:rgba(220,126,42,.18);}
+.hf-grid-target.blocked span {position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:#392717;color:#fff;text-align:center;font-size:28px;line-height:30px;font-weight:600;}
+.face.hf-grid-dragging .tile:not(.lifted) .wig,.face.resizing .tile .wig {-webkit-animation:none;animation:none;}
+.face.editing .tile:focus-visible {outline:2px solid #defff7;outline-offset:3px;border-radius:12px;}
+.hf-grid-destination {position:absolute;appearance:none;-webkit-appearance:none;pointer-events:auto!important;box-sizing:border-box;border:1px dashed rgba(221,255,248,.82);background:rgba(17,66,61,.25);border-radius:10px;color:#e6fff8;padding:0;cursor:pointer;}
+.hf-grid-destination span {display:block;width:7px;height:7px;border-radius:50%;margin:auto;background:currentColor;box-shadow:0 0 0 1px #0005;}
+.hf-grid-destination:active,.hf-grid-destination:focus-visible {background:rgba(68,167,150,.65);outline:2px solid #e7fff9;outline-offset:1px;}
+.hv-widget-actions .hf-grid-move-button {border:1px solid rgba(255,255,255,.3);appearance:none;-webkit-appearance:none;min-height:44px;max-height:100%;font-family:inherit;font-weight:650;cursor:pointer;}
+.hv-widget-actions .fx-chip {min-height:44px!important;display:flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1.15!important;white-space:normal;}
+.hf-grid-move-status {font-size:12px;color:#e0ebe7;text-align:center;padding:4px 1px;line-height:1.2;min-height:20px;}
+html.reduce .hf-grid-target,html.reduce .face .tile.moving {transition:none!important;-webkit-transition:none!important;}
+@media(prefers-reduced-motion:reduce){
+ .face.editing .tile .wig,.face .tile.moving,.face .tile .wig.nudge,.face .chrome .wobble {-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important;}
+}
+.hf-grid-hint {position:absolute;z-index:12;pointer-events:none;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#203431;color:#f2fffa;border:1px solid #a8d3c8;border-radius:22px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 3px 12px #0005;}
+.hf-grid-direction {display:flex;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+.hf-grid-direction button {flex:1 0 44px;min-width:44px;min-height:44px;max-width:80px;box-sizing:border-box;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;font-size:22px;padding:0;margin:0 2px 4px;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.hf-grid-direction button:active,.hf-grid-direction button:focus-visible {background:#e4f6f2;color:#153a36;outline:2px solid #b4eade;outline-offset:1px;}
+
+/* HomeMode face library. Device-shaped previews use the installed screen's
+   aspect ratio; the featured collection wraps, other families scroll sideways.
+   The title is a compact translucent overlay; families are swiped natively —
+   no chevrons, no visible scrollbars, only spacing and faint hairlines between groups. */
+.fg-add.hf-face-catalog{background:#101820;color:#f3f6f8}
+.hf-catalog-header{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 96px;background:linear-gradient(#101820f2,#101820d9 68%,#10182000)}
+.hf-catalog-close{position:absolute;left:clamp(10px,2.4vw,26px);top:clamp(8px,1.9vw,20px);display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid rgba(220,240,248,.22);border-radius:50%;background:rgba(41,58,72,.72);color:#f3f6f8;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0}
+@supports((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){.hf-catalog-close{background:rgba(41,58,72,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+@media(prefers-reduced-transparency:reduce){.hf-catalog-close{background:#293a48}}
+.hf-catalog-title{margin:0;font-size:clamp(19px,3vw,32px);font-weight:650;letter-spacing:-.025em;line-height:1.24;text-align:center}
+.hf-catalog-scroll{bottom:0;overflow-x:hidden;overscroll-behavior:contain}
+.hf-catalog-section{position:relative;padding:clamp(13px,2.2vw,26px) 0}
+.hf-catalog-section+.hf-catalog-section{border-top:1px solid rgba(190,215,230,.06)}
+.hf-catalog-heading{font-size:clamp(18px,2.55vw,28px);font-weight:660;letter-spacing:-.02em;margin:0 0 7px 0;line-height:1.17}
+.hf-catalog-description{color:#b7c5cf;font-size:clamp(13px,1.65vw,19px);line-height:1.42;max-width:49em;margin:0 0 14px}
+.hf-catalog-grid{display:flex;flex-wrap:wrap;align-items:flex-start;margin-right:calc(0px - var(--hf-catalog-gap,12px))}
+.hf-catalog-rail{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:2px clamp(14px,3vw,40px) 7px 2px;scrollbar-width:none;-ms-overflow-style:none}
+.hf-catalog-rail::-webkit-scrollbar{display:none;width:0;height:0}
+.hf-catalog-item{flex:none;display:block;position:relative;box-sizing:border-box;margin:0 var(--hf-catalog-gap,12px) 11px 0;padding:0;background:transparent;color:inherit;border:0;cursor:pointer;text-align:left;scroll-snap-align:start;-webkit-appearance:none;appearance:none}
+.hf-catalog-preview{display:block;position:relative;overflow:hidden;width:100%;box-sizing:border-box;background:linear-gradient(140deg,#2e4150,#182531);box-shadow:0 0 0 1px rgba(192,218,232,.26);pointer-events:none;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.hf-catalog-preview>.face{position:absolute;left:0;top:0;pointer-events:none}
+.hf-catalog-label{display:block;margin-top:8px;font-size:clamp(12px,1.68vw,17px);font-weight:520;color:#e2ebf1;overflow-wrap:break-word;line-height:1.24}
+.hf-catalog-item:active .hf-catalog-preview{opacity:.72}
+.hf-catalog-item:focus-visible .hf-catalog-preview,.hf-catalog-close:focus-visible{outline:2px solid #83d3f5;outline-offset:3px}
+@media (max-width:600px){.hf-catalog-section{padding-top:18px}.hf-catalog-description{padding-right:0;margin-top:12px}.hf-catalog-header{padding:0 76px}}
+@media (prefers-reduced-motion:reduce){.hf-catalog-preview,.hf-catalog-item{transition:none!important}}
+html.classic .hf-catalog-rail{scroll-snap-type:none}
+
+/* Digital face, with independent, legible information above the time. */
+.hf-digital-face .hf-digital-info{position:absolute;left:6%;right:6%;top:6%;display:flex;align-items:center;flex-wrap:wrap;font-size:calc(var(--hf-digital-unit,5px)*4.25);line-height:1.4;font-weight:550;opacity:.92}
+.hf-digital-info span+span{margin-left:1.05em}
+.hf-digital-info svg{vertical-align:middle}
+.hf-digital-time{position:absolute;left:6%;right:6%;bottom:6%;font-weight:550;line-height:.87;letter-spacing:-.065em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hf-digital-face.stacked .hf-digital-time{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;top:18%;font-size:calc(var(--hf-digital-unit,5px)*38);line-height:.94}
+.hf-digital-face.stacked .hf-digital-min{display:flex;align-items:baseline}
+.hf-digital-face.stacked .hf-digital-min i{font-size:.60em;font-style:normal;opacity:.75;margin-right:.12em}
+.hf-digital-face.editorial .hf-digital-time{display:flex;align-items:flex-end;justify-content:flex-start;font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--hf-digital-unit,5px)*28);font-weight:400;letter-spacing:-.07em;line-height:1}
+.hf-mini-digital{font-size:22px;font-weight:650;line-height:.92;letter-spacing:-.06em;text-align:center}
+.hf-mini-digital.stacked{text-align:right;font-size:24px}
+.hf-mini-digital.editorial,.hv-mini-date.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+
+/* The concise weather surfaces have one coherent blue palette, with a
+   darker day/night state. No map or forecast fetch is needed for a preview. */
+.hf-weather-face{position:absolute;top:0;right:0;bottom:0;left:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--hf-wx-unit,5px)*6);background:linear-gradient(155deg,#124d83 0%,#176ba0 60%,#278da6 100%);color:#f5fbff;font-size:calc(var(--hf-wx-unit,5px)*4.4)}
+.hf-weather-face.hf-wx-night{background:linear-gradient(150deg,#112640,#153653 60%,#29506d)}
+.hf-weather-face header{display:flex;align-items:flex-start;justify-content:space-between;flex:none;font-weight:650;line-height:1.24}
+.hf-weather-face header small{display:block;font-size:.68em;font-weight:500;opacity:.8;margin-top:.3em}
+.hf-weather-face header svg{vertical-align:middle}
+.hf-wx-time{white-space:nowrap;font-size:1.05em;letter-spacing:-.035em}
+.hf-wx-temperature{font-size:calc(var(--hf-wx-unit,5px)*34);font-weight:350;letter-spacing:-.075em;line-height:.98;color:#c5efff;margin-top:auto}
+.hf-wx-range{font-size:.85em;opacity:.87;line-height:1.38;margin:.25em 0 auto}
+.hf-wx-readings{display:flex;justify-content:space-between;align-items:flex-start;border-top:1px solid rgba(231,249,255,.27);padding-top:calc(var(--hf-wx-unit,5px)*3);margin-top:calc(var(--hf-wx-unit,5px)*3)}
+.hf-wx-reading{flex:1;min-width:0;text-align:center;line-height:1.28}
+.hf-wx-reading-icon{display:block;margin-bottom:.25em}
+.hf-wx-reading strong{display:block;font-size:.93em;font-weight:650;overflow-wrap:break-word}
+.hf-wx-reading small{display:block;font-size:.68em;opacity:.85;overflow-wrap:break-word}
+.hf-wx-no-forecast{margin:auto;text-align:center;opacity:.82}
+.hf-wx-temp-only .hf-wx-temperature{font-size:calc(var(--hf-wx-unit,5px)*45)}
+.hf-wx-unavailable{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+@supports not (font-size:clamp(12px,2vw,16px)){
+ .hf-catalog-title{font-size:22px}.hf-catalog-section{padding:18px 0}.hf-catalog-heading{font-size:20px}.hf-catalog-description{font-size:14px}.hf-catalog-label{font-size:13px}
+}

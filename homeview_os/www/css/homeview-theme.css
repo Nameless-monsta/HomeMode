@@ -1,0 +1,180 @@
+/* HomeMode appearance. Active device indicators and content photos retain their colours.
+   Token split (HIG audit A-CO-02): the Apple system tokens defined here (--hv-accent, label,
+   secondary, separator, fills) drive every interactive and status surface - rows, toggles, buttons,
+   sliders, values. The HomeMode slate/teal identity (#2D4051 brand kit, app.css) is reserved for
+   faces and wallpapers only, and the appliance faces keep their own dark teal scenery by design.
+   Corner scale (A-LT-02): --r-control 12 / --r-card 18 / --r-panel 22 / --r-sheet 26. */
+:root {
+  --r-control:12px; --r-card:18px; --r-panel:22px; --r-sheet:26px;
+  --hv-bg:#f2f2f7; --hv-panel:#fff; --hv-raised:#fff; --hv-field:#e3e3e8;
+  --hv-text:#141416; --hv-secondary:#6c6c70; --hv-separator:#c6c6c8; --hv-accent:#007aff;
+}
+html.hv-dark {
+  color-scheme:dark;
+  --hv-bg:#101012; --hv-panel:#1d1d20; --hv-raised:#2b2b2f; --hv-field:#303035;
+  --hv-text:#f6f6f8; --hv-secondary:#b1b1b8; --hv-separator:#3c3c42; --hv-accent:#0A84FF;  /* systemBlue dark (A-CO-01) */
+}
+.st {background:var(--hv-bg);color:var(--hv-text)}
+.st-title,.st-search input,.st-input {color:var(--hv-text)}
+.st-search{background:var(--hv-field)}
+.st-sgroup,.st-card,.st-brand{background:var(--hv-panel)}
+.st-menu,.st-sheet{background:var(--hv-bg);color:var(--hv-text)}
+.st-gh,.st-gf,.st-pop,.st-val{color:var(--hv-secondary)}
+.st-sep{background:var(--hv-separator)}
+.st-seg>span.on{background:var(--hv-raised)}
+.st-srow.sel{color:#fff}
+.st-srow.sel .st-val{color:rgba(255,255,255,.85)}
+html.hv-dark .st-sw:not(.on){background:#3a3a40}
+html.hv-dark .st-qr{background:#fff;color:#141416}
+html.hv-dark .st-mi:active{background:#343439}
+html.hv-dark .face .wall{filter:brightness(.58)}
+html.hv-dark .lf-plate{background:#29292d}
+html.hv-dark .lp,html.hv-dark .light-page,html.hv-dark .rm-page,
+html.hv-dark .as-page,html.hv-dark .pd-sheet,html.hv-dark .rm-editor,
+html.hv-dark .rm-note,html.hv-dark .mx-panel,html.hv-dark .mx-ingsheet,
+html.hv-dark .mx-cstep,html.hv-dark .mx-wp,html.hv-dark .mx-web,
+html.hv-dark .mx-msgs {background:var(--hv-bg)!important;color:var(--hv-text)}
+html.hv-dark .cal-body,html.hv-dark .as-agenda,html.hv-dark .tp-title,
+html.hv-dark .phx-t,html.hv-dark .phx-wt,html.hv-dark .lp-num.dark {color:var(--hv-text)}
+html.hv-dark .lp-panel,html.hv-dark .rm-field,html.hv-dark .rm-in,
+html.hv-dark .rm-chip:not(.on),html.hv-dark .ck-menu.light,
+html.hv-dark .rm-band {background:var(--hv-raised);color:var(--hv-text)}
+html.hv-dark .lp-hint{color:var(--hv-secondary)}
+html.hv-dark .cal-ev,html.hv-dark .rm-row{border-color:var(--hv-separator)}
+html.hv-dark .gcircle.light{background:rgba(55,55,60,.88);color:#fff;box-shadow:0 1px 5px #0005}
+html.hv-dark .st [style*="color:#000"],html.hv-dark .st [style*="color: #000"],
+html.hv-dark .rm-page [style*="color:#000"],html.hv-dark .light-page [style*="color:#000"]{color:var(--hv-text)!important}
+html.hv-dark .st [style*="color:#6C6C70"],html.hv-dark .st [style*="color:#8A8A8E"]{color:var(--hv-secondary)!important}
+html.hv-dark .st-card input,html.hv-dark .rm-in{color:var(--hv-text)}
+.hv-inventory-name{min-width:0;padding:8px 10px 8px 0;}
+.hv-inventory-value{flex:0 1 35%;margin-left:10px;text-align:right;overflow-wrap:anywhere;}
+.hv-inventory-id{line-height:1.25;}
+.hv-inventory-search{min-height:44px}
+html.hv-dark .mx-seg {background:var(--hv-field)}
+html.hv-dark .mx-seg>span.on {background:var(--hv-raised);color:var(--hv-text)}
+html.hv-dark .mx-disc.mx-disc{background:var(--hv-field);color:var(--hv-text)}
+
+/* Solid popovers, including the more specific glass-mode selectors. */
+html:not(.flat) .st-menu, html.flat .st-menu, .st-menu {
+  background:var(--hv-raised); color:var(--hv-text);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.st-menu .st-mi { color:var(--hv-text); }
+.st-menu .st-sep { background:var(--hv-separator); }
+html.hv-dark .topbar.light, html.hv-dark .topbar.light .tb-time,
+html.hv-dark .st .topbar, html.hv-dark .st-abouthead { color:var(--hv-text); }
+html.hv-dark .st-abouthead > div { color:var(--hv-secondary); }
+html.hv-dark .ck-menu.light, html.hv-dark .mu-menu.light,
+html.hv-dark.flat .mu-menu.light, html.hv-dark.style-flat .mu-menu.light {
+  color:var(--hv-text);background:var(--hv-raised)!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html.hv-dark .mu-menu.light .mu-mi:active { background:var(--hv-field); }
+html.hv-dark .phx-s,html.hv-dark .phx-wt {color:var(--hv-secondary)}
+@media (hover:hover) and (pointer:fine) {
+}
+.phx-img[data-phwall] {cursor:pointer}
+.hv-photo-selected {position:absolute;left:6px;bottom:6px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;background:#007aff;pointer-events:none}
+
+/* An always discoverable entry into Apps. The pulse ends, but the handle stays. */
+#hv-launch {position:fixed;inset:0;z-index:2147483647;background:#f8f8fa;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .24s ease;}
+#hv-launch img {display:block;width:min(46vw,380px);max-width:78%;height:auto;object-fit:contain;}
+#hv-launch .hv-launch-dark {display:none}
+@media(prefers-color-scheme:dark) {
+  html:not([data-appearance]) #hv-launch {background:#101012}
+  html:not([data-appearance]) #hv-launch .hv-launch-dark {display:block}
+  html:not([data-appearance]) #hv-launch .hv-launch-light {display:none}
+}
+html.hv-dark #hv-launch {background:#101012}
+html.hv-dark #hv-launch .hv-launch-dark {display:block}
+html.hv-dark #hv-launch .hv-launch-light {display:none}
+#hv-launch.hv-launch-leave {opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce) {
+  #hv-launch {transition:none}
+}
+
+/* Two explicit widget editing actions, independent of the face palette. */
+.hv-widget-actions {display:flex;gap:6px;align-items:stretch}
+.hv-widget-actions .fx-chip {flex:1;min-width:0;padding-left:8px!important;padding-right:8px!important;text-align:center;font-size:clamp(12px,1.7vw,20px)!important}
+.hv-widget-actions .fx-chip.off {cursor:default}
+
+html[data-appearance]:not(.hv-dark) #hv-launch {background:#f8f8fa}
+html[data-appearance]:not(.hv-dark) #hv-launch .hv-launch-light {display:block}
+html[data-appearance]:not(.hv-dark) #hv-launch .hv-launch-dark {display:none}
+
+/* Display-local tile appearance; not a replacement for face-specific colours. */
+.hv-surface-panel {padding:18px;max-width:760px;margin:auto;color:inherit;}
+.hv-surface-samples {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.hv-surface-panel button {color:inherit;font:inherit;cursor:pointer;background:none;border:0;min-height:44px;}
+.hv-surface-samples button {display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;border-radius:14px;font-size:14px;}
+.hv-surface-sample {width:100%;max-width:116px;aspect-ratio:1;box-sizing:border-box;border-radius:18px;padding:10px;display:flex;gap:5px;align-items:center;justify-content:center;background:#edf2f4;color:#136c79;border:1px solid #ffffff45;}
+.hv-surface-sample.dark {background:#202d37;color:#a9d5e2;}
+.hv-surface-sample.clear {background:linear-gradient(135deg,#adc9e280,#516f8d80);color:#fff;}
+.hv-surface-sample.tinted {background:var(--hv-surface-active);color:#18232c;}
+.hv-surface-sample span {display:grid;place-items:center;min-width:0;padding:5px;border-radius:9px;background:#ffffff35;}
+.hv-surface-samples button[aria-pressed=true] .hv-surface-sample {outline:2px solid var(--hv-accent);outline-offset:3px;}
+.hv-surface-tint[hidden] {display:none;}
+.hv-surface-tint {margin-top:20px;}
+.hv-surface-tint label {display:block;margin:12px 0;font-size:15px;}
+.hv-surface-tint output {float:right;font-variant-numeric:tabular-nums;}
+.hv-surface-tint input {display:block;width:100%;height:38px;margin:6px 0;touch-action:pan-x;accent-color:var(--hv-accent);}
+.hv-surface-tint input[data-surface-range=hue] {appearance:none;-webkit-appearance:none;height:14px;margin:14px 0 26px;border-radius:999px;background:linear-gradient(90deg,#ff4545,#ffd94a,#51d667,#3dd5e2,#4e79f7,#df57da,#ff4545);}
+.hv-surface-tint input[data-surface-range=hue]::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--hv-surface-active);border:2px solid white;box-shadow:0 0 0 1px #273641;}
+.hv-surface-tones {display:flex;gap:8px;padding:4px;background:#9daeb32b;border-radius:12px;}
+.hv-surface-tones button {flex:1;border-radius:9px;}
+.hv-surface-tones button[aria-pressed=true] {background:var(--hv-surface-active);color:#17232a;font-weight:600;}
+.hv-surface-panel p {font-size:14px;line-height:1.45;opacity:.72;margin:16px 0 0;}
+html[data-hv-surface=tinted] .hs-cell .hs-icon,html[data-hv-surface=tinted] .hs-cell .hs-widget {filter:var(--hv-surface-filter);}
+html[data-hv-surface=dark] .hs-cell .hs-icon,html[data-hv-surface=dark] .hs-cell .hs-widget {filter:brightness(.68) saturate(.8);}
+html[data-hv-surface=clear] .hs-cell .hs-icon,html[data-hv-surface=clear] .hs-cell .hs-widget {opacity:.77;filter:saturate(.65);}
+html[data-hv-surface=tinted] .face:not(.modular) .tile.glass .tc,html[data-hv-surface=tinted] .hp-tile:not(.on) {background-image:none!important;background-color:var(--hv-surface-idle)!important;}
+html[data-hv-surface=tinted] .face:not(.modular) .tile.on .tc,html[data-hv-surface=tinted] .hp-tile.on {background-image:none!important;background-color:var(--hv-surface-active)!important;}
+html[data-hv-surface=dark] .face:not(.modular) .tile.glass .tc,html[data-hv-surface=dark] .hp-tile:not(.on) {background-image:none!important;background-color:#26323e!important;}
+html[data-hv-surface=dark] .face:not(.modular) .tile.on .tc,html[data-hv-surface=dark] .hp-tile.on {background-color:#c4d1de!important;}
+html[data-hv-surface=clear]:not(.flat):not(.style-flat) .face:not(.modular) .tile.glass .tc {background-image:none!important;background-color:#ffffff20!important;}
+html[data-hv-surface=clear]:not(.flat):not(.style-flat) .hp-tile:not(.on) {background-color:#ffffff12!important;}
+.hs-edit-back {position:absolute;inset:0;z-index:21;background:#0002;}
+.hs-edit-menu {position:absolute;top:13%;left:8%;display:flex;flex-direction:column;gap:5px;min-width:200px;padding:8px;border:1px solid #ffffff35;border-radius:19px;box-shadow:0 12px 36px #0006;background:#25323cfa;color:#fff;}
+.hs-edit-menu button {display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:17px;min-height:52px;padding:10px 14px;cursor:pointer;}
+.hs-edit-menu button:hover {background:#ffffff1c;}
+.hs-style-box {position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:min(90%,640px);max-height:86%;box-sizing:border-box;background:#25323cf5;color:#fff;border:1px solid #ffffff35;border-radius:24px;box-shadow:0 16px 54px #0007;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);}
+.hs-style-head {padding:16px 18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px;}
+.hs-style-head button {min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#273f4e;color:#fff;font:inherit;cursor:pointer;}
+.hp-status {flex-wrap:wrap;gap:9px;}
+.hp-status .hv-home-chip {position:relative;width:auto;min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:1px solid #ffffff35;background:#18263586;font:inherit;font-weight:600;cursor:pointer;}
+.hp-status .hv-home-chip.selected {outline:2px solid currentColor;background:#142b3adb;}
+.hp-status .hv-home-chip>span {font-size:clamp(13px,1.45vw,21px);font-variant-numeric:tabular-nums;}
+.hs-pill,.hs-minus {border:0;padding:0;font:inherit;cursor:pointer;}
+.hs-pill:focus-visible,.hs-minus:focus-visible,.hs-edit-menu button:focus-visible,.hv-surface-panel button:focus-visible {outline:2px solid #89ccdf;outline-offset:2px;}
+
+/* 0.6: compact, contextual appearance adjustment with miniature material previews. */
+.hs-style-box{width:min(92%,560px);bottom:max(4%,env(safe-area-inset-bottom));border-radius:var(--r-sheet);background:linear-gradient(145deg,rgba(49,54,60,.86),rgba(20,24,29,.93));border:1px solid rgba(255,255,255,.19);box-shadow:inset 0 1px 0 #ffffff20,0 24px 65px #0007;backdrop-filter:blur(32px) saturate(1.35);-webkit-backdrop-filter:blur(32px) saturate(1.35)}
+.hs-style-head{font-size:17px;padding:12px 18px 0;letter-spacing:-.025em}
+.hs-style-head button{background:#ffffff16;border:1px solid #ffffff20;border-radius:999px;font-size:15px;padding:0 16px}
+.hs-style-box .hv-surface-panel{padding:12px 16px 18px}
+.hv-surface-sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;padding:9px;border-radius:19px;background:linear-gradient(145deg,#c3d2cf,#727e8a)}
+.hv-surface-sample>span{border-radius:23%;width:100%;height:100%;padding:0;background:#ffffffdf;color:#233b46;box-shadow:inset 0 1px 0 #ffffff70}
+.hv-surface-sample .hv-sample-weather{background:linear-gradient(155deg,#66c0ff,#26558a);color:#fff}
+.hv-surface-sample .hv-sample-clock{background:#29343d;color:#f8f4e9}
+.hv-surface-sample .hv-sample-date{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;padding:0 10%;box-sizing:border-box}
+.hv-surface-sample .hv-sample-date strong{font-size:clamp(15px,3vw,24px);font-weight:600}
+.hv-surface-sample.dark>span{background:#26353e;color:#b5cdd7}
+.hv-surface-sample.clear>span{background:#ffffff28;color:white}
+.hv-surface-sample.tinted>span{background:var(--hv-surface-active);color:#17313a}
+.hv-surface-samples button[aria-pressed=true] .hv-surface-sample{outline:2px solid #fff;outline-offset:3px}
+.hs-sheet.hs-reordering .hs-cell{animation:none!important;transition:left .19s cubic-bezier(.2,.8,.2,1),top .19s cubic-bezier(.2,.8,.2,1);will-change:left,top}
+.hs-sheet.hs-reordering .hs-cell.hs-lift{transition:none;opacity:1;z-index:10;filter:drop-shadow(0 12px 16px #0006)}
+.hs-drop-slot{position:absolute;pointer-events:none;border-radius:24%;border:2px dashed #ffffff9c;box-sizing:border-box;background:#ffffff0e;z-index:1;transition:left .19s ease,top .19s ease}
+.reduce .hs-sheet.hs-reordering .hs-cell,.reduce .hs-drop-slot{transition:none}
+@media(max-width:400px){.hs-style-box .hv-surface-samples{gap:6px}.hv-surface-sample{border-radius:14px;padding:6px}.hv-surface-sample svg{max-width:20px;max-height:20px}.hs-style-head{padding:10px 14px 0}}
+
+/* Contextual launcher actions — glass anchored to the actual Edit button. */
+.hs-sheet .hs-pill{min-height:44px;box-shadow:0 3px 12px #00000026,inset 0 1px 0 #ffffff40;border:1px solid #ffffff35;background:linear-gradient(145deg,#41464aa8,#20262bbf);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);justify-content:center}
+.hs-sheet .hs-pill.blue{background:linear-gradient(155deg,#448cbac9,#225c8de6);border-color:#9cd5f2a0}
+.hs-edit-back{background:rgba(0,0,0,.17)}
+.hs-edit-menu{width:min(275px,calc(100% - 20px));min-width:0;padding:6px;gap:0;border-radius:var(--r-sheet);background:linear-gradient(155deg,rgba(67,73,78,.80),rgba(22,27,31,.90));color:#fff;-webkit-backdrop-filter:blur(28px) saturate(1.25);backdrop-filter:blur(28px) saturate(1.25);box-shadow:0 15px 38px #0005,inset 0 1px 0 #ffffff2c}
+.hs-edit-menu button{min-height:49px;border-radius:17px;font-size:16px;font-weight:500;gap:12px;padding:9px 13px}
+.hs-edit-menu button+button{border-top:1px solid #ffffff14}
+.hs-edit-menu button>svg{flex-shrink:0}
+.hs-edit-menu button:active{background:#ffffff22}
+html.flat .hs-edit-menu{background:#30383b;backdrop-filter:none;-webkit-backdrop-filter:none}

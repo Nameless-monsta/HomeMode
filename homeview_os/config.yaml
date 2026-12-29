@@ -1,0 +1,21 @@
+name: HomeMode
+version: "1.0.0"
+url: https://github.com/Nameless-monsta/HomeMode
+slug: homeview_os
+description: Local smart-home display with customizable faces, live device controls, and HA-hosted photos and display profile.
+arch:
+- aarch64
+- amd64
+startup: application
+boot: manual
+init: false
+ingress: true
+homeassistant_api: true
+ingress_port: 8099
+# HomeMode requires a Home Assistant administrator account.
+panel_admin: true
+panel_icon: homemode:logo
+panel_title: HomeMode
+map:
+- type: media
+  read_only: false

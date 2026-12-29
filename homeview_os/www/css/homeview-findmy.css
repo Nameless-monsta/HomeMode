@@ -1,0 +1,934 @@
+/* HomeMode frosted tracker panel, adapted from supplied design.
+   Drop-in replacement for homeview-findmy.css — preserves every existing .hf-find-* class.
+   Loaded in BOTH the ingress document AND the host map portal. */
+
+.hf-find-map {
+  position: absolute;
+  inset: 0;
+  background: #ECEEF0;
+  display: grid;
+  place-items: center;
+  color: #1C1C1E;
+  overflow: hidden;
+}
+
+.hf-find-map-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font: 500 15px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  margin: 12px;
+  padding: 20px 24px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 0.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  max-width: min(72%, 360px);
+}
+
+.hf-find-map-message a {
+  font-weight: 600;
+  color: #087E76;
+  text-decoration: none;
+}
+
+.hf-find-host {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Design Tokens (Light & Dark) ---------- */
+.hf-find-surface {
+  --fm-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+  --fm-text: #1C292A;
+  --fm-muted: #526463;
+  --fm-subtle: rgba(60, 60, 67, 0.42);
+  --fm-accent: #087E76;
+  --fm-accent-soft: rgba(8, 126, 118, 0.14);
+  --fm-active: rgba(118, 118, 128, 0.12);
+  --fm-line: rgba(60, 60, 67, 0.14);
+  --fm-hover: rgba(0, 0, 0, 0.045);
+
+  /* Liquid Glass surfaces matching reference screenshot */
+  --fm-glass: rgba(247, 251, 249, 0.79);
+  --fm-glass-strong: rgba(248, 252, 250, 0.85);
+  --fm-edge: rgba(255, 255, 255, 0.88);
+  --fm-outer-ring: rgba(0, 0, 0, 0.08);
+  --fm-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.12),
+    0 2px 10px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.04);
+  --fm-control-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.10),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --fm-avatar-bg: #FFFFFF;
+  --fm-avatar-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: var(--fm-text);
+  font: 500 15px/1.35 var(--fm-font);
+  text-align: left;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hf-find-surface.is-dark {
+  --fm-text: #F2F7F5;
+  --fm-muted: #BAC9C7;
+  --fm-subtle: rgba(235, 235, 245, 0.40);
+  --fm-accent: #8DDCCE;
+  --fm-accent-soft: rgba(87, 196, 177, 0.22);
+  --fm-active: rgba(118, 118, 128, 0.28);
+  --fm-line: rgba(255, 255, 255, 0.12);
+  --fm-hover: rgba(255, 255, 255, 0.08);
+
+  --fm-glass: rgba(26, 36, 38, 0.81);
+  --fm-glass-strong: rgba(37, 49, 51, 0.89);
+  --fm-edge: rgba(255, 255, 255, 0.18);
+  --fm-outer-ring: rgba(255, 255, 255, 0.12);
+  --fm-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.48),
+    0 2px 12px rgba(0, 0, 0, 0.28),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  --fm-control-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.42),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --fm-avatar-bg: rgba(58, 58, 60, 0.92);
+  --fm-avatar-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.hf-find-surface * {
+  box-sizing: border-box;
+}
+
+.hf-find-surface button,
+.hf-find-surface input,
+.hf-find-surface select {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  box-sizing: border-box;
+}
+
+.hf-find-surface button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hf-find-surface button:focus-visible,
+.hf-find-surface input:focus-visible,
+.hf-find-surface select:focus-visible {
+  outline: 2.5px solid var(--fm-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Floating Liquid Glass Side Panel ---------- */
+.hf-find-panel {
+  position: absolute;
+  top: clamp(10px, 1.4vw, 18px);
+  bottom: clamp(10px, 1.4vw, 18px);
+  left: clamp(10px, 1.4vw, 18px);
+  width: 36%; min-width: 270px; max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+  padding: 0;
+  background: var(--fm-glass);
+  border: 0.5px solid var(--fm-edge);
+  border-radius: 30px;
+  box-shadow: var(--fm-shadow), 0 0 0 0.5px var(--fm-outer-ring);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+/* ---------- Header (Large Title + Circular '+' Glass Button) ---------- */
+.hf-find-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 8px 24px;
+  flex: none;
+}
+
+.hf-find-header small {
+  display: block;
+  font-size: 13px;
+  color: var(--fm-muted);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin-top: 2px;
+}
+
+.hf-find-header h1 {
+  margin: 0;
+  line-height: 1.06;
+  color: var(--fm-text);
+  font-size: clamp(28px, 3.1vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+/* Circular frosted '+' button */
+.hf-find-header .hf-find-manage {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  background: var(--fm-glass-strong);
+  border: 0.5px solid var(--fm-edge);
+  border-radius: 50%;
+  color: var(--fm-text);
+  box-shadow: var(--fm-control-shadow);
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.hf-find-header .hf-find-manage:active {
+  transform: scale(0.92);
+}
+
+.hf-find-header .hf-find-done {
+  padding: 8px 16px;
+  min-height: 36px;
+  background: var(--fm-accent);
+  color: #FFFFFF;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Optional Search Bar (Capsule HIG style) ---------- */
+.hf-find-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fm-muted);
+  background: var(--fm-active);
+  border: 0.5px solid var(--fm-line);
+  border-radius: 999px;
+  margin: 6px 18px 10px;
+  padding: 0 14px;
+  min-height: 38px;
+  flex: none;
+}
+
+.hf-find-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  min-height: 36px;
+  color: var(--fm-text);
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: 15px;
+}
+
+.hf-find-search input::placeholder {
+  color: var(--fm-muted);
+}
+
+/* ---------- Scrollable Body & Section Header ---------- */
+.hf-find-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* Reserve space at bottom so rows scroll gracefully behind floating tab pill */
+  padding: 6px 12px 84px;
+}
+
+.hf-find-body::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-find-section-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fm-muted);
+  padding: 8px 12px 6px;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Device / People Rows ---------- */
+.hf-find-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hf-find-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 12px;
+  min-height: 66px;
+  border-radius: 18px;
+  text-align: left !important;
+  color: var(--fm-text);
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+/* Hairline inset separator aligned with text start */
+.hf-find-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 69px;
+  right: 12px;
+  border-bottom: 0.5px solid var(--fm-line);
+}
+
+.hf-find-row:hover {
+  background: var(--fm-hover);
+}
+
+.hf-find-row:active {
+  transform: scale(0.985);
+}
+
+.hf-find-row.selected {
+  background: var(--fm-accent-soft);
+}
+
+.hf-find-row.selected::after {
+  border-bottom-color: transparent;
+}
+
+/* Pure circular white avatar badge matching Find My screenshot */
+.hf-find-avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--fm-avatar-bg);
+  color: var(--fm-text);
+  box-shadow: var(--fm-avatar-shadow);
+  border: 0;
+}
+
+.hf-find-avatar.person {
+  background: linear-gradient(145deg, #58B8AD 0%, #087E76 100%);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hf-find-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hf-find-avatar > span {
+  display: grid;
+  place-items: center;
+}
+
+.hf-find-row-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hf-find-row-copy strong {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fm-text);
+}
+
+.hf-find-row-copy small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--fm-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hf-find-trailing {
+  flex: none;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
+.hf-find-trailing small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Floating Liquid Glass Bottom Tab Bar (Inside Panel) ---------- */
+.hf-find-nav {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--fm-glass-strong);
+  border: 0.5px solid var(--fm-edge);
+  box-shadow: var(--fm-control-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
+.hf-find-nav button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 5px 4px;
+  color: var(--fm-text);
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hf-find-nav button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hf-find-nav button.on {
+  background: var(--fm-active);
+  color: var(--fm-accent);
+}
+
+/* ---------- Top-Right Floating Map Controls (Unified Glass Capsule) ---------- */
+.hf-find-float {
+  position: absolute;
+  top: clamp(12px, 1.8vw, 22px);
+  right: clamp(12px, 1.8vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  pointer-events: auto;
+  border-radius: 999px;
+  background: var(--fm-glass-strong);
+  border: 0.5px solid var(--fm-edge);
+  box-shadow: var(--fm-control-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  overflow: hidden;
+}
+
+.hf-find-float button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fm-text);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.hf-find-float button:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 9px;
+  right: 9px;
+  border-bottom: 0.5px solid var(--fm-line);
+}
+
+.hf-find-float button:hover {
+  background: var(--fm-hover);
+}
+
+.hf-find-float button:active {
+  transform: scale(0.92);
+}
+
+.hf-find-float button.is-active {
+  color: var(--fm-accent);
+}
+
+/* ---------- Collapsed State ---------- */
+.hf-find-surface.is-collapsed .hf-find-panel {
+  transform: translateX(calc(-100% - 36px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hf-find-surface.is-collapsed .hf-find-panel * {
+  pointer-events: none;
+}
+
+/* ---------- Detail Card (Apple Inset Grouped Card) ---------- */
+.hf-find-detail80 {
+  background: var(--fm-glass-strong);
+  border: 0.5px solid var(--fm-edge);
+  border-radius: 22px;
+  margin: 10px 4px 6px;
+  padding: 15px;
+  color: var(--fm-text);
+  box-shadow: var(--fm-control-shadow);
+}
+
+.hf-find-detail-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hf-find-detail-title strong {
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: -0.02em;
+}
+
+.hf-find-detail-title button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fm-active);
+  color: var(--fm-muted);
+}
+
+.hf-find-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.hf-find-facts > div {
+  flex: 1;
+  min-width: 72px;
+}
+
+.hf-find-facts small,
+.hf-find-facts b {
+  display: block;
+}
+
+.hf-find-facts small,
+.hf-find-detail80 time,
+.hf-find-coordinates {
+  font-size: 12px;
+  color: var(--fm-muted);
+}
+
+.hf-find-facts b {
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hf-find-detail80 p {
+  font-size: 12.5px;
+  color: var(--fm-muted);
+  margin: 8px 0;
+}
+
+.hf-find-coordinates {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hf-find-native-link {
+  color: var(--fm-accent) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--fm-accent-soft);
+}
+
+/* ---------- Empty / Settings Rows ---------- */
+.hf-find-empty,
+.hf-find-explain {
+  padding: 12px 14px;
+  color: var(--fm-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.hf-find-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  border-bottom: 0.5px solid var(--fm-line);
+  padding: 12px 6px;
+}
+
+.hf-find-setting span {
+  min-width: 0;
+}
+
+.hf-find-setting strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.hf-find-setting small {
+  color: var(--fm-muted);
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+}
+
+.hf-find-setting select {
+  max-width: 46%;
+  border: 0.5px solid var(--fm-line);
+  border-radius: 10px;
+  background: var(--fm-glass-strong);
+  padding: 7px 10px;
+  font-size: 13px;
+  min-height: 36px;
+  color: var(--fm-accent);
+  font-weight: 500;
+}
+
+/* ---------- Portrait / Compact Bottom Sheet ---------- */
+.hf-find-surface.is-portrait .hf-find-panel {
+  top: auto;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  width: auto;
+  height: clamp(270px, 45vh, 500px);
+  border-radius: 27px;
+}
+
+.hf-find-surface.is-portrait .hf-find-header {
+  padding: 16px 16px 6px 20px;
+}
+
+.hf-find-surface.is-portrait .hf-find-header h1 {
+  font-size: 26px;
+}
+
+.hf-find-surface.is-portrait .hf-find-search {
+  min-height: 36px;
+  margin: 4px 14px 6px;
+}
+
+.hf-find-surface.is-portrait .hf-find-search input {
+  min-height: 34px;
+}
+
+.hf-find-surface.is-portrait .hf-find-row {
+  min-height: 58px;
+  padding: 8px 10px;
+}
+
+.hf-find-surface.is-portrait .hf-find-body {
+  padding-bottom: 76px;
+}
+
+.hf-find-surface.is-portrait.is-collapsed .hf-find-panel {
+  transform: translateY(calc(100% + 28px));
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .hf-find-header { padding: 12px 14px 6px 18px; }
+  .hf-find-header h1 { font-size: 24px; }
+  .hf-find-nav button { min-height: 40px; }
+  .hf-find-row { min-height: 56px; padding: 7px 10px; }
+}
+
+/* ---------- Apple Accessibility Guards ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .hf-find-panel,
+  .hf-find-nav,
+  .hf-find-float,
+  .hf-find-map-message {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--fm-avatar-bg) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-find-panel,
+  .hf-find-row,
+  .hf-find-nav button,
+  .hf-find-float button,
+  .hf-find-header .hf-find-manage {
+    transition: none !important;
+  }
+}
+
+/* ---------- Apple HIG Inset Grouped Trackers Sheet ---------- */
+.hf-find-hig-nav {
+  position: relative;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.16);
+  flex: none;
+}
+
+.hf-find-surface.is-dark .hf-find-hig-nav {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.hf-find-hig-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+  max-width: 58%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hf-find-hig-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #087E76;
+  font: 400 16px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  padding: 6px 2px;
+  cursor: pointer;
+}
+
+.hf-find-hig-btn.done {
+  font-weight: 600;
+}
+
+.hf-find-surface.is-dark .hf-find-hig-btn {
+  color: #8DDCCE;
+}
+
+.hf-find-hig-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0 8px;
+}
+
+.hf-find-hig-gh {
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(60, 60, 67, 0.62);
+}
+
+.hf-find-surface.is-dark .hf-find-hig-gh {
+  color: rgba(235, 235, 245, 0.56);
+}
+
+.hf-find-hig-gf {
+  padding: 0 14px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: rgba(60, 60, 67, 0.56);
+}
+
+.hf-find-surface.is-dark .hf-find-hig-gf {
+  color: rgba(235, 235, 245, 0.5);
+}
+
+.hf-find-hig-card {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  overflow: hidden;
+}
+
+.hf-find-surface.is-dark .hf-find-hig-card {
+  background: rgba(44, 44, 46, 0.82);
+}
+
+.hf-find-hig-row {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font: 400 15.5px/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.hf-find-hig-row + .hf-find-hig-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  height: 0.5px;
+  background: rgba(60, 60, 67, 0.18);
+}
+
+.hf-find-surface.is-dark .hf-find-hig-row + .hf-find-hig-row::before {
+  background: rgba(84, 84, 88, 0.5);
+}
+
+.hf-find-hig-lbl {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hf-find-hig-lbl small {
+  font-size: 12px;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.hf-find-surface.is-dark .hf-find-hig-lbl small {
+  color: rgba(235, 235, 245, 0.55);
+}
+
+.hf-find-hig-val {
+  font-size: 15px;
+  color: rgba(60, 60, 67, 0.6);
+  white-space: nowrap;
+}
+
+.hf-find-surface.is-dark .hf-find-hig-val {
+  color: rgba(235, 235, 245, 0.56);
+}
+
+.hf-find-hig-chev {
+  font-size: 18px;
+  color: rgba(60, 60, 67, 0.32);
+}
+
+.hf-find-surface.is-dark .hf-find-hig-chev {
+  color: rgba(235, 235, 245, 0.34);
+}
+
+.hf-find-hig-check {
+  font-size: 16px;
+  font-weight: 600;
+  color: #087E76;
+}
+
+.hf-find-surface.is-dark .hf-find-hig-check {
+  color: #8DDCCE;
+}
+
+/* Compatibility and safety: app dimensions, explicit stacking, persistent exit. */
+.hf-find-surface { z-index:20; }
+.hf-find-host > .hf-find-map-host { position:absolute; z-index:0; isolation:isolate; }
+.hf-find-surface .hf-find-exit { box-shadow:0 4px 16px #0003; }
+.hf-find-surface.is-dark .hf-find-exit { background:#243438!important; color:#F2F7F5!important; border-color:#637875!important; }
+.hf-find-surface .hf-find-float { top:68px; right:12px; border-radius:19px; }
+.hf-find-surface.is-land .hf-find-panel { left:12px;top:12px;bottom:12px; }
+.hf-find-surface.is-portrait .hf-find-panel { left:10px;right:10px;bottom:10px;width:auto;min-width:0;max-width:none;height:47%;min-height:220px;max-height:calc(100% - 75px); }
+.hf-find-surface.is-configuring .hf-find-body { padding-bottom:14px; }
+.hf-find-surface .hf-find-nav { border-radius:22px; }
+.hf-find-surface .hf-find-nav button { min-height:44px; }
+.hf-find-surface .hf-find-nav button.on { background:var(--fm-accent-soft); }
+.hf-find-surface .hf-find-header .hf-find-manage { width:44px;height:44px;flex-basis:44px; }
+.hf-find-surface .hf-find-search input { font-size:16px; }
+.hf-find-surface .hf-find-hig-btn { min-height:44px; }
+.hf-find-surface .hf-find-hig-row { min-height:44px; }
+.hf-find-surface .hf-find-nav button span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%; }
+.hf-find-surface .hf-find-row-copy strong { color:var(--fm-text); }
+.hf-find-surface .hf-find-map-message { max-width:80%; }
+.hf-find-surface.is-compact .hf-find-panel { border-radius:20px; -webkit-backdrop-filter:none;backdrop-filter:none;background:#f5f9f7ee; }
+.hf-find-surface.is-compact.is-dark .hf-find-panel { background:#243438f2; }
+.hf-find-surface.is-compact.is-land .hf-find-panel { width:42%;min-width:220px;max-width:330px; }
+.hf-find-surface.is-compact .hf-find-header { padding:9px 12px 3px; }
+.hf-find-surface.is-compact .hf-find-header h1 { font-size:24px; }
+.hf-find-surface.is-compact .hf-find-search { min-height:36px;margin:2px 10px 5px;padding:0 9px; }
+.hf-find-surface.is-compact .hf-find-search input { min-height:34px; }
+.hf-find-surface.is-compact .hf-find-row { min-height:52px;padding:5px 8px;gap:8px; }
+.hf-find-surface.is-compact .hf-find-row-copy strong { font-size:14px; }
+.hf-find-surface.is-compact .hf-find-row-copy small,.hf-find-surface.is-compact .hf-find-trailing small { font-size:12px; }
+.hf-find-surface.is-compact .hf-find-avatar { width:36px;height:36px;flex-basis:36px; }
+.hf-find-surface.is-compact .hf-find-nav { left:8px;right:8px;bottom:6px;padding:3px; }
+.hf-find-surface.is-compact .hf-find-body { padding:3px 8px 65px; }
+.hf-find-surface.is-compact.is-configuring .hf-find-body { padding-bottom:12px; }
+.hf-find-surface.is-compact.is-portrait .hf-find-panel { height:58%;min-height:0;max-height:calc(100% - 65px); }
+.hf-find-surface.is-compact .hf-find-float { -webkit-backdrop-filter:none;backdrop-filter:none; }
+.hf-find-surface.is-compact .hf-find-nav { -webkit-backdrop-filter:none;backdrop-filter:none; }
+.hf-find-surface.is-portrait .hf-find-float { flex-direction:row;right:68px;top:12px; }
+.hf-find-surface.is-portrait .hf-find-float button:not(:last-child)::after { top:9px;bottom:9px;left:auto;right:0;border-bottom:0;border-right:1px solid var(--fm-line); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .hf-find-panel,.hf-find-nav,.hf-find-float { background:#f5f9f7; }
+  .hf-find-surface.is-dark .hf-find-panel,.hf-find-surface.is-dark .hf-find-nav,.hf-find-surface.is-dark .hf-find-float { background:#243438; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .hf-find-map-message { background:#f5f9f7!important; }
+}
+/* The no-map fallback remains visible beside (never underneath) the tracker panel. */
+.hf-find-map.is-land .hf-find-map-message { position:absolute;left:47%;right:65px;top:35%;margin:0;max-width:none;padding:14px; }
+.hf-find-map.is-portrait .hf-find-map-message { position:absolute;top:72px;left:12px;right:12px;margin:0;max-width:none;padding:12px; }
+.hf-find-map.is-dark { background:#19292c;color:#ecf5f2; }
+.hf-find-map.is-dark .hf-find-map-message { background:#243438;color:#ecf5f2; }
+.hf-find-map.is-dark .hf-find-map-message a { color:#8ddcce; }
+.hf-find-surface .hf-find-float button { min-width:44px;min-height:44px; }
+@supports not (width:clamp(10px,2vw,40px)){
+ .hf-find-surface .hf-find-panel{top:12px;bottom:12px;left:12px}
+ .hf-find-surface.is-portrait .hf-find-panel{top:auto;bottom:10px}
+ .hf-find-surface .hf-find-header h1{font-size:26px}
+}

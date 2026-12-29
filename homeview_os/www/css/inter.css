@@ -1,0 +1,17 @@
+/* Inter (SIL Open Font License 1.1; see fonts/OFL.txt) - the closest open-use companion to Apple's
+   SF Pro. Bundled so non-Apple platforms (HAOS kiosks, Android, Windows, Linux) render the same
+   neutral UI type instead of falling through to Roboto or Segoe; Apple devices keep the real
+   system font, because the stack lists -apple-system first. Static text (18pt) instance,
+   weights 300-800. The app renders no italics, so only upright files are bundled. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 300; font-display: swap;
+  src: url("../fonts/inter-300.woff2?v=064") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/inter-400.woff2?v=064") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/inter-500.woff2?v=064") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/inter-600.woff2?v=064") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/inter-700.woff2?v=064") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url("../fonts/inter-800.woff2?v=064") format("woff2"); }

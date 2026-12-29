@@ -1,0 +1,27 @@
+.hv-flow-art {position:absolute;left:0;top:0;display:block;overflow:hidden;pointer-events:none;}
+.hv-flow-art svg {display:block;width:100%;height:100%;}
+
+/* Flow finish and light controls in the same right-side customization rail. */
+.fx .hv-flow-choices {display:flex;flex-direction:column;gap:6px;margin:4px 0 16px;}
+.fx .hv-flow-option {min-height:44px;border:1px solid #475662;border-radius:18px;padding:6px 10px;background:#18212b;color:#edf4fa;font:inherit;font-size:14px;cursor:pointer;text-align:center;white-space:normal;}
+.fx .hv-flow-option[aria-pressed=true] {border-color:#c7e2ef;background:#345567;color:#fff;font-weight:600;}
+.fx .hv-flow-option:focus-visible {outline:2px solid #85bdff;outline-offset:2px;}
+
+
+/* Low-resolution, opaque base and translucent convection field. Both layers
+   are shared with the stationary mask: only the convection layer animates. */
+.hv-flow-background,.hv-flow-refraction,.hv-flow-geometry {position:absolute;inset:0;top:0;left:0;right:0;bottom:0;width:100%;height:100%;overflow:hidden;}
+.hv-flow-refraction {-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
+.hv-flow-magnify {position:absolute;width:126%;height:126%;left:-13%;top:-13%;}
+.hv-flow-field {position:absolute;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 50%;}
+.hv-flow-field-1.hv-flow-moving {-webkit-animation:hv-flow-lobes 24s linear infinite;animation:hv-flow-lobes 24s linear infinite;}
+.hv-flow-art .hv-flow-moving {-webkit-animation-play-state:paused;animation-play-state:paused;}
+.hv-flow-art[data-flow-live="1"] .hv-flow-moving {-webkit-animation-play-state:running;animation-play-state:running;will-change:transform;}
+@-webkit-keyframes hv-flow-lobes {0%{-webkit-transform:rotate(0deg) scale(1,.98)}25%{-webkit-transform:rotate(90deg) scale(.95,1.10)}50%{-webkit-transform:rotate(180deg) scale(1.08,.96)}75%{-webkit-transform:rotate(270deg) scale(.96,1.08)}100%{-webkit-transform:rotate(360deg) scale(1,.98)}}
+@keyframes hv-flow-lobes {0%{transform:rotate(0deg) scale(1,.98)}25%{transform:rotate(90deg) scale(.95,1.10)}50%{transform:rotate(180deg) scale(1.08,.96)}75%{transform:rotate(270deg) scale(.96,1.08)}100%{transform:rotate(360deg) scale(1,.98)}}
+html.reduce .hv-flow-moving {-webkit-animation-play-state:paused!important;animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce){.hv-flow-moving{-webkit-animation-play-state:paused!important;animation-play-state:paused!important;}}
+@supports not ((mask-image:url("")) or (-webkit-mask-image:url(""))) {
+  .hv-flow-refraction {display:none;}
+  .hv-flow-geometry [data-flow-digit] {fill-opacity:.65;}
+}

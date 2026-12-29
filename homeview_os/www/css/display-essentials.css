@@ -1,0 +1,47 @@
+/* Rehome Web: wall-display essentials (js/display-essentials.js): banners, the Reconnecting pill, Sleep after, greyed tiles while
+   offline, the keep-awake video and the built-in doorbell camera view. No flexbox, so nothing here needs the oldflex fallbacks. */
+.de-root { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 200; }
+
+/* ---------- banner (RootView BannerView: glass, top centre) ---------- */
+.de-banner { position: absolute; display: none; pointer-events: auto; color: #fff; cursor: default;
+  -webkit-box-sizing: border-box; box-sizing: border-box; background: rgba(30,30,32,.64);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 12px 40px rgba(0,0,0,.3);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html.flat .de-banner { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(40,40,42,.95); }
+.de-banner.de-anim { -webkit-transition: -webkit-transform .36s cubic-bezier(.2,.9,.25,1); transition: transform .36s cubic-bezier(.2,.9,.25,1); }
+.de-b-ic { position: absolute; top: 50%; text-align: center; }
+.de-b-ic svg { display: block; margin: 0 auto; }
+.de-b-tx { position: relative; min-height: 1px; }
+.de-b-t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.de-b-m { opacity: .8; overflow: hidden; word-wrap: break-word; white-space: pre-line; }
+.de-b-m.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.de-banner.open .de-b-m { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.de-b-meta { color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Reconnecting… (quiet: small, dark glass, fades) ---------- */
+.de-pill { position: absolute; left: 50%; display: none; white-space: nowrap; color: rgba(255,255,255,.9); font-weight: 600;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%); background: rgba(0,0,0,.5);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; pointer-events: none; }
+html.flat .de-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0,0,0,.72); }
+.de-pill.on { opacity: 1; }
+.de-pill > span { display: inline-block; vertical-align: middle; }
+.de-p-ic svg { display: block; }
+
+/* ---------- Sleep after: black, a touch wakes it ---------- */
+.de-sleep { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; display: none; opacity: 0;
+  -webkit-transition: opacity .3s; transition: opacity .3s; pointer-events: none; }
+.de-sleep.on { opacity: 1; pointer-events: auto; -webkit-transition: opacity 2s ease-in; transition: opacity 2s ease-in; }
+
+/* ---------- offline: tiles keep their last state, greyed until Home Assistant answers again ---------- */
+html.rw-stale .page .tile { opacity: .55; -webkit-transition: opacity .6s; transition: opacity .6s; }
+html.rw-stale:not(.flat) .page .tile .tc { -webkit-filter: grayscale(1); filter: grayscale(1); }
+
+/* ---------- keep awake: the silent video, never seen ---------- */
+.de-video { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; z-index: -1; }
+
+/* ---------- the built-in doorbell camera (when js/app-extra.js's live camera isn't there) ---------- */
+.de-cam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #000; -webkit-transition: opacity .3s; transition: opacity .3s; }
+.de-cam-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+html.classic .de-cam-img { object-fit: fill; }

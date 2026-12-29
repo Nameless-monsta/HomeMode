@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add Photos · HomeMode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F9FA">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<!-- The phone's page for adding photos to HomeMode (js/photos-import.js shrinks them here, rehome_photos.py keeps them in Home
+     Assistant's media folder, HomeMode). Reached through Home Assistant (/app/<add-on>/upload), so the phone is signed in there. -->
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #F7F9FA; color: #2D4051; font: 17px/1.4 -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 36px 22px 48px; }
+  .mark { display: block; width: 180px; height: auto; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 22px 0 6px; }
+  .sub { margin: 0; opacity: .72; }
+  .drop { position: relative; background: #E3E9ED; border-radius: 24px; padding: 34px 20px 30px; margin-top: 28px; }
+  .drop.over { box-shadow: inset 0 0 0 3px #2D4051; }
+  .btn { position: relative; display: inline-block; background: #2D4051; color: #F7F9FA; font-weight: 600; font-size: 18px; padding: 14px 34px; border-radius: 999px; overflow: hidden; }
+  .btn input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; font-size: 200px; cursor: pointer; }
+  .btn.busy { opacity: .55; }
+  .hint { font-size: 15px; opacity: .65; margin: 14px 0 0; }
+  .status { min-height: 1.4em; margin: 22px 0 0; font-weight: 600; }
+  .bar { height: 6px; border-radius: 3px; background: #E3E9ED; margin: 12px auto 0; max-width: 320px; overflow: hidden; display: none; }
+  .bar i { display: block; height: 100%; width: 0; background: #2D4051; -webkit-transition: width .2s; transition: width .2s; }
+  .grid { margin: 18px -4px 0; font-size: 0; text-align: left; }
+  .grid span { display: inline-block; width: 31%; margin: 1%; padding-top: 31%; background: #E3E9ED center / cover no-repeat; border-radius: 12px; }
+  .note { font-size: 14px; opacity: .6; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="mark" src="img/brand/wordmark-slate.png?v=100" width="180" alt="HomeMode">
+  <h1>Add photos to your HomeMode display</h1>
+  <p class="sub">They're kept in your Home Assistant, in its Media folder.</p>
+  <div class="drop" id="drop">
+    <span class="btn" id="btn">Choose Photos<input id="file" type="file" accept="image/*" multiple></span>
+    <p class="hint" id="hint">Photos are made smaller on this phone before they're sent.</p>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Saved to Home Assistant Media → homeview_os when available.</p>
+</div>
+<script src="js/compat.js?v=040"></script>
+<script src="js/i18n.js?v=040"></script>
+<script src="js/i18n-static.js?v=040"></script>
+<script src="js/photos-import.js?v=040"></script>
+<script src="js/upload.js?v=040"></script>
+</body>
+</html>
