@@ -421,8 +421,9 @@
     var p = new Pen(), tileD = rrD(0, 0, 100, 100, 25), clip = p.id(), st = [], i;
     p.defs.push('<clipPath id="' + clip + '"><path d="' + tileD + '"/></clipPath>');
     for (i = 0; i < 5; i++) st.push([AT[i], C(TILE[id][i])]);
-    p.add('<path d="' + tileD + '"' + p.paint(VS(st, 0, 100), "fill") + "/>");
-    GLYPH[id](p, now);
+    p.add('<path class="hm-base" d="' + tileD + '"' + p.paint(VS(st, 0, 100), "fill") + "/>");
+    p.add('<g class="hm-'+(GLYPH[id]===music?'note':id)+'">');
+    GLYPH[id](p, now);p.add('</g>');
     // the rim: strokeBorder max(0.5 pt, 0.8 %) wide, white 32 % at the top fading to 6 % and back to 14 %
     var lw = Math.max(0.5 / size * 100, 0.8), rim = p.paint(V([Wh(0.32), Wh(0.06), Wh(0.14)], 0, 100), "stroke");
     var px = N(RW.n ? RW.n(size) : size);

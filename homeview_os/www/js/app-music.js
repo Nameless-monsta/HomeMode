@@ -9,13 +9,13 @@
    Plain ES5 for Safari on iOS 5-12. */
 (function () {
   "use strict";
-  var RW = window.RW, App = RW.App, Home = RW.Home, M = RW.Music, px = RW.px, icon = RW.icon, esc = RW.esc;
+  var RW = window.RW, App = RW.App, Home = RW.Home, M = RW.Music, px = RW.px, icon = RW.playerIcon||RW.icon, esc = RW.esc;
   var BUTTON = 76, PINK = "rgb(250,45,72)", TINT_PILL = "rgb(255,45,85)";
   function noop() {}
 
   /* ---------- small helpers ---------- */
   /** The shared top bar's sizes (Metrics.bar): % of the short side, 1024 sideways, the width (at most 1024) upright. */
-  function bar() { var m = RW.portrait ? Math.min(RW.W, 1024) : 1024; return { inset: m * 0.06, button: m * 0.09, trailing: m * 0.09 }; }
+  function bar() { return {inset:20/RW.S,button:46/RW.S,trailing:20/RW.S}; }
   function mmss(t) { var s = Math.floor(Math.max(0, t || 0)); return Math.floor(s / 60) + ":" + RW.pad2(s % 60); }
   function fake() { return !!(Home.ha && Home.ha.fake); }
   function hasTrack(n) { return !!(n && n.title); }
@@ -39,8 +39,12 @@
     var e = RW.el("div", "mu-img");
     if (!hasTrack(n)) return e;
     if (fake()) e.innerHTML = RW.art(artIndex(n));
-    else if (n.artwork) e.style.backgroundImage = "url(\"" + String(n.artwork).replace(/["\\]/g, "") + "\")";
-    else e.className += " none";
+    else {
+      var a=n.player&&n.player.state.attributes||{};
+      e.className+=" hm-cover"+(/youtube|video|movie|tvshow/i.test([a.app_name,a.source,a.media_content_type].join(" "))?" video":"");
+      e.innerHTML=icon("music.note",58);
+      if(n.artwork){var img=new Image();img.alt="";e.appendChild(img);RW.coverImage(img,n.covers||[n.artwork]);}
+    }
     return e;
   }
   /** The art's average colour, scaled so its luma is at most 0.42 (white text stays readable). */
@@ -157,7 +161,7 @@
   /* ---------- the controls ---------- */
   /** A transport glyph (MusicView.ctl): font size `font`, its glyph box `k` × the font, the hit area max(80, 1.6 × font). */
   function ctl(sym, font, k, base, cx, cy, can, f, id) {
-    var hit = Math.max(80, font * 1.6), e = RW.el("div", "mu-ctl", icon(sym, RW.n(font * k)));
+    var hit = Math.max(44/RW.S, font * 1.65), e = RW.el("div", "mu-ctl", icon(sym, RW.n(font * k)));
     RW.box(e, cx - hit / 2, cy - hit / 2, hit, hit);
     if (id) e.id = id;
     e.k = k; e.font = font; e.base = base; e.sym = sym;
@@ -190,7 +194,7 @@
     inner.classList.add("mu-page");
     var back = backdrop(inner), stage = RW.el("div", "mu-stage"); inner.appendChild(stage);
     var top = topBar(); inner.appendChild(top);
-    function trackKey(n) { return [n.title, n.artist, n.album, n.artwork, n.duration, n.speaker ? n.speaker.id : ""].join("|"); }
+    function trackKey(n) { return [n.title, n.artist, n.album, n.artwork, n.player&&n.player.app, n.duration, n.speaker ? n.speaker.id : ""].join("|"); }
 
     /** Switches between Now Playing, the empty state, the full-screen art and the browser, cross-fading 0.3 s. */
     function go(view, instant) {
@@ -222,7 +226,7 @@
       var n = M.now(), k = trackKey(n);
       st.n = n;
       if (k !== st.key) {
-        st.key = k; tone(n, function (c) { if (!layer.closing) back.set(c); });
+        st.key = k; tone(n, function (c) { if (!layer.closing && st.key===k) back.set(c); });
         if (st.view !== "search") { go(st.view === "full" ? "full" : "player", true); return; }
       }
       top.update(n);
@@ -257,7 +261,7 @@
         if (p.vol && st.dragV == null) {
           var vol = n.muted ? 0 : (n.volume != null ? n.volume : 0);
           p.volFill.style.width = (vol * 100).toFixed(1) + "%";
-          p.volLow.innerHTML = icon(n.muted || vol <= 0 ? "speaker.slash.fill" : "speaker.fill", RW.n(26 * u0()));
+          if(p.lastMute!==(n.muted||vol<=0)){p.lastMute=n.muted||vol<=0;p.volLow.innerHTML = icon(n.muted || vol <= 0 ? "speaker.slash.fill" : "speaker.fill", RW.n(18/RW.S));}
         }
       }
       if (f) {
@@ -306,46 +310,57 @@
     /* ----- Now Playing ----- */
     function player(n) {
       var W = RW.W, H = RW.H, P = RW.portrait, u = Math.min(W, H) / 865;
-      // the art: 542 px square on the capture (62.7 %), top at 160 px; upright it takes the width (at most half the height)
-      var A = P ? Math.min(W - 102 * u, H * 0.5) : 542 * u, aT = P ? H * 0.13 : 160 * u, rowL = 76 * u, rowW = W - 2 * rowL;
-      // sideways the rows sit over the art's faded foot; upright they go under it
-      var FR = { title: 0.714, artist: 0.799, scrub: 0.891, time: 0.9506, ctl: 1.096, vol: 1.213 }, BELOW = { title: 70, artist: 112, scrub: 170, time: 208, ctl: 300, vol: 372 };
-      var y = function (k) { return P ? aT + A + BELOW[k] * u : aT + FR[k] * A; };
-      var dotsX = W - rowL - BUTTON / 2, titleW = dotsX - BUTTON / 2 - 8 * u - rowL;
+      var unit=1/RW.S,wide=!P&&RW.vw>=650,margin=wide?W*.061:W*.068;
+      var gap=wide?W*.058:0,rowW=wide?(W-2*margin-gap)*.51:Math.min(W-2*margin,550*unit);
+      var rowL=wide?W-margin-rowW:(W-rowW)/2;
+      var bh=Math.min(360*unit,H-100*unit),A=wide?Math.min(rowL-gap-margin,H-132*unit):Math.min(rowW,H-355*unit,H*.47);
+      A=Math.max(0,A);
+      var ax=wide?margin+(rowL-gap-margin-A)/2:(W-A)/2,aT=wide?(H-A)/2+18*unit:Math.max(80*unit,(H-A-280*unit)/2);
+      var top=wide?(H-bh)/2+36*unit:aT+A+22*unit;
+      if(!wide)bh=Math.min(310*unit,H-top-8*unit);
+      var y=function(k){return top+bh*({title:.098,artist:.36,scrub:.49,time:.55,ctl:.723,vol:.929})[k];};
+      var dotsX=rowL+rowW-22*unit,titleW=rowW-54*unit;
+      u=Math.min(.79*unit,bh/425);
       var v = RW.el("div", "mu-view mu-player"), p = st.p = {};
-      var art = RW.el("div", "mu-art"); RW.box(art, W / 2 - A / 2, aT, A, A); art.style.borderRadius = px(0.075 * A);
+      var meta=n.player&&n.player.state.attributes||{};
+      var video=/youtube|video|movie|tvshow/i.test([meta.app_name,meta.source,meta.media_content_type].join(" "));
+      var ah=video?A*9/16:A,ay=aT+(A-ah)/2;
+      var art=RW.el("div",video?"mu-art video":"mu-art");RW.box(art,ax,ay,A,ah); art.style.borderRadius = px(0.075 * A);
       art.appendChild(artEl(n)); art.appendChild(RW.el("div", "mu-shade"));
       tap(art, function () { go("full"); }); v.appendChild(art);
-      st.artRect = { x: W / 2 - A / 2, y: aT, w: A, h: A };
-      var ts = 48 * u, tl = marquee(n.title, ts, 600, titleW); tl.id = "mu-title";
-      RW.box(tl, rowL, y("title") - 0.365 * ts - 0.5965 * ts); v.appendChild(tl);
-      var as = 34 * u; v.appendChild(line(n.artist, as, 400, rowL, y("artist") - 0.365 * as, titleW, "mu-artist"));
-      var dots = glass("ellipsis", BUTTON, 38, false, function () { moreMenu(); }, "mu-more");
-      RW.box(dots, dotsX - BUTTON / 2, y("title") - 17 * u - BUTTON / 2); v.appendChild(dots); p.dots = dots;
+      st.artRect = { x: ax, y: ay, w: A, h: ah };
+      var ts=Math.min(32*unit,bh*.094,rowW*.077);
+      var source=n.player&&n.player.app||n.sourceDetail||RW.tr("Music");
+      var src=line(source,Math.min(15*unit,bh*.049),600,rowL,top+bh*.021,rowW,"hm-source");v.appendChild(src);
+      var tl=RW.el("div");tl.id="mu-title";tl.textContent=n.title;tl.title=n.title;tl.dir="auto";
+      RW.box(tl,rowL,y("title"),titleW);tl.style.fontSize=px(ts);v.appendChild(tl);
+      v.appendChild(line(n.artist||n.album||n.speaker&&n.speaker.name,Math.min(21*unit,bh*.063),400,rowL,y("artist"),rowW,"mu-artist"));
+      var dots=glass("ellipsis",44*unit,22*unit,false,function(){moreMenu();},"mu-more");
+      RW.box(dots,dotsX-22*unit,y("title")-4*unit);v.appendChild(dots);p.dots=dots;
       // the scrubber: a thin bar that thickens while it's touched, its knob appearing under the finger
       var sc = RW.el("div", "mu-scrub" + (n.can.seek ? "" : " off")), trk = RW.el("div", "mu-track"), fill = RW.el("div", "mu-fill"), knob = RW.el("div", "mu-knob");
-      RW.box(sc, rowL, y("scrub") - 20, rowW, 40); trk.style.top = px(20 - 4 * u); trk.style.height = px(8 * u);
+      RW.box(sc, rowL, y("scrub") - 22*unit, rowW, 44*unit); trk.style.top = px(22*unit - 4 * u); trk.style.height = px(8 * u);
       trk.appendChild(fill); sc.appendChild(trk); sc.appendChild(knob); v.appendChild(sc);
-      knob.style.top = px(20); knob.style.width = knob.style.height = px(24 * u); knob.style.margin = px(-12 * u) + " 0 0 " + px(-12 * u);
+      knob.style.top = px(22*unit); knob.style.width = knob.style.height = px(24 * u); knob.style.margin = px(-12 * u) + " 0 0 " + px(-12 * u);
       p.scrub = sc; p.fill = fill; p.knob = knob; p.rowL = rowL; p.rowW = rowW;
-      var tsz = 24 * u;
+      var tsz = 17 * unit;
       p.tl = line("0:00", tsz, 400, rowL, y("time"), 200, "mu-time num"); v.appendChild(p.tl);
-      p.tr = line("-0:00", tsz, 400, W - rowL - 200, y("time"), 200, "mu-time num right"); v.appendChild(p.tr);
+      p.tr = line("-0:00", tsz, 400, rowL + rowW - 200, y("time"), 200, "mu-time num right"); v.appendChild(p.tr);
       var cy = y("ctl");
       p.shuffle = ctl("shuffle", 34 * u, 1.38, 0.4, rowL + 0.038 * rowW, cy, true, null, "mu-shuffle"); v.appendChild(p.shuffle);
-      v.appendChild(p.prev = ctl("backward.fill", 52 * u, 1.5, 1, rowL + 0.24 * rowW, cy, n.can.previous, function () { M.previous(); }, "mu-prev"));
-      v.appendChild(p.play = ctl(n.isPlaying ? "pause.fill" : "play.fill", 78 * u, 1.09, 1, W / 2, cy, n.can.playPause, function () { M.playPause(); }, "mu-play"));
-      v.appendChild(p.next = ctl("forward.fill", 52 * u, 1.5, 1, rowL + 0.759 * rowW, cy, n.can.next, function () { M.next(); }, "mu-next"));
+      v.appendChild(p.prev = ctl("backward.fill", 29 * u, 1.5, 1, rowL + 0.24 * rowW, cy, n.can.previous, function () { M.previous(); }, "mu-prev"));
+      v.appendChild(p.play = ctl(n.isPlaying ? "pause.fill" : "play.fill", 42 * u, 1.09, 1, rowL + rowW / 2, cy, n.can.playPause, function () { M.playPause(); }, "mu-play"));
+      v.appendChild(p.next = ctl("forward.fill", 29 * u, 1.5, 1, rowL + 0.759 * rowW, cy, n.can.next, function () { M.next(); }, "mu-next"));
       p.repeat = ctl("repeat", 34 * u, 1.38, 0.4, rowL + 0.962 * rowW, cy, true, null, "mu-repeat"); v.appendChild(p.repeat);
       // the volume row (Apple Music's): small and large speaker glyphs flanking a bar the finger can drag
       if (n.can.volume) {
         var vr = RW.el("div", "mu-vol"), vtrk = RW.el("div", "mu-vtrack"), vfill = RW.el("div", "mu-vfill");
-        var vx = rowL + 0.12 * rowW, vw = 0.76 * rowW, vy = y("vol");
-        RW.box(vr, vx - 44 * u, vy - 26, vw + 88 * u, 52);
+        var vx = rowL + 44*u, vw = rowW - 88*u, vy = y("vol");
+        RW.box(vr, vx - 44 * u, vy - 22*unit, vw + 88 * u, 44*unit);
         var vlo = RW.el("div", "mu-vic"), vhi = RW.el("div", "mu-vic right");
         RW.box(vlo, 0, 0, 40 * u, 40 * u); RW.box(vhi, vw + 48 * u, 0, 40 * u, 40 * u);
         vlo.innerHTML = icon("speaker.fill", RW.n(26 * u)); vhi.innerHTML = icon("speaker.wave.3.fill", RW.n(30 * u));
-        RW.box(vtrk, 44 * u, 24 - 4 * u, vw, 8 * u);
+        RW.box(vtrk, 44 * u, 22*unit - 4 * u, vw, 8 * u);
         vtrk.appendChild(vfill); vr.appendChild(vlo); vr.appendChild(vtrk); vr.appendChild(vhi); v.appendChild(vr);
         p.vol = vr; p.volFill = vfill; p.volL = vx; p.volW = vw; p.volLow = vlo;
       }
@@ -552,7 +567,7 @@
 
     /* ----- wiring ----- */
     st.n = M.now(); st.key = trackKey(st.n); back.set(toneNow(st.n));
-    tone(st.n, function (c) { if (!layer.closing) back.set(c); });
+    var initialKey=st.key; tone(st.n, function (c) { if (!layer.closing && st.key===initialKey) back.set(c); });
     go("player", true);
     st.timer = setInterval(function () { if ((st.view === "player" || st.view === "full") && st.drag == null && st.n.isPlaying) paint(); }, 1000);
     layer.update = function (what) { if (layer.closing) return; if (what === "all" || what === "music" || (what && what.id && what.id.indexOf("media_player.") === 0)) refresh(what); };
@@ -608,7 +623,7 @@
       var n = st.n = M.now(), k = [n.title, n.artist, n.artwork].join("|");
       if (k === st.key) { tick(); return; }
       st.key = k; st.idx = -2;
-      tone(n, function (c) { if (!layer.closing) back.set(c); });
+      tone(n, function (c) { if (!layer.closing && st.key===k) back.set(c); });
       if (st.opened) fillSoft(n);
       st.lines = lyricsFor(n);
       if (!st.lines || !st.lines.length) {

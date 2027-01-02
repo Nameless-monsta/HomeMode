@@ -125,12 +125,9 @@ html[data-appearance]:not(.hv-dark) #hv-launch .hv-launch-dark {display:none}
 .hv-surface-tones button[aria-pressed=true] {background:var(--hv-surface-active);color:#17232a;font-weight:600;}
 .hv-surface-panel p {font-size:14px;line-height:1.45;opacity:.72;margin:16px 0 0;}
 html[data-hv-surface=tinted] .hs-cell .hs-icon,html[data-hv-surface=tinted] .hs-cell .hs-widget {filter:var(--hv-surface-filter);}
-html[data-hv-surface=dark] .hs-cell .hs-icon,html[data-hv-surface=dark] .hs-cell .hs-widget {filter:brightness(.68) saturate(.8);}
 html[data-hv-surface=clear] .hs-cell .hs-icon,html[data-hv-surface=clear] .hs-cell .hs-widget {opacity:.77;filter:saturate(.65);}
 html[data-hv-surface=tinted] .face:not(.modular) .tile.glass .tc,html[data-hv-surface=tinted] .hp-tile:not(.on) {background-image:none!important;background-color:var(--hv-surface-idle)!important;}
 html[data-hv-surface=tinted] .face:not(.modular) .tile.on .tc,html[data-hv-surface=tinted] .hp-tile.on {background-image:none!important;background-color:var(--hv-surface-active)!important;}
-html[data-hv-surface=dark] .face:not(.modular) .tile.glass .tc,html[data-hv-surface=dark] .hp-tile:not(.on) {background-image:none!important;background-color:#26323e!important;}
-html[data-hv-surface=dark] .face:not(.modular) .tile.on .tc,html[data-hv-surface=dark] .hp-tile.on {background-color:#c4d1de!important;}
 html[data-hv-surface=clear]:not(.flat):not(.style-flat) .face:not(.modular) .tile.glass .tc {background-image:none!important;background-color:#ffffff20!important;}
 html[data-hv-surface=clear]:not(.flat):not(.style-flat) .hp-tile:not(.on) {background-color:#ffffff12!important;}
 .hs-edit-back {position:absolute;inset:0;z-index:21;background:#0002;}

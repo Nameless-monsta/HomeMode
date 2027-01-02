@@ -202,3 +202,16 @@ html.hv-dark .hm-dusk{stop-color:#883040}
  .hv-setup-panel .hm-language .hv-setup-copy>p{margin-bottom:10px}
  .hv-setup-panel .hm-language .hv-setup-art{height:10%;margin-top:6px}
 }
+
+/* Display Protection step: a stationary frame round a screen whose clock moves a few points and back (the CSS runs on the compositor) */
+.hv-ps-demo { position: relative; width: 320px; height: 200px; margin: 0 auto; }
+.hv-ps-frame { position: absolute; left: 44px; top: 26px; width: 232px; height: 148px; border: 2px dashed rgba(60,60,67,.35); border-radius: 18px; }
+.hv-ps-move { position: absolute; left: 56px; top: 36px; width: 208px; height: 128px; border-radius: 12px; background: #1d1d1f; overflow: hidden;
+  -webkit-animation: hv-ps-move 16s ease-in-out infinite; animation: hv-ps-move 16s ease-in-out infinite; }
+.hv-ps-move .hv-ps-clock { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-size: 40px; font-weight: 600; color: #fff; letter-spacing: -1px; }
+.hv-ps-move i { position: absolute; width: 48px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.28); top: 88px; }
+.hv-ps-move i:nth-child(2) { left: 16px; } .hv-ps-move i:nth-child(3) { left: 80px; } .hv-ps-move i:nth-child(4) { left: 144px; }
+@-webkit-keyframes hv-ps-move { 0%,100% { -webkit-transform: translate(0,0); } 25% { -webkit-transform: translate(4px,3px); } 50% { -webkit-transform: translate(-4px,4px); } 75% { -webkit-transform: translate(3px,-4px); } }
+@keyframes hv-ps-move { 0%,100% { transform: translate(0,0); } 25% { transform: translate(4px,3px); } 50% { transform: translate(-4px,4px); } 75% { transform: translate(3px,-4px); } }
+html.reduce .hv-ps-move { -webkit-animation: none; animation: none; -webkit-transform: translate(3px,-2px); transform: translate(3px,-2px); }
+@media (prefers-reduced-motion: reduce) { .hv-ps-move { -webkit-animation: none; animation: none; -webkit-transform: translate(3px,-2px); transform: translate(3px,-2px); } }

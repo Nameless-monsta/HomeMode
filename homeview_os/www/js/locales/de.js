@@ -680,3 +680,113 @@ window.RW.translations["doesn’t allow being shown inside another app. You can 
 });
 
 Object.assign(window.RW.translations, {"Private test build": "Privater Testbuild", "Pre-release for testing on your own display.": "Vorabversion zum Testen auf dem eigenen Display.", "Visit HomeMode on GitHub": "HomeMode auf GitHub ansehen", "The public repository is pending publication.": "Das öffentliche Repository wird noch veröffentlicht."});
+
+/* HomeMode 1.1.0: Display Protection (Pixel Shift) */
+;(function(t,a){Object.keys(a).forEach(function(k){t[k]=a[k];});})(window.RW.translations,{
+  "Display Protection": "Display-Schutz",
+  "Pixel Shift": "Pixel-Shift",
+  "Amount": "Ausmaß",
+  "Interval": "Intervall",
+  "Automatic": "Automatisch",
+  "Subtle": "Dezent",
+  "Standard": "Standard",
+  "Enhanced": "Erweitert",
+  "Recommended for displays that stay on for hours.": "Empfohlen für Displays, die stundenlang eingeschaltet bleiben.",
+  "Pixel Shift gently moves the display by a few pixels every few minutes. This may help reduce image retention when the same screen stays on for long periods.": "Pixel-Shift verschiebt das Display alle paar Minuten sanft um einige Pixel. Das kann helfen, Einbrennen zu verringern, wenn derselbe Bildschirm lange eingeschaltet bleibt.",
+  "Moves the whole picture by the chosen amount, in screen points (a pair of device pixels on a Retina display), at a random 2 to 5 minute interval. It waits while a finger is down, something is edited or typed, then carries on.": "Verschiebt das ganze Bild um das gewählte Ausmaß in Bildschirmpunkten (ein Gerätepixel-Paar auf einem Retina-Display) in einem zufälligen Abstand von 2 bis 5 Minuten. Es wartet, solange ein Finger aufliegt oder etwas bearbeitet oder getippt wird, und macht dann weiter.",
+  "This may help reduce image retention when the same screen stays on for long periods. It cannot prevent burn-in.": "Das kann helfen, Einbrennen zu verringern, wenn derselbe Bildschirm lange eingeschaltet bleibt. Es kann Einbrennen nicht verhindern.",
+  "Reduce Motion is on, so each move is a single step.": "Bewegung reduzieren ist aktiv, daher ist jede Verschiebung ein einzelner Schritt."});
+
+/* HomeMode 1.1.0: tile names */
+;(function(t,a){Object.keys(a).forEach(function(k){t[k]=a[k];});})(window.RW.translations,{
+  "Rename ": "Umbenennen: ",
+  "Tile name": "Kachelname",
+  "Clear": "Löschen",
+  "Use original name": "Originalnamen verwenden",
+  "Rename": "Umbenennen"});
+
+/* HomeMode 1.1.0: Depth Effect (the Photos face) */
+;(function(t,a){Object.keys(a).forEach(function(k){t[k]=a[k];});})(window.RW.translations,{
+  "Original": "Original",
+  "Depth Effect": "Tiefeneffekt",
+  "Applies to every photo in the rotation": "Gilt für jedes Foto der Diashow",
+  "This device can't run Depth Effect": "Dieses Gerät kann den Tiefeneffekt nicht ausführen",
+  "Looking for the subject…": "Motiv wird gesucht …",
+  "Depth Effect on: the subject stands in front of the clock": "Tiefeneffekt aktiv: Das Motiv steht vor der Uhr",
+  "No clear subject found in this photo": "In diesem Foto wurde kein eindeutiges Motiv gefunden",
+  "The subject isn't near the clock, so the photo shows normally": "Das Motiv liegt nicht an der Uhr, daher wird das Foto normal angezeigt",
+  "The subject would cover the whole time, so the clock stays in front": "Das Motiv würde die ganze Uhrzeit verdecken, daher bleibt die Uhr davor",
+  "The photo couldn't be processed": "Das Foto konnte nicht verarbeitet werden"});
+
+
+/* 1.2.0 WIP2 (iPadOS 15 connection investigation): the recovery panel and its reasons */
+Object.assign(window.RW.translations, {
+  "Can't reach Home Assistant": "Home Assistant ist nicht erreichbar",
+  "This display could not reach the HomeMode add-on.": "Dieses Display konnte das HomeMode-Add-on nicht erreichen.",
+  "This browser could not open the connection to the add-on.": "Dieser Browser konnte die Verbindung zum Add-on nicht öffnen.",
+  "The connection opened, but Home Assistant did not sign in.": "Die Verbindung wurde geöffnet, aber Home Assistant hat sich nicht angemeldet.",
+  "Home Assistant connected, but the first data did not arrive.": "Home Assistant ist verbunden, aber die ersten Daten sind nicht angekommen.",
+  "The connection is still being retried in the background.": "Die Verbindung wird im Hintergrund weiter versucht.",
+  "HomeMode keeps retrying in the background.": "HomeMode versucht es im Hintergrund weiter.",
+  "Copy Diagnostics": "Diagnose kopieren",
+  "Diagnostics": "Diagnose",
+  "Diagnostics copied": "Diagnose kopiert",
+  "This browser could not open the connection": "Dieser Browser konnte die Verbindung nicht öffnen"
+});
+
+/* 1.2.0 WIP2.1: the recovery panel after a sustained outage following earlier success */
+Object.assign(window.RW.translations, {"Connection lost": "Verbindung verloren"});
+
+
+/* 1.2.0 WIP2.1: Guest Mode UI — Control Centre entry, PIN pad, exits */
+Object.assign(window.RW.translations, {
+  "Guest Mode": "Gastmodus",
+  "Put this display into Guest Mode?": "Dieses Display in den Gastmodus versetzen?",
+  "Exit Guest Mode": "Gastmodus verlassen",
+  "OK": "OK",
+  "Current owner PIN": "Aktuelle Besitzer-PIN",
+  "Choose a PIN": "PIN wählen",
+  "Wrong PIN. Try again.": "Falsche PIN. Bitte erneut versuchen.",
+  "Checking…": "Prüfe…",
+  "Display profile": "Display-Profil"
+});
+
+/* 1.2.0 WIP2.1: the News app — picker, tabs, states, times */
+Object.assign(window.RW.translations, {
+  "Choose Publishers": "Herausgeber wählen",
+  "Search publishers": "Herausgeber suchen",
+  "No publishers match": "Keine passenden Herausgeber",
+  "selected": "ausgewählt",
+  "Done": "Fertig",
+  "Manage Sources": "Quellen verwalten",
+  "Today": "Heute",
+  "Following": "Folgt",
+  "Saved": "Gespeichert",
+  "Save story": "Artikel speichern",
+  "Just now": "Gerade eben",
+  "min ago": "Min. her",
+  "h ago": "Std. her",
+  "d ago": "Tg. her",
+  "Updated": "Aktualisiert",
+  "Showing the last headlines fetched — a publisher or the connection is unavailable.": "Die zuletzt abgerufenen Schlagzeilen werden gezeigt — ein Herausgeber oder die Verbindung ist nicht erreichbar.",
+  "Nothing saved yet. Tap the star on a story to keep it here.": "Noch nichts gespeichert. Tippe auf den Stern, um einen Artikel hier zu behalten.",
+  "Choose publishers in Manage Sources.": "Wähle Herausgeber unter „Quellen verwalten“.",
+  "No headlines yet. Choose publishers in Manage Sources.": "Noch keine Schlagzeilen. Wähle Herausgeber unter „Quellen verwalten“.",
+  "Choose publishers in the News app.": "Wähle Herausgeber in der News-App.",
+  "All": "Alle",
+  "Languages": "Sprachen",
+  "Regions": "Regionen",
+  "World": "Welt",
+  "UAE & Middle East": "VAE & Naher Osten",
+  "Business": "Wirtschaft",
+  "Technology": "Technik",
+  "Sport": "Sport",
+  "Science": "Wissenschaft",
+  "International": "International",
+  "UAE": "VAE",
+  "Middle East": "Naher Osten"
+});
+Object.assign(window.RW.translations, {"Tesla": "Tesla", "Tesla Studio": "Tesla Studio", "Tesla Fleet entities": "Tesla-Fleet-Entitäten", "Tap Vehicles to switch or manage.": "Tippe auf Fahrzeuge, um zu wechseln oder zu verwalten.", "No Tesla vehicle found": "Kein Tesla-Fahrzeug gefunden", "Discover vehicles from the Tesla Fleet integration in Home Assistant, or map one by its entity prefix in Vehicles.": "Fahrzeuge werden über die Tesla-Fleet-Integration in Home Assistant erkannt – oder ordne eines über seinen Entitäts-Präfix unter Fahrzeuge zu.", "Found in Home Assistant": "In Home Assistant gefunden", "found in Home Assistant": "in Home Assistant gefunden", "Manual mapping": "Manuelle Zuordnung", "Entity prefix, e.g. model_3": "Entitäts-Präfix, z. B. model_3", "Vehicles": "Fahrzeuge", "Active": "Aktiv", "Make active": "Aktiv machen", "Remove": "Entfernen", "Status": "Status", "Controls": "Steuerung", "Charging": "Lädt", "Asleep or offline": "Schlafend oder offline", "Stale data": "Veraltete Daten", "Plugged in": "Angesteckt", "Plugged in, not charging": "Angesteckt, lädt nicht", "Not charging": "Lädt nicht", "Locked": "Verriegelt", "Unlocked": "Entriegelt", "Open": "Offen", "Closed": "Geschlossen", "Battery": "Batterie", "Charge limit": "Ladelimit", "Inside": "Innen", "Outside": "Außen", "Climate": "Klima", "Off": "Aus", "on": "an", "Doors": "Türen", "Windows": "Fenster", "Charge port": "Ladeklappe", "Last updated": "Zuletzt aktualisiert", "updated": "aktualisiert", "Studio face": "Studio-Zifferblatt", "Paint": "Lack", "Viewing angle": "Blickwinkel", "Scene": "Szene", "Day": "Tag", "Night": "Nacht", "Automatic": "Automatisch", "Front": "Front", "Front right": "Front rechts", "Rear": "Heck", "Guest Mode keeps the vehicle hidden.": "Der Gäste-Modus hält das Fahrzeug verborgen.", "Read-only": "Nur Lesen", "Owner controls are on": "Besitzersteuerung ist aktiv", "Owner controls are off by default. Turn them on to act on the car from this display.": "Besitzersteuerung ist standardmäßig aus. Aktiviere sie, um vom Display aus auf das Fahrzeug einzuwirken.", "Each command asks for confirmation and is sent once — never retried.": "Jeder Befehl fragt nach Bestätigung und wird einmal gesendet – nie wiederholt.", "Enable owner controls": "Besitzersteuerung aktivieren", "Disable owner controls": "Besitzersteuerung deaktivieren", "Yes": "Ja", "No": "Nein", "Trunk": "Kofferraum", "Frunk": "Frontkofferraum", "Tire pressure": "Reifendruck", "Start charging": "Laden starten", "Stop charging": "Laden stoppen", "Lock": "Verriegeln", "Unlock": "Entriegeln", "Open charge port": "Ladeklappe öffnen", "Close charge port": "Ladeklappe schließen", "Seat heater": "Sitzheizung", "Low": "Niedrig", "Flash lights": "Licht blinken", "Honk horn": "Hupe betätigen", "Power": "Leistung", "Energy added": "Zugeführte Energie", "Charge rate": "Laderate", "Target": "Ziel", "Finishes": "Fertig", "finishes": "fertig", "Move to the Tesla face when charging starts, and back when it finishes": "Beim Ladebeginn zum Tesla-Zifferblatt wechseln und danach zurück", "Map a vehicle in the Tesla app.": "Ordne ein Fahrzeug in der Tesla-App zu.", "Parked": "Geparkt", "Start charging?": "Laden starten?", "Stop charging?": "Laden stoppen?", "Raise the charge limit to 90%?": "Ladelimit auf 90 % erhöhen?", "Lock the vehicle?": "Fahrzeug verriegeln?", "Unlock the vehicle?": "Fahrzeug entriegeln?", "Open the charge port?": "Ladeklappe öffnen?", "Close the charge port?": "Ladeklappe schließen?", "Turn on the seat heater?": "Sitzheizung einschalten?", "Flash lights?": "Licht blinken?", "Honk horn?": "Hupe betätigen?", "Never woken or polled by this display: updates arrive with Home Assistant's own state changes.": "Dieses Display weckt oder pollt das Fahrzeug nie: Aktualisierungen kommen mit den Zustandsänderungen von Home Assistant."});
+Object.assign(window.RW.translations, {"Batteries": "Batterien", "No battery devices": "Keine Batteriegeräte", "devices": "Geräte", "more": "weitere", "Small": "Klein", "Large": "Groß", "Widget stack": "Widget-Stapel", "Stack": "Stapel", "Unstack": "Stapel auflösen", "Rotate pages automatically": "Seiten automatisch wechseln", "Move up": "Nach oben", "Move down": "Nach unten", "Previous": "Vorheriger", "Next": "Nächster", "Play or pause": "Wiedergeben oder pausieren", "No hourly forecast": "Keine stündliche Vorhersage"});
+
+Object.assign(window.RW.translations,{"Island": "Island", "Show playback, charging and timers above the clock.": "Wiedergabe, Ladevorgang und Timer über der Uhr anzeigen.", "Could not save changes": "Änderungen konnten nicht gespeichert werden", "Unable to load publishers": "Quellen konnten nicht geladen werden", "Read full story": "Ganzen Artikel lesen", "Category": "Kategorie", "No saved stories": "Keine gespeicherten Artikel", "Show More": "Mehr anzeigen", "Regions": "Regionen"});

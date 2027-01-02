@@ -10,17 +10,22 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import time
 
 from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from photo_store import PhotoStore, PhotoError, MAX_BYTES
 from profile_store import ProfileStore, ProfileError, MAX_PROFILE
+from access_store import AccessStore, AccessError, DEFAULT_POLICY, clean_policy, DISPLAY as DISPLAY_ID
+from news_store import NewsService, FeedError
 
 ROOT = Path(__file__).resolve().parent / "www"
-VERSION = "1.0.0"
+VERSION = "1.2.2"
 CORE = "http://supervisor/core"
 TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
 NONCE = secrets.token_urlsafe(32)
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+# 'wasm-unsafe-eval' (CSP 3) lets WebAssembly be compiled for the Depth Effect's on-device model (js/depth-worker.js); it does not
+# allow JavaScript eval. Browsers that do not know the keyword ignore it: there the Photos face simply stays normal.
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http:; font-src 'self' data:; "
        "object-src 'none'; frame-src 'self' https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'")
 READ = {"ping", "get_config", "get_states", "config/area_registry/list",
@@ -29,7 +34,7 @@ READ = {"ping", "get_config", "get_states", "config/area_registry/list",
         "conversation/agent/list", "assist_pipeline/pipeline/list", "media_player/browse_media", "media_source/browse_media",
         "media_source/resolve_media", "unsubscribe_events"}
 EVENTS = {"state_changed", "homeassistant_started", "homeassistant_stop",
-          "persistent_notifications_updated", "rehome_doorbell", "rehome_notify"}
+          "persistent_notifications_updated", "rehome_doorbell", "rehome_notify", "homemode_notify"}
 SERVICES = {
     "light": "turn_on turn_off toggle",
     "switch": "turn_on turn_off toggle",
@@ -54,7 +59,7 @@ SERVICES = {
     "remote": "send_command",
 }
 ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
-IMAGE = re.compile(r"^api/(?:camera_proxy(?:_stream)?/camera\.[a-z0-9_]+|media_player_proxy/media_player\.[a-z0-9_]+|image_proxy/image\.[a-z0-9_]+|image/serve/[a-zA-Z0-9_-]+/[0-9]+x[0-9]+|tts_proxy/[a-zA-Z0-9_-]{1,128}(?:\.(?:mp3|wav|ogg|flac|m4a|aac|opus))?)$")
+IMAGE = re.compile(r"^api/(?:camera_proxy(?:_stream)?/camera\.[a-z0-9_]+|media_player_proxy/media_player\.[a-z0-9_]+|media_player_artwork/media_player\.[a-z0-9_]+|image_proxy/image\.[a-z0-9_]+|image/serve/[a-zA-Z0-9_-]+/[0-9]+x[0-9]+|tts_proxy/[a-zA-Z0-9_-]{1,128}(?:\.(?:mp3|wav|ogg|flac|m4a|aac|opus))?)$")
 
 def permitted(m):
     if not isinstance(m, dict) or not isinstance(m.get("id"), int):
@@ -150,20 +155,177 @@ async def protection(request, handler):
     allowed = {"127.0.0.1", "::1"} if request.app["local"] else {"172.30.32.2"}
     if remote not in allowed:
         return web.json_response({"error": "HA ingress only"}, status=403)
+    gate = guest_gate(request)
+    if gate is not None:
+        return gate
     try:
         return await handler(request)
     except web.HTTPException as exc:
         return exc
 
 async def headers(request, response):
-    response.headers["Cache-Control"] = "no-store"
+    # the Depth Effect runtime and weights (www/vendor, versioned paths, 20 MB) may be kept by the browser for a day:
+    # they are read only when a photo asks for the effect, and only when the page loads
+    response.headers["Cache-Control"] = ("private, max-age=86400" if request.path.startswith(("/vendor/ort-1.18.0/", "/vendor/u2netp/", "/news/image")) else "no-store")
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = CSP
 
+def display_of(request):
+    """The display a request comes from: the header every HomeMode page sends, else the query parameter."""
+    did = request.headers.get("X-HomeView-Display") or request.query.get("display") or ""
+    return did if DISPLAY_ID.fullmatch(did) else ""
+
+
+def access_for(app, did):
+    """(mode, policy): the policy is not None only for a display the gateway restricts."""
+    mode = app["access"].mode(did)
+    if mode in ("guest", "untrusted"):
+        return mode, app["access"].policy_for(did)
+    return mode, None
+
+
+GUEST_PUBLIC_IDS = ("sun.sun", "sensor.date", "sensor.time")
+
+
+def guest_entity_ok(entity, policy):
+    """Is this entity's state, history and pictures served to a guest display?"""
+    if not isinstance(entity, str):
+        return False
+    if entity in policy["devices"] or entity in GUEST_PUBLIC_IDS or entity.startswith("weather."):
+        return True
+    if policy["media"] and entity.startswith("media_player."):
+        return True
+    if policy["cameras"] and entity.startswith("camera."):
+        return True
+    if policy["calendar"] and entity.startswith("calendar."):
+        return True
+    if policy["reminders"] and entity.startswith("todo."):
+        return True
+    return False
+
+
+def _ids(v):
+    if isinstance(v, str):
+        return [v]
+    return v if isinstance(v, list) else []
+
+
+def guest_allowed(m, policy):
+    """What a display in Guest Mode may still send to Home Assistant, on top of permitted().
+    States, events, images and commands are all held to the allowlists in the policy; anything not named is refused."""
+    typ = m["type"]
+    if typ in ("ping", "get_config", "get_states", "unsubscribe_events"):
+        return True
+    if typ == "subscribe_events":
+        return m.get("event_type") == "state_changed"
+    if typ == "history/history_during_period":
+        return all(guest_entity_ok(e, policy) for e in _ids(m.get("entity_ids")))
+    if typ == "call_service":
+        domain, service = m.get("domain"), m.get("service")
+        ids = _ids((m.get("target") or {}).get("entity_id"))
+        if domain + "." + service in policy["actions"] and ids and all(i in policy["devices"] for i in ids):
+            return True
+        if domain == "weather" and ids and all(i.startswith("weather.") for i in ids):
+            return True
+        if policy["calendar"] and domain == "calendar" and service == "get_events":
+            return True
+        if policy["reminders"] and domain == "todo":
+            return True
+        if policy["media"] and domain in ("media_player", "music_assistant") and all(i.startswith("media_player.") for i in ids):
+            return True
+        if policy["automations"] and domain in ("scene", "script", "automation") and ids and all(i in policy["devices"] for i in ids):
+            return True
+        return False
+    if typ.startswith(("conversation/", "assist_pipeline/")):
+        return policy["assistant"]
+    if typ.startswith("camera/"):
+        return policy["cameras"] and guest_entity_ok(m.get("entity_id"), policy)
+    if typ.startswith(("media_player/", "media_source/", "music_assistant/", "search/")):
+        return policy["media"]
+    if typ.startswith("persistent_notification/"):
+        return policy["notifications"]
+    return False
+
+
+def guest_packet(p, states_ids, policy):
+    """A packet on its way to a guest display, trimmed, or None when it must not arrive at all."""
+    if not isinstance(p, dict):
+        return None
+    if p.get("type") == "event":
+        ev = p.get("event") or {}
+        if ev.get("event_type") in ("homeassistant_started", "homeassistant_stop"):
+            return p
+        d = ev.get("data") or {}
+        return p if ev.get("event_type") == "state_changed" and guest_entity_ok(d.get("entity_id"), policy) else None
+    if p.get("type") == "result" and p.get("id") in states_ids:
+        res = p.get("result")
+        if isinstance(res, list):
+            return dict(p, result=[s for s in res if isinstance(s, dict) and guest_entity_ok(s.get("entity_id"), policy)])
+        if isinstance(res, dict):
+            return dict(p, result={k: v for k, v in res.items() if guest_entity_ok(k, policy)})
+    return p
+
+
+def guest_wire(data, states_ids, policy):
+    """The websocket text for a guest display, or None when the whole packet is dropped."""
+    try:
+        packet = json.loads(data)
+    except (ValueError, TypeError):
+        return None
+    if isinstance(packet, list):
+        kept = [x for x in packet if guest_packet(x, states_ids, policy) is not None]
+        return json.dumps(kept) if kept else None
+    kept = guest_packet(packet, states_ids, policy)
+    return None if kept is None else (data if kept is packet else json.dumps(kept))
+
+
 async def configuration(request):
+    did = display_of(request)
+    mode, policy = access_for(request.app, did)
+    if mode == "owner":
+        policy = request.app["access"].policy_for(did)   # the owner's own guest policy: the Settings page previews it
     return web.json_response({"version": VERSION, "ha_configured": bool(request.app["token"]),
-                              "gateway_nonce": NONCE, "mode": "ha"})
+                              "gateway_nonce": NONCE, "mode": "ha",
+                              "access": {"display": did, "pinSet": request.app["access"].configured(), "mode": mode, "policy": policy,
+                                         "name": (request.app["access"].display(did) or {}).get("name")},
+                              "news": bool(request.app["news"].sources())})
+
+
+def guest_denied(what):
+    return web.json_response({"error": "Not available in Guest Mode", "what": what}, status=403)
+
+
+def guest_gate(request):
+    """Guest Mode for HTTP: private files, profile writes, the recipe import and the picture proxy are refused
+    for a restricted display. Nothing is refused when no owner PIN is configured (as in 1.1.0)."""
+    mode, policy = access_for(request.app, display_of(request))
+    if policy is None:
+        return None
+    p = request.path
+    if p.startswith("/photos/"):
+        if request.method == "POST" or not policy["photos"]:
+            return guest_denied("photos")
+        return None
+    if p == "/profile" and request.method == "POST":
+        return guest_denied("profile")
+    if p.startswith("/api/"):
+        return guest_denied("profile")
+    if p.startswith("/news/"):
+        return None if policy["news"] else guest_denied("news")
+    if p.startswith("/ha/api/"):
+        kind, _, rest = p[len("/ha/api/"):].partition("/")
+        entity = rest.split("?")[0].split("/")[0]
+        if kind in ("camera_proxy", "camera_proxy_stream"):
+            return None if policy["cameras"] and entity in policy["devices"] else guest_denied("cameras")
+        if kind in ("media_player_proxy", "media_player_artwork"):
+            return None if policy["media"] and entity.startswith("media_player.") else guest_denied("media")
+        if kind == "tts_proxy":
+            return None if policy["assistant"] else guest_denied("assistant")
+        if kind == "image_proxy" and entity.startswith("image."):
+            return None if policy["photos"] else guest_denied("photos")
+        return guest_denied("ha")
+    return None
 
 import ipaddress
 import urllib.parse
@@ -244,7 +406,7 @@ async def recipe_import(request):
         return web.json_response({"ok": False, "error": "Only a full public http(s) recipe address is allowed."}, status=400)
     url = urllib.parse.urlunsplit(parts)
     # Never forward this gateway's credentials or cookies to a recipe site.
-    async with ClientSession(headers={"User-Agent": "HomeMode-Recipe-Reader/1.0.0"},
+    async with ClientSession(headers={"User-Agent": "HomeMode-Recipe-Reader/1.2.0"},
                              cookie_jar=None, timeout=ClientTimeout(total=RECIPE_TIMEOUT)) as session:
         for hop in range(RECIPE_REDIRECTS + 1):
             if not await recipe_resolve(parts.hostname, parts.port):
@@ -315,7 +477,7 @@ async def frame_check(request):
     if not parts:
         return web.json_response({"ok": False, "error": "Only a full public http(s) address is allowed."}, status=400)
     url = urllib.parse.urlunsplit(parts)
-    async with ClientSession(headers={"User-Agent": "HomeMode-Browser/1.0.0", "Accept": "text/html,*/*;q=0.8"},
+    async with ClientSession(headers={"User-Agent": "HomeMode-Browser/1.2.0", "Accept": "text/html,*/*;q=0.8"},
                              cookie_jar=None, timeout=ClientTimeout(total=RECIPE_TIMEOUT)) as session:
         for hop in range(RECIPE_REDIRECTS + 1):
             if not await recipe_resolve(parts.hostname, parts.port):
@@ -370,6 +532,9 @@ async def websocket(request):
         await browser.send_json(auth)
         # Only accept PCM for a handler issued to this socket by HA Assist.
         runs = {}
+        # Guest Mode: the policy is looked up by the display this socket belongs to (never trusted from the page's content).
+        policy = access_for(request.app, display_of(request))[1]
+        states_ids = set()
         async def to_ha():
             async for msg in browser:
                 if msg.type == WSMsgType.BINARY:
@@ -384,9 +549,12 @@ async def websocket(request):
                 if msg.type != WSMsgType.TEXT: continue
                 try: obj = json.loads(msg.data)
                 except (ValueError, TypeError): continue
-                if permitted(obj) and obj["id"] not in runs and (obj["type"] != "assist_pipeline/run" or len(runs) < 4):
+                if permitted(obj) and obj["id"] not in runs and (obj["type"] != "assist_pipeline/run" or len(runs) < 4) \
+                        and (policy is None or guest_allowed(obj, policy)):
                     if obj["type"] == "assist_pipeline/run":
                         runs[obj["id"]] = None
+                    if policy is not None and obj["type"] == "get_states":
+                        states_ids.add(obj["id"])
                     await upstream.send_json(obj)
                 elif isinstance(obj, dict) and isinstance(obj.get("id"), int):
                     await browser.send_json({"id": obj["id"], "type": "result", "success": False,
@@ -406,7 +574,12 @@ async def websocket(request):
                                     runs[reply["id"]] = handler
                             if event.get("type") in ("error", "run-end") or reply.get("success") is False:
                                 runs.pop(reply["id"], None)
-                    await browser.send_str(msg.data)
+                    if policy is None:
+                        await browser.send_str(msg.data)
+                        continue
+                    wire = guest_wire(msg.data, states_ids, policy)
+                    if wire is not None:
+                        await browser.send_str(wire)
         tasks = [asyncio.create_task(to_ha()), asyncio.create_task(to_browser())]
         try:
             await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
@@ -417,6 +590,31 @@ async def websocket(request):
         await upstream.close()
         await browser.close()
     return browser
+
+async def pairing_image(request):
+    """Keep pairing credentials out of browser URLs and ingress logs."""
+    import base64
+    if not hmac.compare_digest(request.headers.get("X-HomeView-Nonce", ""), NONCE):
+        raise web.HTTPForbidden()
+    if request.content_length is None or request.content_length > 160:
+        raise web.HTTPBadRequest()
+    key = await request.text()
+    if not re.fullmatch(r"[A-Za-z0-9_]{1,64}-[0-9a-f]{64}", key):
+        raise web.HTTPBadRequest()
+    url = request.app["core"] + "/api/homekit/pairingqr?" + key
+    try:
+        async with request.app["client"].get(url, headers={"Authorization": "Bearer " + request.app["token"]},
+                allow_redirects=False, timeout=ClientTimeout(total=8)) as response:
+            if response.status != 200 or response.content_type not in ("image/svg+xml", "image/png"):
+                raise web.HTTPBadGateway()
+            data = bytearray()
+            async for chunk in response.content.iter_chunked(32768):
+                data.extend(chunk)
+                if len(data) > 1024*1024:
+                    raise web.HTTPBadGateway()
+            return web.json_response({"src": "data:" + response.content_type + ";base64," + base64.b64encode(data).decode("ascii")})
+    except (asyncio.TimeoutError, OSError):
+        raise web.HTTPBadGateway()
 
 async def image(request):
     path = request.match_info["path"]
@@ -488,6 +686,154 @@ async def profile_update(request):
         return web.json_response({"error": str(exc) if isinstance(exc, ProfileError) else "Invalid profile update."}, status=400)
     except OSError:
         return web.json_response({"error": "Profile could not be saved to Home Assistant."}, status=503)
+
+# ---- Guest Mode policy (the owner's side): PIN, verification, policy; every write needs the nonce like the photo writes ----
+PIN_TRIES = 5
+PIN_WINDOW = 60
+pin_tries = {}
+
+
+def pin_limited(remote):
+    count, since = pin_tries.get(remote, (0, 0))
+    return count >= PIN_TRIES and time.time() - since < PIN_WINDOW
+
+
+def pin_failed(remote):
+    count, since = pin_tries.get(remote, (0, 0))
+    now = time.time()
+    pin_tries[remote] = ((count if now - since < PIN_WINDOW else 0) + 1, since if now - since < PIN_WINDOW and count else now)
+
+
+async def access_body(request):
+    if request.content_type != "application/json":
+        raise web.HTTPUnsupportedMediaType()
+    try:
+        raw = await request.content.read(8192)
+        body = json.loads(raw)
+    except (ValueError, UnicodeError, asyncio.IncompleteReadError):
+        body = None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Invalid request")
+    return body
+
+
+def access_target(request, body):
+    """The display an access write is about: the one named in the body, else the caller's. A restricted display
+    (guest or untrusted) may only act as itself."""
+    caller = display_of(request)
+    target = body.get("display") or caller
+    if access_for(request.app, caller)[1] is not None and target != caller:
+        raise web.HTTPForbidden(text="A guest display may only act as itself")
+    return target if isinstance(target, str) and DISPLAY_ID.fullmatch(target) else ""
+
+
+def access_state(app, did):
+    mode, policy = access_for(app, did)
+    if mode == "owner":
+        policy = app["access"].policy_for(did)   # the owner's saved policy (kept from its own Guest Mode) for the Settings page
+    return {"pinSet": app["access"].configured(), "mode": mode, "display": did, "policy": policy,
+            "name": (app["access"].display(did) or {}).get("name")}
+
+
+async def access_get(request):
+    return web.json_response(access_state(request.app, display_of(request) or request.query.get("display")))
+
+
+async def access_summary(request):
+    if access_for(request.app, display_of(request))[1] is not None:
+        return guest_denied("access")
+    return web.json_response({"pinSet": request.app["access"].configured(), "displays": request.app["access"].summary()["displays"]})
+
+
+def pin_error(request, message):
+    pin_failed(request.remote)
+    return web.json_response({"error": message}, status=403)
+
+
+async def access_setup(request):
+    """Sets (or changes) the owner PIN; the display it is set on becomes an owner display."""
+    photo_write(request)
+    body = await access_body(request)
+    if pin_limited(request.remote):
+        return web.json_response({"error": "Too many attempts. Wait a minute."}, status=429)
+    try:
+        request.app["access"].set_pin(body.get("pin"), body.get("current"))
+    except AccessError as exc:
+        return pin_error(request, str(exc))
+    pin_tries.pop(request.remote, None)
+    did = display_of(request)
+    if did:
+        request.app["access"].trust(did, body["pin"])
+    return web.json_response(access_state(request.app, did))
+
+
+async def access_enter(request):
+    """Into Guest Mode on a display: anyone may restrict a display; the gateway enforces the policy from here on."""
+    photo_write(request)
+    body = await access_body(request)
+    did = access_target(request, body)
+    try:
+        request.app["access"].enter(did, body.get("policy"), body.get("name"))
+    except AccessError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+    return web.json_response(access_state(request.app, did))
+
+
+async def access_exit(request):
+    """Out of Guest Mode: the owner's PIN; without a PIN configured nothing is enforced, so nothing is needed."""
+    photo_write(request)
+    body = await access_body(request)
+    did = access_target(request, body)
+    app = request.app
+    if not app["access"].configured():
+        try:
+            app["access"].exit(did, None)
+        except AccessError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        return web.json_response(access_state(app, did))
+    if pin_limited(request.remote):
+        return web.json_response({"error": "Too many attempts. Wait a minute."}, status=429)
+    try:
+        app["access"].exit(did, body.get("pin"))
+    except AccessError:
+        return pin_error(request, "Wrong PIN.")
+    pin_tries.pop(request.remote, None)
+    return web.json_response(access_state(app, did))
+
+
+async def access_trust(request):
+    """Marks a display as the owner's (once per display, with the PIN)."""
+    photo_write(request)
+    body = await access_body(request)
+    did = access_target(request, body)
+    if not request.app["access"].configured():
+        return web.json_response({"error": "No owner PIN is set."}, status=400)
+    if pin_limited(request.remote):
+        return web.json_response({"error": "Too many attempts. Wait a minute."}, status=429)
+    try:
+        request.app["access"].trust(did, body.get("pin"), body.get("name"))
+    except AccessError:
+        return pin_error(request, "Wrong PIN.")
+    pin_tries.pop(request.remote, None)
+    return web.json_response(access_state(request.app, did))
+
+
+async def access_policy(request):
+    """Changes the guest policy of a display: an owner with the PIN (or anyone, when no PIN is configured)."""
+    photo_write(request)
+    body = await access_body(request)
+    did = access_target(request, body)
+    app = request.app
+    policy = clean_policy(body.get("policy"))
+    if app["access"].configured() and pin_limited(request.remote):
+        return web.json_response({"error": "Too many attempts. Wait a minute."}, status=429)
+    try:
+        app["access"].set_policy(did, policy, body.get("pin"))
+    except AccessError as exc:
+        return pin_error(request, "Wrong PIN.") if "PIN" in str(exc) else web.json_response({"error": str(exc)}, status=400)
+    pin_tries.pop(request.remote, None)
+    return web.json_response(access_state(app, did))
+
 
 async def photos_list(request):
     store = request.app["photos"]
@@ -586,14 +932,40 @@ async def static(request):
 async def not_supported(request):
     return web.json_response({"error": "This endpoint is not part of the local HomeMode gateway"}, status=405)
 
+async def news_catalog(request):
+    return web.json_response(request.app["news"].directory())
+
+
+async def news_stories(request):
+    """Headlines for catalogue ids only; refresh=1 asks for a fresh fetch (still limited per publisher)."""
+    known = {s["id"] for s in request.app["news"].sources()}
+    ids = [s for s in request.query.get("sources", "").split(",") if s in known]
+    force = request.query.get("refresh") == "1"
+    async with request.app["news_lock"]:
+        result = await request.app["news"].stories(ids, force)
+    return web.json_response(result)
+
+
+async def news_image(request):
+    try:
+        data, ct = await request.app["news"].image_bytes(request.query.get("u") or "")
+    except (FeedError, asyncio.TimeoutError, OSError) as exc:
+        return web.json_response({"error": "Picture not available: " + str(exc)[:80]}, status=502)
+    return web.Response(body=data, content_type=ct)
+
+
 async def client_context(app):
     async with ClientSession(timeout=ClientTimeout(total=30, connect=10)) as client:
         app["client"] = client
         yield
 
-def create_app(*, local=False, core=CORE, token=TOKEN, photos=None, profile_path=None):
+def create_app(*, local=False, core=CORE, token=TOKEN, photos=None, profile_path=None, access_path=None, news_path=None):
     app = web.Application(middlewares=[protection], client_max_size=MAX_BYTES)
     app.update(local=local, core=core, token=token)
+    data_dir = (profile_path and Path(profile_path).parent) or (Path.home() / ".homeview-os" if local else Path("/data/homeview_os"))
+    app["access"] = AccessStore(access_path or data_dir / "access.json")
+    app["news"] = NewsService(Path(__file__).resolve().parent / "news_catalog.json", news_path or data_dir / "news-cache.json")
+    app["news_lock"] = asyncio.Lock()
     app["photos"] = photos or (PhotoStore(Path.home() / ".homeview-os/photos", Path.home() / ".homeview-os/thumbs", "data") if local else PhotoStore.deployed())
     app["photos_lock"] = asyncio.Lock()
     app["profile"] = ProfileStore(profile_path or (Path.home() / ".homeview-os/profile.json" if local else Path("/data/homeview_os/profile.json")))
@@ -601,6 +973,17 @@ def create_app(*, local=False, core=CORE, token=TOKEN, photos=None, profile_path
     app.cleanup_ctx.append(client_context)
     app.on_response_prepare.append(headers)
     app.router.add_get("/config.json", configuration)
+    app.router.add_get("/access/state", access_get)
+    app.router.add_get("/access/summary", access_summary)
+    app.router.add_post("/access/setup", access_setup)
+    app.router.add_post("/access/enter", access_enter)
+    app.router.add_post("/access/exit", access_exit)
+    app.router.add_post("/access/trust", access_trust)
+    app.router.add_post("/access/policy", access_policy)
+    app.router.add_get("/news/catalog", news_catalog)
+    app.router.add_get("/news/stories", news_stories)
+    app.router.add_get("/news/image", news_image)
+    app.router.add_post("/api/notification-qr", pairing_image)
     app.router.add_post("/api/recipe-import", recipe_import)
     app.router.add_get("/api/frame-check", frame_check)
     app.router.add_get("/profile", profile_read)

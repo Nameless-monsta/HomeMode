@@ -20,6 +20,7 @@
       ?dim=<entity>=<level>  ?add=1  ?swipe=<px> (a face held mid-swipe)  ?faces=all (every face kind in the pager)  ?strip=<domains>|minimal|basic (data.js)  ?bench=1 (scripted frame-time run) */
   function harness() {
     var p = RW.params, App = RW.App, Home = RW.Home;
+    if (RW.Access && RW.Access.restricted()) return;   // a display in Guest Mode ignores links
     var hooks = RW.harnessHooks || [];   // other scripts' flags: RW.harnessHooks.push({ when: function (p) {...}, run: function (p) {...} })
     if (!(hooks.some(function (h) { return h.when(p); }) || p.screen || p.settings || p.home || p.detail || p.cc || p.edit || p.pick || p.dim || p.add || p.swipe || p.bench)) return;
     var tries = 0;
@@ -47,7 +48,7 @@
   delete RW.params.setup;
   RW.sampleMode = false;
   RW.haConfigured = true;
-  RW.version = "1.0.0";
+  RW.version = "1.2.2";
   RW.projectURL = "https://github.com/Nameless-monsta/HomeMode";
   go("ha");
   if (window.HVLaunch) window.HVLaunch.finish();

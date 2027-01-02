@@ -1089,6 +1089,7 @@
   App.openScreen = function (name, from, options) {
     if (App.layers.some(function (l) { return l.name === name; })) return;
     var s = SCREENS[name]; if (!s) return;
+    if (RW.Access && !RW.Access.app(name)) { RW.Access.deny(name); return; }   // Guest Mode (1.2.0)
     var layer = App.morph(from, s[1], s[2], function (inner, l) { l.name = name; s[0](inner, l, options || {}); });
     if (["tv","safari","soundscapes"].indexOf(name)>=0 && layer.inner) {
       var exit = RW.el("button","hm-exit hm-exit-"+name), bar = RW.el("button","hm-home");
@@ -1115,15 +1116,15 @@
     }
     layer.open();
   };
-  function openDetail(id, from) {
+  function openDetail(id, from, ref) {   // ref: the tile it was opened from (homeview-tile-alias.js); a popup opened another way has no tile to name
     var a = Home.byId(id); if (!a) return;
     if ((a.kind === "camera" || a.kind === "doorbell") && RW.LiveCamera) { RW.LiveCamera.open(id); return; }
-    if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.open(id,from); return; }
-    if (RW.AccessoryControls) { RW.AccessoryControls.open(id, from); return; }
-    var l3 = App.morph(from, "#222", true, function (inner, l) { l.name = "detail"; genericPage(inner, l, id); }); l3.open();
+    if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.open(id, from, ref); return; }
+    if (RW.AccessoryControls) { RW.AccessoryControls.open(id, from, ref); return; }
+    var l3 = App.morph(from, "#222", true, function (inner, l) { l.name = "detail"; genericPage(inner, l, id, ref); }); l3.open();
   }
-  App.openDetail = function (id, from) { openDetail(id, from); };
-  function genericPage(inner, layer, id) {
+  App.openDetail = function (id, from, ref) { openDetail(id, from, ref); };
+  function genericPage(inner, layer, id, ref) {
     var bg = RW.el("div", "hp-bg"); inner.appendChild(bg);
     RW.Wall.get(RW.wallpaper(), function (c) { bg.style.backgroundImage = "url(" + c.normal + ")"; RW.Wall.place(bg, c, 0, 0); });
     var box = RW.el("div", "gp"); inner.appendChild(box);
@@ -1131,7 +1132,8 @@
     function draw() {
       var a = Home.byId(id); if (!a) return;
       var on = { lock: [window.RW.tr("Unlock"), window.RW.tr("Lock")], garage: [window.RW.tr("Close"), window.RW.tr("Open")], blinds: [window.RW.tr("Close"), window.RW.tr("Open")] }[a.kind] || [window.RW.tr("Turn Off"), window.RW.tr("Turn On")];
-      box.innerHTML = '<div style="color:' + (RW.accessoryInk?RW.accessoryInk(a,a.isOn,false):"rgba(255,255,255,.6)") + '">' + icon(RW.symbol(a), RW.n(84)) + '</div><div style="font-size:' + px(34) + ';font-weight:700;margin-top:' + px(20) + '">' + RW.esc(a.name) + '</div><div style="font-size:' + px(24) + ';opacity:.7;margin-top:' + px(6) + '">' + RW.esc(RW.stateText(a)) + '</div>' +
+      var nameEl = RW.el("div", "gp-name", a.name); nameEl.style.cssText = "font-size:" + px(34) + ";font-weight:700;margin-top:" + px(20) + ";display:inline-block;min-height:44px;padding:0 12px;position:relative"; if (RW.Alias) RW.Alias.mount(nameEl, id, ref);
+      box.innerHTML = '<div style="color:' + (RW.accessoryInk?RW.accessoryInk(a,a.isOn,false):"rgba(255,255,255,.6)") + '">' + icon(RW.symbol(a), RW.n(84)) + '</div><div style="text-align:center">' + nameEl.outerHTML + '</div><div style="font-size:' + px(24) + ';opacity:.7;margin-top:' + px(6) + '">' + RW.esc(RW.stateText(a)) + '</div>' +
         (RW.controllable(a) ? '<div class="pill" data-toggle="1" style="font-size:' + px(28) + ';height:' + px(76) + ';padding:0 ' + px(34) + ';margin-top:' + px(30) + ';border-radius:' + px(38) + '">' + (a.isOn ? on[0] : on[1]) + '</div>' : "");
     }
     draw();

@@ -32,49 +32,21 @@
     }).join("");
   }
   /* the panel's wallpaper turns a little with each step (one wallpaper, not six) */
-  var STEP_HUE = [0, -14, 16, -30, 34, 8];
+  var STEP_HUE = [0, -14, 16, -30, 8, 34, 26];
 
   /* ---------- illustrations: flat, soft-gradients, the vocabulary of iPadOS setup sheets ---------- */
   function defs(id, a, b) { return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>'; }
   function art(inner, id, a, b) { return '<svg viewBox="0 0 320 200" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">' + defs(id, a, b) + inner + '</svg>'; }
-  var ART = {
-    welcome: function () {
-      return art('<ellipse cx="160" cy="118" rx="118" ry="30" fill="rgba(60,90,160,.14)"/>' +
-        '<rect x="62" y="28" width="196" height="140" rx="18" fill="#1d1d1f"/><rect x="70" y="36" width="180" height="124" rx="12" fill="url(#g-w)"/>' +
-        '<text x="160" y="96" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="40" font-weight="600" fill="#fff" letter-spacing="-1">9:41</text>' +
-        '<text x="160" y="116" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="11" font-weight="500" fill="rgba(255,255,255,.85)">Tuesday 29 December</text>' +
-        '<rect x="86" y="130" width="52" height="22" rx="7" fill="rgba(255,255,255,.28)"/><rect x="144" y="130" width="52" height="22" rx="7" fill="rgba(255,255,255,.28)"/><rect x="202" y="130" width="52" height="22" rx="7" fill="rgba(255,255,255,.28)"/>' +
-        '<circle cx="248" cy="46" r="22" fill="#fff" opacity=".95"/><path d="M239 46.5l6 6 12-13" fill="none" stroke="#34a853" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="132" y="170" width="56" height="10" rx="5" fill="#c9cbce"/>', "g-w", "#4f8df7", "#a86fe6");
-    },
-    language: function () {
-      return art('<circle cx="160" cy="100" r="66" fill="url(#g-l)"/><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3">' +
-        '<ellipse cx="160" cy="100" rx="28" ry="66"/><ellipse cx="160" cy="100" rx="66" ry="24"/><path d="M160 34v132"/></g>' +
-        '<path d="M118 62c14-8 30-6 40 4s10 22 26 24 24-14 42-10" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="4" stroke-linecap="round"/>', "g-l", "#3aa0f5", "#6d6df0");
-    },
-    profile: function () {
-      return art('<circle cx="160" cy="100" r="66" fill="url(#g-p)"/><circle cx="160" cy="84" r="24" fill="#fff"/>' +
-        '<path d="M112 150c4-26 24-40 48-40s44 14 48 40a66 66 0 0 1-96 0z" fill="#fff"/>', "g-p", "#5a9cf8", "#8b6cf2");
-    },
-    appearance: function () {
-      return art('<circle cx="160" cy="100" r="66" fill="url(#g-a)"/><path d="M160 34a66 66 0 0 1 0 132z" fill="#1c1c1e"/>' +
-        '<circle cx="138" cy="86" r="14" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="4" stroke-linecap="round"><path d="M138 62v6M138 104v6M114 86h6M156 86h6M121 69l4 4M151 99l4 4M155 69l-4 4M125 99l-4 4"/></g>' +
-        '<path d="M196 76a22 22 0 1 0 14 38a26 26 0 0 1-14-38z" fill="#f2f2f7"/>', "g-a", "#f2f2f7", "#e5e5ea");
-    },
-    room: function () {
-      return art('<path d="M160 44l92 70h-18v58a8 8 0 0 1-8 8H94a8 8 0 0 1-8-8v-58H68z" fill="url(#g-r)"/>' +
-        '<rect x="128" y="118" width="64" height="44" rx="6" fill="#fff" opacity=".92"/><rect x="134" y="124" width="52" height="32" rx="3" fill="#2c6fe3"/>' +
-        '<text x="160" y="145" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="13" font-weight="600" fill="#fff">9:41</text>' +
-        '<circle cx="160" cy="34" r="14" fill="#ff9f0a"/><path d="M160 26a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z" fill="#fff"/>', "g-r", "#4fa3f5", "#3dd6b5");
-    },
-    done: function () {
-      return art('<circle cx="160" cy="100" r="66" fill="url(#g-d)"/><path d="M128 102l22 22 44-48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<circle cx="70" cy="58" r="5" fill="#ffd60a"/><circle cx="252" cy="140" r="4" fill="#ff9f0a"/><circle cx="240" cy="48" r="6" fill="#5ac8fa"/>', "g-d", "#4cd964", "#2bb4a8");
-    }
-  };
-
-  /* ---------- the Hello curtain ---------- */
-  function loadHello(cb) {
+  var ART={},glyphs={"welcome": ["#399cff", "#4655d6", "M3 11L12 3L21 11M5 10V20H10V14H14V20H19V10"], "language": ["#31c4ef", "#0069c9", "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M3 12H21M12 3C6 7 6 17 12 21C18 17 18 7 12 3"], "profile": ["#bd8aff", "#634ad7", "M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 20C4 12 20 12 20 20Z"], "appearance": ["#fcaa5c", "#e34763", "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 3V21M15 6V18M18 8V16"], "protection": ["#38cace", "#008377", "M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5ZM8 11L11 14L16 9"], "room": ["#ffbb4d", "#e97813", "M6 13V9Q6 6 9 6H15Q18 6 18 9V13M6 15H18V13A2 2 0 1 1 22 13V18H2V13A2 2 0 1 1 6 13ZM5 18V20M19 18V20"], "done": ["#60dc85", "#0b995d", "M4 12L10 18L20 6"]};
+  Object.keys(glyphs).forEach(function(key){
+    ART[key]=function(){
+      if(key==="welcome")return '<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><clipPath id="welcome-shape10" clipPathUnits="objectBoundingBox"><path d="M.233 0H.767Q.949 0 .949 .18V.716Q.949 .894 .767 .894H.648V.966Q.648 1 .61 1H.39Q.352 1 .352 .966V.894H.233Q.051 .894 .051 .716V.18Q.051 0 .233 0Z"/></clipPath></defs></svg><img class="welcome10" alt="HomeMode" src="img/icon-512.png">';
+      var v=glyphs[key];
+      return art('<rect x="88" y="28" width="144" height="144" rx="38" fill="url(#setup-'+key+')"/><path d="'+v[2]+'" transform="translate(112 52) scale(4)" stroke="white" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>',"setup-"+key,v[0],v[1]);
+    };
+  });
+  function symbol(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+    function loadHello(cb) {
     var fired = false; function go() { if (fired) return; fired = true; cb(); }
     if (window.AppleHello) { go(); return; }
     var s = document.createElement("script");
@@ -163,18 +135,19 @@
     { id: "language", embed: "language", title: "Language and Region", body: "Choose your language and the first day of the week.", art: "language" },
     { id: "profile", embed: "profileEdit", title: "Display Profile", body: "Give this display a name and, if you like, a photo. They are kept in your Home Assistant and shared with its other authorised displays.", art: "profile" },
     { id: "appearance", embed: "appearance", title: "Appearance", body: "Choose a look, surface finish and accent colour. Your clock faces keep their own colours.", art: "appearance" },
+    { id: "protection", embed: "displayProtection", title: "Display Protection", body: "Pixel Shift gently moves the display by a few pixels every few minutes. This may help reduce image retention when the same screen stays on for long periods.", art: "protection" },
     { id: "room", embed: "displayRoom", title: "Choose a Room", body: "Choose where you use this display.", art: "room" },
     { id: "done", title: "Setup Complete", body: "HomeMode is ready. A short tutorial shows how to switch faces, open your apps and reach Control Center.", art: "done", button: "Start Tutorial" }
   ];
-  var STEP_IDS = { language: 1, profileEdit: 2, appearance: 3, displayRoom: 4 };
+  var STEP_IDS = { language: 1, profileEdit: 2, appearance: 3, displayProtection: 4, displayRoom: 5 };
 
   function assistant(root) {
     var layer = S.layer = { el: root, name: "setupFlow", passThrough: false };
     var bg = el("hv-setup-bg"), panel = el("hv-setup-panel"), page = el("hv-setup-page"), cur = null, curStep = -1, host = null;
     bg.innerHTML = blobs(PANEL_BG);
-    var back = document.createElement("button"); back.type = "button"; back.className = "hv-setup-circle hv-setup-back"; back.innerHTML = RW.icon("chevron.left", 20); back.setAttribute("aria-label", tr("Back"));
+    var back = document.createElement("button"); back.type = "button"; back.className = "hv-setup-circle hv-setup-back"; back.innerHTML = symbol("M15 4L7 12L15 20"); back.setAttribute("aria-label", tr("Back"));
     var accWrap = el("hv-setup-access-wrap");
-    var acc = document.createElement("button"); acc.type = "button"; acc.className = "hv-setup-circle hv-setup-access show"; acc.innerHTML = RW.icon("accessibility", 20); acc.setAttribute("aria-label", tr("Accessibility"));
+    var acc = document.createElement("button"); acc.type = "button"; acc.className = "hv-setup-circle hv-setup-access show"; acc.innerHTML = symbol("M14 4A2 2 0 1 1 10 4A2 2 0 1 1 14 4M4 8Q12 10 20 8M12 9V14M8 21L12 14L16 21"); acc.setAttribute("aria-label", tr("Accessibility"));
     var menu = buildMenu();
     accWrap.appendChild(acc); accWrap.appendChild(menu);
     panel.appendChild(page); panel.appendChild(back); panel.appendChild(accWrap);

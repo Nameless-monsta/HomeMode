@@ -17,6 +17,7 @@
   var solidStart=themes.length;
   [["Snow","#f1f2f3","#43484e","#858b92"],["Silver","#c6c9ce","#41464d","#82868b"],["Stone","#999da2","#303339","#686c73"],["Charcoal","#676b72","#e1e3e7","#a5a8ae"],["Midnight","#3b414b","#dce0e8","#a8adb6"],["Cerulean","#8abce6","#24496a","#6084aa"],["Indigo","#777ab5","#302f60","#a3a5cd"],["Orchid","#bc9bcf","#5f3b75","#9f7cb8"],["Rose","#db9baa","#773a4c","#b67080"],["Coral","#e2a58b","#763d29","#bd7f68"],["Amber","#e5c16e","#684b19","#b08a3e"],["Olive","#abb581","#465329","#77854b"],["Mint","#9ecdbd","#315c4c","#6f9e8d"],["Jade","#77b6a0","#225c4d","#579585"]].forEach(function(t){themes.push(t);});
   [["Ember","#d77545","#6e2e20","#e4b07c"],["Apricot","#edbc94","#75412d","#ca8d6d"],["Sea glass","#8ac4b3","#2b6053","#70a58d"],["Mulberry","#bd8fa9","#5d304c","#e0b6ca"],["Butter","#ead791","#6e582e","#bda160"],["Fog blue","#b8cbdb","#3c566b","#91a9bc"]].forEach(function(t){themes.push(t);});
+  var pairedStart=themes.length;themes.push.apply(themes,[["Blush", "#d4bfb8", "#832d37", "#e074a4"], ["Eucalyptus", "#94b39a", "#244735", "#fae0ca"], ["Smoke", "#a49796", "#453638", "#ffbba0"], ["Celadon", "#a5bcba", "#28464a", "#ebe9bc"], ["Sienna", "#d88961", "#692d22", "#f8db92"], ["Linen", "#ded3bf", "#685038", "#ec975b"]]);
   function validColor(v,d){return /^#[0-9a-f]{6}$/i.test(v||"")?v:d;}
   function rgb(h){return [1,3,5].map(function(i){return parseInt(h.slice(i,i+2),16);});}
   function mix(a,b,k){return a.map(function(v,i){return Math.round(v*(1-k)+b[i]*k);});}
@@ -25,7 +26,7 @@
     var n=+P.get("fadePalette",0), t=themes[n]||themes[0], raw=P.get("fadeCustom",{})||{}, dark=RW.FaceAppearance.dark(P.inst);
     var base=rgb(validColor(raw.background,t[1])), hand=rgb(validColor(raw.hands,t[2])), sec=rgb(validColor(raw.seconds,t[3]));
     var savedIntensity=P.get("fadeIllumination",65),intensity=savedIntensity==null||!isFinite(+savedIntensity)?.65:Math.max(0,Math.min(100,+savedIntensity))/100;
-    var solid=n>=solidStart,light=dark?mix(base,solid?[12,12,12]:[9,15,22],.76):mix(base,[255,255,255],.10);
+    var solid=n>=solidStart&&n<pairedStart,light=dark?mix(base,solid?[12,12,12]:[9,15,22],.76):mix(base,[255,255,255],.10);
     var ink=dark?mix(hand,[240,247,250],.70):hand;
     if(solid){var lum=light[0]*.2126+light[1]*.7152+light[2]*.0722;if(lum<95)ink=mix(base,[255,255,255],.72);else ink=mix(base,[0,0,0],.76);}
     return {style:selected("fadeStyle"),dial:selected("fadeDial"),base:css(light),hand:ink,seconds:sec,
@@ -53,22 +54,19 @@
     return '<svg class="hv-fade-thumb" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="15" fill="'+o.base+'"/>'+relief(o,a[2],true)+
       '<g transform="translate(50 50) scale(100)"><g fill="'+h+'"><g transform="rotate('+a[0]+')"><path d="'+RW.clockHandPath(.030,.25)+'"/></g><g transform="rotate('+a[1]+')"><path d="'+RW.clockHandPath(.024,.40)+'"/></g></g><g transform="rotate('+a[2]+')"><rect x="-.0019" y="-.48" width=".0038" height=".52" rx=".0019" fill="'+sec+'"/></g><circle r=".012" fill="'+h+'" stroke="'+sec+'" stroke-width=".0038"/></g></svg>';
   }
-  // A fixed light direction offsets a soft, layered cast shadow beneath the
-  // slender seconds hand. The angle is updated by the existing face clock.
-  function secondShadow(){return '<svg class="hf-fade-second-shadow" viewBox="-0.5 -0.5 1 1" aria-hidden="true"><g transform="translate(.009 .014)"><g data-fade-second-shadow="1" fill="none" stroke-linecap="round" stroke="#10161a"><path d="M 0 .04 L 0 -.475" stroke-width=".018" opacity=".065"/><path d="M 0 .04 L 0 -.475" stroke-width=".010" opacity=".15"/><path d="M 0 .04 L 0 -.475" stroke-width=".0055" opacity=".20"/></g></g></svg>';}
   function build(f,el,W,H){
     var o=read(),d=Math.min(W,H),dial=RW.el("div","hv-fade-dial");
-    el.style.background=o.base;RW.box(dial,(W-d)/2,(H-d)/2,d,d);
+    el.style.background="linear-gradient(165deg,rgba(255,255,255,.058),transparent 55%,rgba(0,0,0,.08)),"+o.base;RW.box(dial,(W-d)/2,(H-d)/2,d,d);
     el.appendChild(dial);
-    dial.innerHTML='<svg class="hv-fade-relief" viewBox="0 0 100 100" aria-hidden="true">'+relief(o,180)+'</svg>'+secondShadow()+'<div class="xf-hand-layer">'+RW.analogHandsHTML(d,{hand:o.hand,second:o.seconds,hourW:.030,minW:.024,hourLen:.25,minLen:.40,secW:.0038},o.hand,true)+'</div>';
-    var marks=dial.querySelectorAll("[data-fade-angle]"), hands=dial.querySelectorAll(".xf-hands g.hh,.xf-hands g.hm,.xf-hands g.hs"), raf=null,last=0,shadow=dial.querySelector("[data-fade-second-shadow]");
-    function light(angle){if(shadow)shadow.setAttribute("transform","rotate("+angle.toFixed(3)+")");for(var j=0;j<marks.length;j++)marks[j].style.opacity=Math.min(1,opacity(+marks[j].getAttribute("data-fade-angle"),angle,o.style)).toFixed(3);}
+    dial.innerHTML='<svg class="hv-fade-relief" viewBox="0 0 100 100" aria-hidden="true">'+relief(o,180)+'</svg>'+'<div class="xf-hand-layer">'+RW.analogHandsHTML(d,{hand:o.hand,second:o.seconds,hourW:.030,minW:.024,hourLen:.25,minLen:.40,secW:.0038},o.hand,true)+'</div>';
+    var marks=dial.querySelectorAll("[data-fade-angle]"), hands=dial.querySelectorAll(".xf-hands g.hh,.xf-hands g.hm,.xf-hands g.hs"), raf=null,last=0;
+    function light(angle){for(var j=0;j<marks.length;j++)marks[j].style.opacity=Math.min(1,opacity(+marks[j].getAttribute("data-fade-angle"),angle,o.style)).toFixed(3);}
     function draw(dt){var a=RW.previewHandAngles(dt);for(var j=0;j<hands.length;j++)hands[j].setAttribute("transform","rotate("+a[j].toFixed(3)+")");light(a[2]);}
     function frame(ts){if(!f.live||f.preview||f.thumb||!f.st.fade){raf=null;return;}if(!document.hidden&&ts-last>=(document.documentElement.classList.contains("reduce")?1000:32)){draw(new Date());last=ts;}raf=requestAnimationFrame(frame);}
     el._hvFadeAngle=light;
     f.st.fade={draw:draw,start:function(){if(raf===null&&!f.preview&&!f.thumb){draw(new Date());raf=requestAnimationFrame(frame);}},stop:function(){if(raf!==null)cancelAnimationFrame(raf);raf=null;}};
     draw(RW.faceTime(f));
   }
-  RW.Fade={opacity:opacity,themes:themes,solidStart:solidStart,read:read,choices:choices,selected:selected,thumbnail:thumbnail};
+  RW.Fade={opacity:opacity,themes:themes,pairedStart:pairedStart,solidStart:solidStart,read:read,choices:choices,selected:selected,thumbnail:thumbnail};
   RW.FaceImpl.fade={build:build,live:function(f,on){if(f.st.fade){if(on)f.st.fade.start();else f.st.fade.stop();}},stop:function(f){if(f.st.fade)f.st.fade.stop();}};
 })(window.RW);

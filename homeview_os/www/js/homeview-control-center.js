@@ -4,7 +4,7 @@
   var RW=window.RW, App=RW.App, Home=RW.Home, px=RW.px;
   /* ================= Control Center ================= */
   var CC = RW.CC = {};
-  var system=[["connection","Home Assistant","wifi"],["settings","Settings","gearshape.fill"],["assistant","Assistant","sparkles"],["motion","Reduce motion","accessibility"],["dim","Dim display","square"],["night","Night mode","moon.fill"],["silent","Silent mode","bell.slash.fill"],["timers","Timers","timer"],["intercom","Intercom","waveform"],["wallpaper","Wallpaper","photo"]];
+  var system=[["connection","Home Assistant","wifi"],["settings","Settings","gearshape.fill"],["assistant","Assistant","sparkles"],["guest","Guest Mode","person.2"],["motion","Reduce motion","accessibility"],["dim","Dim display","square"],["night","Night mode","moon.fill"],["silent","Silent mode","bell.slash.fill"],["timers","Timers","timer"],["intercom","Intercom","waveform"],["wallpaper","Wallpaper","photo"]];
   var core=[["nowPlaying","Now Playing","music.note"],["brightness","Display brightness","sun.max.fill"],["volume","Media volume","speaker.wave.2.fill"]],coreIds=core.map(function(x){return x[0];});
   /* The default quick controls: Night Mode takes the slot the Dim shortcut held (the brightness slider
      above already dims; Night Mode is the low-light control). "Dim display" stays in the catalog. */
@@ -44,11 +44,12 @@
 
   CC.open = function (dragging) {
     if (CC.layer) return CC.layer;
-    var W = RW.W, H = RW.H, m = Math.min(W, H), portrait = H > W;
+    var W = RW.W, H = RW.H, m = Math.min(W, H, Math.max(278/RW.S,W*.25)/.82), portrait = H > W;
     var overApp = App.layers.length > 0, dy = overApp ? 0 : -0.04;
     // upright, as native: the date and time near the top (5.9 % of the height), Now Playing lower (28.6 %)
     var x0 = (W - m) / 2, y0 = portrait ? H * 0.286 - (0.245 + dy) * m : (H - m) / 2;
-    var headY = portrait ? H * 0.059 : y0 + (0.128 + dy) * m;
+    y0=(H-m*1.10)/2-dy*m;
+    var headY=y0+(.103+dy)*m;
     var el = RW.el("div", "cc"), back = RW.el("div", "cc-back"), body = RW.el("div", "cc-body");
     el.appendChild(back); el.appendChild(body);
     var layer = CC.layer = { el: el, name:"controlCenter", passThrough: false },draft=null,selected=null,gallery=null,draggingTile=false,suppressClick=0;
@@ -60,8 +61,11 @@
     hd.innerHTML = '<div style="font-size:' + px(m * 0.034) + ';font-weight:600;opacity:.58">' + (RW.DAYS[now.getDay()] + ", " + RW.MONTHS[now.getMonth()].slice(0, 3) + " " + now.getDate()).toUpperCase() + '</div><div class="num" data-clock="1" style="font-size:' + px(m * 0.035) + ';font-weight:600;opacity:.85;margin-top:' + px(m * 0.006) + '">' + RW.clock(now) + '</div>';
     RW.box(hd, x0 + 0.115 * m, headY); body.appendChild(hd);
     var profile=RW.Profile.get(),prof = RW.el("button", "ccg cc-profile", '<span class="cc-avatar">'+RW.Profile.avatar(m*.035)+'</span><span class="ell">'+RW.esc(profile.name)+'</span>');
-    prof.type="button";prof.setAttribute("aria-label",RW.tr("Display profile"));RW.box(prof, x0 + .62*m, headY, .29*m, .085*m);body.appendChild(prof);
-    prof.addEventListener("click",function(e){e.stopPropagation();if(draft||Date.now()<suppressClick)return;CC.close();RW.Settings.open("profile");});
+    prof.type="button";prof.setAttribute("aria-label",RW.tr("Display profile"));RW.box(prof, x0 + .62*m, headY, .29*m, Math.max(44/RW.S,.10*m));body.appendChild(prof);
+    prof.addEventListener("click",function(e){e.stopPropagation();if(draft||Date.now()<suppressClick)return;CC.close();
+      // Guest Mode hub (1.2.0): a guest's profile row is the PIN-protected exit; an owner's offers the quick entry beside the profile page
+      if(RW.Access&&RW.Access.restricted()){RW.Access.askExit();return;}
+      RW.Settings.open("profile");});
     // Now Playing: the unified NowPlaying (music.js): what the active player plays, and only the controls it supports
     var np = RW.el("div", "ccg np"); np.style.borderRadius = px(m * 0.055); box(np, colX(0), 0.245, 0.48, 0.31);
     var npBar = null;
@@ -71,7 +75,7 @@
         // a home with no media players: nothing to play on, so no transport and no progress bar (sparse-homes U5)
         np.innerHTML = '<div class="np-art" style="left:' + px(m * 0.025) + ';top:' + px(m * 0.03) + ';width:' + px(m * 0.095) + ';height:' + px(m * 0.095) + ';border-radius:' + px(m * 0.018) + '">' + RW.icon("hifispeaker.fill", RW.n(m * 0.04)) + '</div>' +
           '<div class="np-t" style="left:' + px(m * 0.135) + ';top:' + px(m * 0.03) + ';width:' + px(m * 0.31) + ';height:' + px(m * 0.095) + '"><div class="ell" style="font-size:' + px(m * 0.032) + window.RW.tr(';font-weight:600">Not Playing</div></div>') +
-          '<div style="position:absolute;left:' + px(m * 0.025) + ';right:' + px(m * 0.025) + ';top:' + px(m * 0.17) + ';font-size:' + px(m * 0.026) + window.RW.tr(';line-height:1.25;opacity:.7">No speakers in Home Assistant</div>');
+          '<div style="position:absolute;left:' + px(m * 0.025) + ';right:' + px(m * 0.025) + ';top:' + px(m * 0.17) + ';font-size:' + px(Math.max(11/RW.S,m * 0.026)) + window.RW.tr(';line-height:1.25;opacity:.7">No speakers in Home Assistant</div>');
         layer.now = null; npBar = null; return;
       }
       var art = has && fake ? RW.art(2) : n.artwork ? '<img src="' + RW.esc(n.artwork) + '" style="width:100%;height:100%;object-fit:cover">' : RW.icon("hifispeaker.fill", RW.n(m * 0.04));
@@ -82,6 +86,8 @@
         ['backward.fill', n.isPlaying ? 'pause.fill' : 'play.fill', 'forward.fill'].map(function (s, i) { var x = [0.09, 0.238, 0.388][i], sz = i === 1 ? 0.058 : 0.045; return '<div class="np-b" data-np="' + i + '" style="left:' + px(m * x - m * 0.05) + ';top:' + px(m * 0.242 - m * 0.035) + ';width:' + px(m * 0.1) + ';height:' + px(m * 0.07) + ';opacity:' + (can[i] && (has || i === 1) ? 1 : 0.3) + '">' + RW.icon(s, RW.n(m * sz)) + '</div>'; }).join("");
       // AirPlay, as native: which speaker plays (Music's speaker menu)
       np.innerHTML += '<div class="np-air" data-airplay="1" style="right:' + px(m * 0.02) + ';top:' + px(m * 0.025) + ';width:' + px(m * 0.06) + ';height:' + px(m * 0.06) + '">' + RW.icon("airplay.audio", RW.n(m * 0.034)) + '</div>';
+      var cover=np.querySelector(".np-art img");
+      if(cover&&!fake&&n.covers)RW.coverImage(cover,n.covers);
       layer.now = n; npBar = np.querySelector(".np-bar i"); tickNP();
     }
     /** The progress bar, interpolated between Home Assistant's position reads while it plays. */
@@ -115,6 +121,13 @@
     if (!RW.Music.players().length) { volume.style.opacity = 0.35; volume.slide = function () {}; volume.querySelector(".sl-fill").style.height = "0%"; }
     var actions={
       connection:function(){CC.close();RW.Settings.open("home");},settings:function(){CC.close();RW.Settings.open();},
+      // Guest Mode quick entry (1.2.0): an owner puts this display into Guest Mode with its saved policy, confirmed first;
+      // a restricted display never sees this control (the catalog filter in homeview-access.js drops it, and the profile
+      // row is the PIN-protected exit instead)
+      guest:function(){CC.close();
+        if(!(RW.Access&&RW.Access.ready&&!RW.Access.restricted()))return;
+        if(confirm(RW.tr("Put this display into Guest Mode?"))){RW.Access.enter(null);}},
+
       assistant:function(){CC.close();if(RW.Assistant)setTimeout(function(){RW.Assistant.open({typing:true});},300);},
       motion:function(){var r=document.documentElement,on=!r.classList.contains("reduce");RW.save("reduce",on);RW.toggleClass(r,"reduce",on);},
       night:function(){if(RW.NightMode){RW.NightMode.toggle();drawQuick();}},
@@ -154,14 +167,14 @@
       if(draft)while(tiles.length<4)tiles.push(null);
       row.innerHTML="";
       for(var i=0;i<tiles.length;i+=2){
-        var line1=RW.el("div","cc-line");if(i)line1.style.marginTop=px(m*.012);
+        var line1=RW.el("div","cc-line");if(i)line1.style.marginTop=px(Math.max(m*.012,6/RW.S));
         tiles.slice(i,i+2).forEach(function(c,j){
           var a=c&&c.accessory,active=a&&a.isOn&&a.reachable,available=c&&(a?a.reachable:!!(c.scene||c.automation));
           var t=RW.el("button","ccg acc"+(active?" on":"")+(!c?" hv-cc-empty":""));t.type="button";t.disabled=!draft&&!available;
-          t.style.width=px(m*.395);t.style.height=px(m*.106);t.style.borderRadius=px(m*.027);t.style.padding="0 "+px(m*.025);
+          t.style.width=px(m*.395);t.style.height=px(Math.max(m*.106,44/RW.S));t.style.borderRadius=px(m*.027);t.style.padding="0 "+px(m*.025);
           if(j)t.style.marginLeft=px(m*.03);
           t.setAttribute("data-cc-group","home");t.setAttribute("data-cc-index",i+j);if(c)t.setAttribute("data-cc-id",c.id);
-          t.innerHTML=c?'<span style="width:'+px(m*.05)+';color:'+(RW.accessoryInk?RW.accessoryInk(a,active,active):"inherit")+'">'+RW.icon(c.symbol,RW.n(m*.039))+'</span><span style="margin-left:'+px(m*.015)+';min-width:0;text-align:left"><div class="ell" style="font-size:'+px(Math.max(17,m*.025))+';font-weight:600">'+RW.esc(c.name)+'</div><div class="ell" style="font-size:'+px(Math.max(15,m*.021))+';opacity:.7">'+RW.esc(!available?RW.tr("Unavailable"):a?a.statusText||(a.isOn?"On":"Off"):c.automation?RW.tr("Run automation"):RW.tr("Run"))+'</div></span>':RW.icon("plus",RW.n(m*.04))+' Add control';
+          t.innerHTML=c?'<span style="width:'+px(m*.05)+';color:'+(RW.accessoryInk?RW.accessoryInk(a,active,active):"inherit")+'">'+RW.icon(c.symbol,RW.n(m*.039))+'</span><span style="margin-left:'+px(m*.015)+';min-width:0;text-align:left"><div class="ell" style="font-size:'+px(Math.max(12/RW.S,m*.03))+';font-weight:600">'+RW.esc(c.name)+'</div><div class="ell" style="font-size:'+px(Math.max(11/RW.S,m*.026))+';opacity:.7">'+RW.esc(!available?RW.tr("Unavailable"):a?a.statusText||(a.isOn?"On":"Off"):c.automation?RW.tr("Run automation"):RW.tr("Run"))+'</div></span>':RW.icon("plus",RW.n(m*.04))+' Add control';
           t.onclick=function(e){e.stopPropagation();if(Date.now()<suppressClick)return;if(draft){if(c)selectControl("home",c.id);else openGallery("home");return;}invoke(c,false);};
           line1.appendChild(t);
         });row.appendChild(line1);

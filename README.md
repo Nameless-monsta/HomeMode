@@ -8,7 +8,7 @@
   <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNameless-monsta%2FHomeMode"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Add to Home Assistant"></a>
   <a href="https://ko-fi.com/muller_a"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-FF5E5B?style=for-the-badge&amp;logo=ko-fi&amp;logoColor=white" alt="Buy me a coffee on Ko-fi"></a>
 </p>
-<p align="center"><strong>Version 1.0.0</strong> · Home Assistant OS · Local-first</p>
+<p align="center"><strong>Version 1.2.2</strong> · Home Assistant OS · Local-first</p>
 
 <p align="center"><img src="docs/images/flow.png" alt="HomeMode Flow clock on a tablet mock-up" width="100%"></p>
 
@@ -57,7 +57,7 @@ Depending on your Home Assistant integrations, HomeMode can control lights, swit
 | Weather | Current conditions and forecasts using available HA weather data. |
 | Timers | Create, edit and manage countdown timers. |
 | Reminders | Manage reminders using supported Home Assistant to-do entities. |
-| News | Read headlines from configured Home Assistant feed data. |
+| News | Choose from 38 publisher feeds, follow sources and save stories. |
 | Find My | View locations reported by configured Home Assistant trackers. |
 | Calendar | View events from configured calendar entities. |
 | Books and Podcasts | Browse compatible media sources where available. |
@@ -109,7 +109,7 @@ If you previously installed a development ZIP, keep a backup of the existing app
 | Display / platform | Status |
 | --- | --- |
 | Desktop Safari, Chrome and other modern browsers | Intended browser targets; individual capabilities depend on browser and HA version. |
-| iPad, including 5th generation | Priority touch and legacy browser target. The maintainer approved the iPad test build; other iPad models and exact OS versions still need verification. |
+| iPad, including 5th generation | Priority touch and legacy browser target. Physical devices and individual OS versions still need verification for 1.2.2. |
 | Echo Show 5 / Echo Show 15 | Experimental kiosk targets, dependent on compatible kiosk/browser software. Administrator ingress, gestures and media should be verified on the actual device. |
 | Other Android and touchscreen kiosks | Browser dependent; verify rendering, gesture support, audio and memory usage. |
 
@@ -133,9 +133,11 @@ HomeMode accesses Home Assistant through its authenticated local ingress gateway
 
 Use a trusted display and protect its Home Assistant administrator session. Never expose a shared administrative kiosk directly to the public internet.
 
-## What's new in 1.0.0
+## What's new in 1.2.2
 
-The first planned public release brings together the face collection, modular home controls, built-in apps, first-run setup, multilingual interface and refinements to touch navigation, colour pickers and Soundscapes playback. See the [release notes](CHANGELOG.md) for the detailed summary.
+Tap the Island to control playback or the separate bell to read Home Assistant alerts. Choose which controls guests can access, build widget stacks and give tiles local names. Photos can place the time behind the subject, and Pixel Shift gently moves the display while it sits idle.
+
+[Full changelog](CHANGELOG.md) · [Update instructions](INSTALL.md)
 
 ## Credits
 

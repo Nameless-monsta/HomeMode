@@ -63,9 +63,9 @@
   }
 
   function robot(active){return '<span class="hf-bot'+(active?' working':'')+'"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 134" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 34a87 32 0 1 0 174 0A87 32 0 1 0 3 34M67 23a23 10 0 1 0 46 0 23 10 0 1 0-46 0M72 23a18 6 0 1 0 36 0 18 6 0 1 0-36 0M56 48a8 4 0 1 0 16 0 8 4 0 1 0-16 0M82 51a8 4 0 1 0 16 0 8 4 0 1 0-16 0M108 48a8 4 0 1 0 16 0 8 4 0 1 0-16 0"/><path d="M1 46C23 81 157 81 179 46V70C179 117 1 117 1 70Z"/><path d="M45 130L90 105L135 130" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></svg></span>';}
-  function widget(root,a){
+  function widget(root,a,title){
     const vac=domain(a.id)==="vacuum",s=status(a.id);
-    root.insertAdjacentHTML("beforeend",'<div class="hv-ap-widget">'+(vac?robot(s==="cleaning"):RW.icon("washer.fill",34))+'<strong>'+esc(a.name)+'</strong><span>'+esc(pretty(s))+'</span></div>');
+    root.insertAdjacentHTML("beforeend",'<div class="hv-ap-widget">'+(vac?robot(s==="cleaning"):RW.icon("washer.fill",34))+'<strong data-role="title">'+esc(title||a.name)+'</strong><span>'+esc(pretty(s))+'</span></div>');
   }
   function minutes(id){
     const keys=associated(id).filter(available),k=keys.find(x=>/remaining_time|time_remaining/.test(x));
@@ -77,11 +77,12 @@
     const end=keys.find(x=>/completion_time|end_time/.test(x)),ms=end&&Date.parse(raw(end).state)-Date.now();
     return ms>0?Math.ceil(ms/60000):null;
   }
-  function mount(inner,layer,id,faceMode,preview){
-    const vac=domain(id)==="vacuum",titles=vac?["Vacuum","Controls","Status"]:["Status","Load","Adjust"];
-    const shell=A.deviceFrame(inner,layer,id,"appliance"),frame=shell.frame;
+  function mount(inner,layer,id,faceMode,preview,ref){
+    const vac=domain(id)=="vacuum",titles=vac?["Vacuum","Controls","Status"]:["Status","Load","Adjust"];
+    const shell=A.deviceFrame(inner,layer,id,"appliance",ref),frame=shell.frame;
     frame.classList.add("hf-panel",vac?"hf-vac":"hf-wash");
-    shell.title.textContent=vac?name(id):RW.tr("Washer");
+    const own=ref&&RW.Alias?RW.Alias.get(ref.layout,ref.tile):null;   // this tile's name (homeview-tile-alias.js)
+    shell.title.textContent=own!=null?own:(vac?name(id):RW.tr("Washer"));
     const bat=RW.el("span","hf-bat"),scroll=RW.el("div","rw-scroll hf-scroll"),body=RW.el("div","hv-ap-body"),feedback=RW.el("div","hf-message"),nav=RW.el("nav","hf-nav");
     feedback.setAttribute("role","status");scroll.appendChild(body);frame.append(bat,scroll,feedback,nav);
     nav.innerHTML=titles.map(t=>'<button type="button" data-ap-tab="'+t.toLowerCase()+'">'+esc(RW.tr(t))+'</button>').join("");
@@ -224,9 +225,9 @@
       const timer=setInterval(()=>draw(false),30000);
       layer.willClose=()=>{closed=true;clearInterval(timer);clearTimeout(notice);};draw(true);
   }
-  function open(id,from){
+  function open(id,from,ref){
     var item=H.byId(id)||(H.states[id]?{id:id}:null);if(!handles(item))return;
-    var l=RW.App.morph(from,"#1C1C1E",true,function(inner,layer){layer.name="appliances";mount(inner,layer,id,false,false);});l.open();
+    var l=RW.App.morph(from,"#1C1C1E",true,function(inner,layer){layer.name="appliances";mount(inner,layer,id,false,false,ref);});l.open();
   }
   RW.Appliances={handles,associated,measurements,rows,widget,open,devices,mount,name,robot,mapFor:()=>null,mapSrc:()=>null};
 })(window.RW);

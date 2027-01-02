@@ -90,8 +90,8 @@
   var PHOTO_W = [["temperature", window.RW.tr("Temperature"), "thermometer.medium"], ["date", window.RW.tr("Date"), "calendar"], ["upNext", window.RW.tr("Up Next"), "calendar.badge.clock"], ["home", window.RW.tr("Home"), "house.fill"]];
 
   /* ================= the kinds ================= */
-  var KINDS = ["photos", "homeModular", "modular", "homeModularPlus", "weather", "calendar", "flow", "analog", "fade", "clock", "homeCamera"];
-  var TITLE = { photos: window.RW.tr("Photos"), homeModular: window.RW.tr("Home Modular"), modular: window.RW.tr("Modular"), homeModularPlus: window.RW.tr("Home Modular Plus"), weather: window.RW.tr("Weather"), calendar: window.RW.tr("Calendar"), flow: window.RW.tr("Flow"), analog: window.RW.tr("Analog"), fade: "Fade", clock: window.RW.tr("Digital"), homeCamera: window.RW.tr("Home Camera"), bb8: "Sandbot" };
+  var KINDS = ["photos", "homeModular", "modular", "homeModularPlus", "weather", "calendar", "flow", "analog", "fade", "clock", "homeCamera", "tesla"];
+  var TITLE = { photos: window.RW.tr("Photos"), homeModular: window.RW.tr("Home Modular"), modular: window.RW.tr("Modular"), homeModularPlus: window.RW.tr("Home Modular Plus"), weather: window.RW.tr("Weather"), calendar: window.RW.tr("Calendar"), flow: window.RW.tr("Flow"), analog: window.RW.tr("Analog"), fade: "Fade", clock: window.RW.tr("Digital"), homeCamera: window.RW.tr("Home Camera"), tesla: window.RW.tr("Tesla Studio"), bb8: "Sandbot" };
   var GRIDK = { homeModular: 1, homeModularPlus: 1, modular: 1 };
   RW.FaceKinds = { all: KINDS, title: function (k) { return TITLE[RW.faceKind(k)] || k; }, grid: function (k) { return !!GRIDK[k]; }, alias: { numerals: "analog", embossed: "analog" } };
   // native's display (AppModel: photos, home modular, modular, weather, calendar, flow, analog, clock, home camera), with the web's
@@ -255,9 +255,9 @@
   RW.analogSector=analogSector;
   RW.analogChannels=analogChannels;
   function analogColors(style, tint, channels) {
-    var field = tint != null && TINTS[tint] ? TINTS[tint][0] : ([TINTS[1][0], [64, 156, 183], [126, 213, 238]][style] || [27,38,56]);
-    var ink = tint != null && TINTS[tint] ? TINTS[tint][1] : ([TINTS[1][1], BLACK, [7,16,39]][style] || [238,245,252]);
-    if(RW.FaceAppearance&&(RW.FaceAppearance.get(P.inst)!=="auto"||RW.FaceAppearance.dark(P.inst))){var dark=RW.FaceAppearance.dark(P.inst);field=mix(field,dark?[5,12,21]:[250,250,250],.43);ink=mix(ink,dark?[250,250,250]:[15,20,25],.64);}
+    var field = tint != null && TINTS[tint] ? TINTS[tint][0] : ([TINTS[1][0], [64, 156, 183], [61, 148, 92]][style] || [27,38,56]);
+    var ink = tint != null && TINTS[tint] ? TINTS[tint][1] : ([TINTS[1][1], BLACK, BLACK][style] || [238,245,252]);
+    if(RW.FaceAppearance&&!(style===2&&(tint==null||tint===0)&&RW.FaceAppearance.get(P.inst)==="auto")&&(RW.FaceAppearance.get(P.inst)!=="auto"||RW.FaceAppearance.dark(P.inst))){var dark=RW.FaceAppearance.dark(P.inst);field=mix(field,dark?[5,12,21]:[250,250,250],.43);ink=mix(ink,dark?[250,250,250]:[15,20,25],.64);}
     return { field: channels&&channels.background||field, ink: channels&&channels.numerals||ink };
   }
   var HANDS = [
@@ -279,7 +279,7 @@
       var now = new Date(), s = now.getSeconds() + now.getMilliseconds() / 1000;
       out += '<div class="sweep" style="width:' + n + 'px;height:' + n + 'px;-webkit-animation-delay:-' + s.toFixed(2) + 's;animation-delay:-' + s.toFixed(2) + 's">' + svg(secRect) + '</div>';
     }
-    return out + svg('<circle r="0.012" fill="' + hand + '" stroke="' + sec + '" stroke-width="0.0038"/>', "xf-hub");
+    return '<div class="hm-hand-cast" style="--cast-y:'+Math.max(2,n*.012)+'px;--cast-blur:'+Math.max(1,n*.0065)+'px">'+out+'</div>' + svg('<circle r="0.012" fill="' + hand + '" stroke="' + sec + '" stroke-width="0.0038"/>', "xf-hub");
   }
   RW.analogHandsHTML=handsHTML;
   function setAnalog(root, d) {
@@ -293,6 +293,7 @@
   FD.analog = function (root, w, h, style, o) {
     o = o || {};
     var ch=o.channels||{}, baseCol=analogColors(style,o.tint), col = analogColors(style, o.tint, ch), d = Math.min(w, h), x0 = (w - d) / 2, y0 = (h - d) / 2, html = "", n;
+    root.style.setProperty("--analog-date",rgb(col.ink));
     var bg = RW.el("div", "xf-fill"); bg.style.background = rgb(col.field); root.appendChild(bg);
     var dial = RW.el("div", "xf-dial"); RW.box(dial, x0, y0, d, d); root.appendChild(dial);
     var ring = function (k, inset) { var a = (k * 30 - 90) * Math.PI / 180; return [d / 2 + Math.cos(a) * (d / 2 - inset), d / 2 + Math.sin(a) * (d / 2 - inset)]; };
@@ -575,7 +576,7 @@
     if(album==="all"||album==="images")Object.keys(Home.states||{}).sort().forEach(function(k){
       var a=Home.states[k].attributes||{};if(k.indexOf("image.")===0&&a.entity_picture)out.push({url:RW.haImage(a.entity_picture),id:k,name:a.friendly_name||k,cover:true});
     });
-    if(album==="all"||album==="cameras")(Home.cameras||[]).forEach(function(c){if(c.picture)out.push({url:RW.haImage(c.picture),id:c.id,name:c.name||c.id,cover:true});});
+    if(album==="all"||album==="cameras")(Home.cameras||[]).forEach(function(c){if(c.picture)out.push({url:RW.haImage(c.picture),id:c.id,name:c.name||c.id,cover:true,live:true});});   // a live picture: never segmented
     return out.filter(function(x,i){return x.url&&out.findIndex(function(y){return y.id===x.id;})===i;});
   }
   function photoList() {
@@ -691,10 +692,10 @@
      then each candidate place for the clock is scored by how much of its digit boxes the person covers. Depth (the person in
      front of the digits) is used whenever there is a person, as native does; the clock takes the place near native's (a little up,
      then sideways within the face) where the person hides least of it, and only a clock hidden over 75% goes in front. */
-  var MGRID = {}, DEPTH_HIDDEN = 0.75;   // native has no cap: behind the person whenever there is one; only a clock 75% hidden goes in front
+  var MGRID = {}, MGRID_MAX = 10, DEPTH_HIDDEN = 0.75;   // bounded (RC1 audit "rotation memory": 90 distinct URLs kept 90 grids / 1.4M cells): oldest evicted, revoked URLs dropped
   function maskGrid(url, img, W, H) {
     var key = url + "|" + Math.round(W) + "x" + Math.round(H);
-    if (MGRID[key] !== undefined) return MGRID[key];
+    if (MGRID[key] !== undefined) { var hit = MGRID[key]; delete MGRID[key]; MGRID[key] = hit; return hit; }   // touch: LRU
     var g = null;
     try {
       var gw = Math.max(8, Math.round(W / 8)), gh = Math.max(8, Math.round(H / 8)), c = document.createElement("canvas"); c.width = gw; c.height = gh;
@@ -704,8 +705,13 @@
       for (var i = 3; i < d.length; i += 4) a.push(d[i] > 127 ? 1 : 0);
       g = { w: gw, h: gh, sx: gw / W, sy: gh / H, a: a };
     } catch (e) { g = null; }
-    MGRID[key] = g; return g;
+    MGRID[key] = g;
+    var ks = Object.keys(MGRID);   // insertion order: the oldest grids go first when the cap is reached
+    while (ks.length > MGRID_MAX) { delete MGRID[ks.shift()]; ks = Object.keys(MGRID); }
+    return g;
   }
+  function maskGridForget(url) { var pre = String(url) + "|"; for (var k2 in MGRID) if (k2.indexOf(pre) === 0) delete MGRID[k2]; }   // a revoked mask URL takes its grids with it
+  try { RW.maskGridForget = maskGridForget; } catch (e) {}   // homeview-depth.js revokes a mask: its grids are dropped with it (absent when this slice runs standalone)
   /** Covered fraction of a box (canvas pts) and its area in grid cells. */
   function covered(g, b) {
     var x0 = Math.max(0, Math.floor(b.x * g.sx)), x1 = Math.min(g.w - 1, Math.ceil((b.x + b.w) * g.sx) - 1), y0 = Math.max(0, Math.floor(b.y * g.sy)), y1 = Math.min(g.h - 1, Math.ceil((b.y + b.h) * g.sy) - 1);
@@ -764,9 +770,26 @@
     // native (PhotosFace): with a subject the digits always sit behind it, at 0.46 W (0.81 W wide) sideways. The search keeps the
     // place where the person hides least of them (native's own place first, kept unless another hides clearly less); the one
     // safety valve: hidden over 75% even there, the digits go in front.
-    var best = null, bi = -1;
-    for (var i = 0; i < tries.length; i++) {
-      var sc = score(g, tries[i].boxes);
+    var best = null, bi = -1, i, sc;
+    if (f.st.depthPolicy) {
+      // Depth Effect (a subject this device found in the photo): the clock goes behind the subject where it overlaps the
+      // digits a little (the effect shows, the time stays readable), never a whole digit, and native's own place first among
+      // equals. A subject that reaches none of the clock's places gives no effect: the photo shows normally.
+      var LEAST = 0.04, NICE = 0.08, MOST = 0.6, WORST = 0.85, pick = null, pickD = 1e9, reaches = false;
+      for (i = 0; i < tries.length; i++) {
+        sc = score(g, tries[i].boxes); tries[i].cover = sc;
+        if (sc.total >= LEAST) reaches = true;
+        if (sc.worst > WORST || sc.total > MOST) continue;   // a whole digit, or most of the time: not readable there
+        // the smallest overlap that still shows the effect (under NICE it counts double), native's own place first among equals
+        var d = (sc.total < NICE ? (NICE - sc.total) * 2 : sc.total) + i * 0.01;
+        if (d < pickD) { pickD = d; pick = tries[i]; }
+      }
+      if (pick && pick.cover.total >= LEAST) { pick.depth = true; return pick; }
+      free.best = tries.length ? tries[0].cover : null; free.why = reaches ? "cover" : "far";
+      return free;
+    }
+    for (i = 0; i < tries.length; i++) {
+      sc = score(g, tries[i].boxes);
       if (!best || sc.total < best.total - 0.03) { best = sc; bi = i; }
     }
     if (bi >= 0 && best.total <= DEPTH_HIDDEN) { var t = tries[bi]; t.depth = true; t.cover = best; return t; }
@@ -784,6 +807,18 @@
     var go = function () { var f = App.faceObjs && App.faceObjs.photos; if (!f || !f.st || !f.st.list) { setTimeout(go, 300); return; } f.st.i = RW.photoFaceIndex % f.st.list.length; IMPL.photos.show(f, false); };
     setTimeout(go, 400);
   } });
+  var depthHooks = {};   // face id -> the open customiser's redraw (f.st is rebuilt with the face, so it lives here)
+  /** What the customiser says about Depth Effect for the photo it shows. */
+  function depthStatusText(st, on, rotation) {
+    var D = RW.Depth, scope = rotation ? RW.tr("Applies to every photo in the rotation") + " " : "";
+    if (D && D.supported()) return RW.tr("This device can't run Depth Effect");
+    if (!st) return on ? scope.trim() : RW.tr("Off");
+    if (st.state === "processing") return scope + RW.tr("Looking for the subject…");
+    if (st.state === "ready") return scope + RW.tr("Depth Effect on: the subject stands in front of the clock");
+    var why = { nosubject: "No clear subject found in this photo", lowconfidence: "No clear subject found in this photo", far: "The subject isn't near the clock, so the photo shows normally", cover: "The subject would cover the whole time, so the clock stays in front",
+      runtime: "This device can't run Depth Effect", model: "This device can't run Depth Effect", nowasm: "This device can't run Depth Effect", noworker: "This device can't run Depth Effect" };
+    return scope + RW.tr(why[st.reason] || "The photo couldn't be processed");
+  }
   IMPL.photos = {
     build: function (f, el, W, H) {
       f.st.list = photoList(); f.st.i = (RW.photoFaceIndex || 0) % f.st.list.length; f.st.mins = 0;
@@ -817,32 +852,64 @@
       IMPL.photos.digits(f); IMPL.photos.widgets(f);
     },
     /** The subject in front of the clock (PhotosFace SubjectCutout): the same photo, cover-cropped exactly as the one behind,
-        masked by its person mask (img/demo/family-N-mask.png: alpha = the person), with native's soft white glow (45% white,
-        sigma 14.4 pt) where filters are cheap. Only photos with a mask (the shipped sample set) get one: the owner's own and
-        imported photos keep the digits on top. The mask is loaded before the layer is shown, so a photo is never drawn unmasked
-        over the clock; the old cutout fades out with its photo (0.6 s) and the new one in once ready (0.6 s). */
+        masked by a mask of the photo's own shape, with native's soft white glow (45% white, sigma 14.4 pt) where filters
+        are cheap. Two sources: the shipped sample set (img/demo/family-N-mask.png: alpha = the person) and, when Depth
+        Effect is on for the photo, a subject this device found (js/homeview-depth.js, U²-Netp on WebAssembly). The mask is
+        loaded before the layer is shown, so a photo is never drawn unmasked over the clock; the old cutout fades out with
+        its photo (0.6 s) and the new one in once ready (0.6 s). A mask that arrives after the face moved on is dropped
+        (it stays cached). */
     cutout: function (f, ph, fade) {
+      P.inst = f.id;
       var cut = f.st.cut, m = ph && ph.url && !ph.noMask ? /^(.*\/family-\d+)\.jpg$/.exec(ph.url) : null, mask = m ? m[1] + "-mask.png" : null;
-      f.st.subject = false; f.st.mgrid = null; f.st.depth = false;
+      f.st.subject = false; f.st.mgrid = null; f.st.depth = false; f.st.depthPolicy = false; f.st.depthStatus = null;
       var old = cut.firstChild;
       if (old) { if (fade && !RW.classic) RW.tween(0.6, "inout", function (q) { old.style.opacity = 1 - q; }, function () { if (old.parentNode) old.parentNode.removeChild(old); }); else cut.removeChild(old); }
       f.st.cutToken = null;   // a mask still loading for the photo before is dropped (it would land over the next one)
-      if (!mask || f.thumb) return;
-      var token = f.st.cutToken = {}, img = new Image();
-      img.onload = function () {
+      if (f.thumb) return;
+      var token = f.st.cutToken = {};
+      if (mask) {
+        var img = new Image();
+        img.onload = function () { if (f.st.cutToken !== token || !cut.parentNode) return; IMPL.photos.mountCut(f, ph, mask, img, null, token); };
+        img.src = mask;
+        return;
+      }
+      // Depth Effect: the photo shows normally at once; the subject comes in front of the clock once it is found
+      var D = RW.Depth;
+      if (!D || !ph || !ph.url || ph.live || ph.art != null || !IMPL.photos.depthWanted(ph)) return;
+      f.st.depthPolicy = true; f.st.depthStatus = { state: "processing" }; IMPL.photos.status(f);
+      D.request(ph, function (r) {
         if (f.st.cutToken !== token || !cut.parentNode) return;
-        // the person's mask, measured once per photo and face size: where the clock may go behind them (digits() decides)
-        f.st.mgrid = maskGrid(mask, img, f.W, f.H); f.st.subject = !!f.st.mgrid;
-        var glow = !RW.classic && !document.documentElement.classList.contains("flat"), ms = RW.cssURL(mask);
-        var layer = RW.el("div", "xf-cut" + (glow ? " glow" : "")), ci = RW.el("div", "xf-cutimg");
-        ci.style.backgroundImage = RW.cssURL(ph.url); ci.style.webkitMaskImage = ms; ci.style.maskImage = ms; layer.appendChild(ci);
-        layer.style.opacity = 0; cut.appendChild(layer);
-        IMPL.photos.digits(f);   // places the clock where the person covers little of it, or in front of them (f.st.depth)
-        if (RW.classic) { layer.style.opacity = 1; return; }
-        RW.tween(0.6, "inout", function (q) { layer.style.opacity = q; });
-      };
-      img.src = mask;
+        if (!r || !r.ok) { f.st.depthStatus = { state: "none", reason: (r && r.reason) || "error" }; IMPL.photos.digits(f); IMPL.photos.status(f); return; }
+        var mi = new Image();
+        mi.onload = function () { if (f.st.cutToken !== token || !cut.parentNode) return; IMPL.photos.mountCut(f, ph, r.url, mi, r.stats, token); };
+        mi.onerror = function () { if (f.st.cutToken !== token) return; f.st.depthStatus = { state: "none", reason: "encode" }; IMPL.photos.status(f); };
+        mi.src = r.url;
+      });
     },
+    /** Whether Depth Effect is on for this photo: its own choice, else the rotation's (off until chosen). */
+    depthWanted: function (ph) {
+      if (!ph || !ph.id) return false;
+      var own = P.get("photoDepth." + ph.id, null);
+      return own == null ? !!P.get("photoDepth", false) : !!own;
+    },
+    /** The cut layer over the clock for a mask: measured for the clock's place (digits), then faded in. */
+    mountCut: function (f, ph, mask, img, stats, token) {
+      if (token && f.st.cutToken !== token) return;
+      // the subject's mask, measured once per photo and face size: where the clock may go behind them (digits() decides)
+      f.st.mgrid = maskGrid(mask, img, f.W, f.H); f.st.subject = !!f.st.mgrid;
+      var glow = !RW.classic && !document.documentElement.classList.contains("flat"), ms = RW.cssURL(mask);
+      var layer = RW.el("div", "xf-cut" + (glow ? " glow" : "")), ci = RW.el("div", "xf-cutimg");
+      ci.style.backgroundImage = RW.cssURL(ph.url); ci.style.webkitMaskImage = ms; ci.style.maskImage = ms; layer.appendChild(ci);
+      layer.style.opacity = 0; f.st.cut.appendChild(layer);
+      IMPL.photos.digits(f);   // places the clock behind the subject where it covers little of it, or in front (f.st.depth)
+      if (stats) { f.st.depthStatus = { state: f.st.depth ? "ready" : "none", reason: f.st.depth ? null : ((f.st.place && f.st.place.why) || "cover"), stats: stats }; IMPL.photos.status(f); }
+      if (RW.classic) { layer.style.opacity = 1; return; }
+      RW.tween(0.6, "inout", function (q) { layer.style.opacity = q; });
+    },
+    /** Tells the customiser (when open) that the Depth Effect's state for this photo changed. */
+    status: function (f) { var fn = f && depthHooks[f.id]; if (fn) { try { fn(); } catch (e) {} } },
+    /** The customiser (when open for this face) redraws its status line when the Depth Effect's state changes. */
+    watchDepth: function (f, fn) { if (f) depthHooks[f.id] = fn || null; },
     /** Large: one row, cap 56% H, top 4%; centred on a free photo, at 0.46 W (max 0.81 W) beside a photo's subject, as native;
         upright hour over minute. Small: rounded bold, cap 24.5% H at the top. */
     digits: function (f) { P.inst=f.id;
@@ -981,15 +1048,16 @@
     if(photo.length<3)photoSources("artwork",null).slice(0,3-photo.length).forEach(function(x,i){photo.push(preset("photos","art-"+i,photoLabel(x,photo.length+i),{photoAlbum:"artwork",photoPick:x.id,photoClockLarge:i!==1,photoWidgets:i===1?["date"]:[]}));});
     photo.push(preset("photos","collection","Photo rotation",{photoAlbum:"all",photoClockLarge:true,photoWidgets:["date"]}));
     var flows=[preset("flow","flow-indigo","Indigo",{}, {flow:"kit:indigo"}),preset("flow","flow-coral","Coral",{}, {flow:"kit:coral"}),preset("flow","flow-mint","Mint",{}, {flow:"kit:emerald"}),preset("flow","flow-lavender","Lavender",{}, {flow:"kit:lavender"}),preset("flow","flow-flat","Flat finish",{flowMaterial:"flat"},{flow:2}),preset("flow","flow-linear","Linear",{flowFont:"linear"},{flow:"kit:coral"}),preset("flow","flow-rounded","Rounded",{flowFont:"rounded"},{flow:"kit:emerald"})];
+    ["smoke","blush","eucalyptus","celadon","sienna","linen"].forEach(function(k){flows.push(preset("flow","flow-"+k,RW.FlowArt.themes[k].name,{}, {flow:"kit:"+k}));});
     var home=[preset("homeModular","home-glacier","Glacier",{},{},"pack:gradient-1:auto"),preset("homeModular","home-copper","Copper",{ "homeTileMaterial.homeModular":"soft"},{},"pack:environment-1:auto"),preset("homeModular","home-lagoon","Lagoon",{"homeTileMaterial.homeModular":"glass"},{},"pack:environment-3:auto")];
     var plus=[preset("homeModularPlus","plus-indigo","Indigo",{},{},"pack:gradient-5:auto"),preset("homeModularPlus","plus-moss","Moss",{},{},"pack:gradient-2:auto"),preset("homeModularPlus","plus-outline","Outline",{"homeTileMaterial.homeModularPlus":"outline"},{},"pack:material-2:auto")];
     var modular=[preset("modular","mod-sage","Sage",{modularDial:"numbers"},{modular:14}),preset("modular","mod-sand","Sand",{modularDial:"ticks"},{modular:25}),preset("modular","mod-rose","Rose",{modularDial:"roman"},{modular:35})];
-    var fade=[preset("fade","fade-petal","Petal",{fadeDial:"ticks",fadeStyle:"full",fadePalette:1}),preset("fade","fade-ember","Ember",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:26}),preset("fade","fade-jade","Jade",{fadeDial:"ticks",fadeStyle:"wide",fadePalette:25}),preset("fade","fade-silver","Silver",{fadeDial:"numbers",fadeStyle:"narrow",fadePalette:13}),preset("fade","fade-ocean","Ocean",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:10})];
+    var fade=[preset("fade","fade-blush","Blush",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:32}),preset("fade","fade-eucalyptus","Eucalyptus",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:33}),preset("fade","fade-petal","Petal",{fadeDial:"ticks",fadeStyle:"full",fadePalette:1}),preset("fade","fade-ember","Ember",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:26}),preset("fade","fade-jade","Jade",{fadeDial:"ticks",fadeStyle:"wide",fadePalette:25}),preset("fade","fade-silver","Silver",{fadeDial:"numbers",fadeStyle:"narrow",fadePalette:13}),preset("fade","fade-ocean","Ocean",{fadeDial:"numbers",fadeStyle:"sweep",fadePalette:10})];
     var weather=[preset("weather","wx-station","Conditions",{weatherLayout:"station"}),preset("weather","wx-hour","Hourly forecast",{weatherLayout:"hourly"}),preset("weather","wx-day","Daily forecast",{weatherLayout:"daily"}),preset("weather","wx-temp","Temperature only",{weatherLayout:"temperature"}),preset("weather","wx-detail","Detailed forecast",{weatherLayout:"dashboard"})];
     var camera=[preset("homeCamera","cam-one","Single camera",{cameraLimit:1}),preset("homeCamera","cam-four","Four cameras",{cameraLimit:4}),preset("homeCamera","cam-nine","Up to nine cameras",{cameraLimit:9})];
     var cal=[preset("calendar","cal-month","Month view",{calendarLayout:"month"},{calendar:34}),preset("calendar","cal-day","Date only",{calendarLayout:"date",calendarHeader:"weekday",calendarWeight:"regular"},{calendar:17}),preset("calendar","cal-serif","Serif",{calendarLayout:"date",calendarHeader:"month",calendarWeight:"serif"},{calendar:14}),preset("calendar","cal-time","Weekday & time",{calendarLayout:"date",calendarHeader:"weekdayTime",calendarWeight:"bold"},{calendar:22})];
     var digital=[preset("clock","dig-stack","Stacked",{digitalLayout:"stacked",digitalInfo:"dateWeather"},{clock:17}),preset("clock","dig-edit","Editorial",{digitalLayout:"editorial",digitalInfo:"date"},{clock:34}),preset("clock","dig-classic","Classic",{digitalLayout:"classic",digitalInfo:"none"},{clock:5})];
-    var analog=[preset("analog","ana-cardinal","Cardinal",{analogStyle:4,"dateComplication.analog":true},{numerals:22}),preset("analog","ana-radial","Radial",{analogStyle:1},{numerals:3}),preset("analog","ana-sector","Sector",{analogStyle:8},{numerals:14})];
+    var analog=[preset("analog","ana-green","Green",{analogStyle:2,"dateComplication.analog":true},{numerals:0}),preset("analog","ana-cardinal","Cardinal",{analogStyle:4,"dateComplication.analog":true},{numerals:22}),preset("analog","ana-radial","Radial",{analogStyle:1},{numerals:3}),preset("analog","ana-sector","Sector",{analogStyle:8},{numerals:14})];
     // Alternate grid presets use the existing layout recipes and the actual
     // Home Assistant inventory. A preset never changes an installed face.
     function vary(items,choices){
@@ -1044,7 +1112,7 @@
   }
   function clearPreset(id,p){
     if(!p)return;var prev=P.inst;P.inst=id;
-    try{var keys=Object.keys(p.prefs||{}).concat(["analogStyle","analogChannels","analogSector","photoAlbum","photoPick","photoFolder","photoClockLarge","photoWidgets","flowHue","flowMaterial","flowRim","flowBackground","flowMotion","flowIllumination","flowFont","fadeStyle","fadeDial","fadePalette","fadeCustom","fadeIllumination","digitalLayout","digitalInfo","calendarLayout","calendarHeader","calendarWeight","weatherLayout","hiddenCameras","cameraLimit","modularDial","homeTileMaterial."+RW.faceKind(id),dateKey(id)]);keys.forEach(function(k){P.set(k,null);});var t=RW.load("faceTint",null)||{};delete t[id];RW.save("faceTint",t);
+    try{var keys=Object.keys(p.prefs||{}).concat(["analogStyle","analogChannels","analogSector","photoAlbum","photoPick","photoFolder","photoClockLarge","photoDepth","photoWidgets","flowHue","flowMaterial","flowRim","flowBackground","flowMotion","flowIllumination","flowFont","fadeStyle","fadeDial","fadePalette","fadeCustom","fadeIllumination","digitalLayout","digitalInfo","calendarLayout","calendarHeader","calendarWeight","weatherLayout","hiddenCameras","cameraLimit","modularDial","homeTileMaterial."+RW.faceKind(id),dateKey(id)]);keys.forEach(function(k){P.set(k,null);});var t=RW.load("faceTint",null)||{};delete t[id];RW.save("faceTint",t);
       ["wallpaperFace.","rows.","layout.","suggestion.","faceAppearance."].forEach(function(k){RW.save(k+id,null);});
     }finally{P.inst=prev;}
   }
@@ -1560,7 +1628,7 @@
      Tabs with the selected one centred; the face as a card with a white ring outside its corners; the options beside it (under it
      upright): swatches, style choices, or on WIDGETS the face's own cells (tap to select, drag to move) with sizes, the catalogue
      (the same one as rearranging's Change…) and Remove; X / outlined Automatic / blue check at the foot. */
-  var TABS = { homeCamera: ["STYLE","CAMERAS"], homeModular: ["STYLE","ROWS","WALLPAPER","WIDGETS"], homeModularPlus: ["STYLE","ROWS","WALLPAPER","WIDGETS"], photos: ["CLOCK","WIDGETS","ALBUM"], modular: ["COLOR","WIDGETS","STYLE"], analog: ["STYLE","BACKGROUND","NUMERALS","HANDS","SECONDS","SECTOR"], flow: ["COLOR","FONT","STYLE","RIM","MOTION","BACKGROUND","CUSTOM"], fade: ["DIAL","STYLE","COLOR"], clock: ["STYLE","COLOR","COMPLICATIONS"], calendar: ["COLOR","STYLE","FONT","HEADER"], weather:["STYLE"] };
+  var TABS = { homeCamera: ["STYLE","CAMERAS"], homeModular: ["STYLE","ROWS","WALLPAPER","WIDGETS"], homeModularPlus: ["STYLE","ROWS","WALLPAPER","WIDGETS"], photos: ["CLOCK","DEPTH","WIDGETS","ALBUM"], modular: ["COLOR","WIDGETS","STYLE"], analog: ["STYLE","BACKGROUND","NUMERALS","HANDS","SECONDS","SECTOR"], flow: ["COLOR","FONT","STYLE","RIM","MOTION","BACKGROUND","CUSTOM"], fade: ["DIAL","STYLE","COLOR"], clock: ["STYLE","COLOR","COMPLICATIONS"], calendar: ["COLOR","STYLE","FONT","HEADER"], weather:["STYLE"] };
   KINDS.forEach(function(k){TABS[k]=(TABS[k]||[]).concat(["DATE"]);});
   var TINT_KEY = { modular: "modular", analog: "numerals", flow: "flow", clock: "clock", calendar:"calendar" }, TINT_DEF = { clock: 5, modular: 5, flow: 4, analog: 0 };
   var SIZE_T = { small: window.RW.tr("Small"), wide: window.RW.tr("Wide"), medium: window.RW.tr("Medium"), large: window.RW.tr("Large") };
@@ -1743,7 +1811,7 @@
       side.appendChild(box);
       if(!hasPanel()&&!(kind==="photos"&&t==="WIDGETS")&&t!=="WALLPAPER") {
         var query="[aria-pressed]",textOnly=!box.querySelector(".hv-visual-option,.hv-style-choice");
-        st.wheel=RW.FaceWheel.mount(box,query+":not([data-reset]):not([data-wall-library]):not([data-wall-shared])",{text:textOnly,footer:"[data-reset]",label:RW.tr(t)});
+        st.wheel=RW.FaceWheel.mount(box,query+":not([data-reset]):not([data-wall-library]):not([data-wall-shared])",{text:textOnly,footer:"[data-reset],[data-depth-note]",label:RW.tr(t)});
       }
       if(kind==="analog"&&t==="STYLE"){var th=box.querySelectorAll("[data-astyle] .fx-ast");for(var i=0;i<th.length;i++){P.inst=id;var dim=(th[i].clientWidth||RW.n(96))/RW.S;FD.analogThumb(th[i],dim,dim,i,P.tint("numerals"));}}
     }
@@ -1786,6 +1854,12 @@
         h += head(RW.tr("LAYOUT")) + opt(window.RW.tr("Reset Layout"), false, 'data-reset="1"', "arrow.uturn.backward");
       } else if (kind === "photos" && t === "CLOCK") {
         h += visualChoice(RW.tr("Large"),P.clockLarge(),'data-pclock="large"','<span class="hv-mini-photo large">10:09</span>')+visualChoice(RW.tr("Small"),!P.clockLarge(),'data-pclock="small"','<span class="hv-mini-photo small">10:09</span>');
+      } else if (kind === "photos" && t === "DEPTH") {
+        // Depth Effect: a live before/after over the photo (the preview is the face itself), for this photo or the rotation;
+        // the wheel's footer says what became of it for the photo shown
+        P.inst = id; var pick = P.get("photoPick", null), onD = pick ? IMPL.photos.depthWanted({ id: pick }) : !!P.get("photoDepth", false);
+        h += visualChoice(RW.tr("Original"),!onD,'data-pdepth="0"','<span class="hv-mini-depth"><i class="a"></i><i class="b"></i><b class="num">10:09</b></span>')+visualChoice(RW.tr("Depth Effect"),onD,'data-pdepth="1"','<span class="hv-mini-depth on"><i class="a"></i><i class="b"></i><b class="num">10:09</b></span>');
+        h += '<div class="hv-depth-status" data-depth-note="1" style="font-size:' + px(Math.max(12, H * 0.016)) + ';line-height:1.35;margin:-' + px(H * 0.004) + ' 0 ' + px(H * 0.018) + '">' + RW.esc(depthStatusText(f.st && f.st.depthStatus, onD, !pick)) + '</div>';
       } else if (kind === "photos" && t === "WIDGETS") {
         var on = P.photoWidgets(), rh = H * 0.058;
         h += PHOTO_W.map(function (w) {
@@ -1830,7 +1904,7 @@
       return '<div style="padding:' + px(8) + " " + px(3) + '">' + h + '</div>';
     }
     function optionClick(ev) {
-      var t = ev.target.closest ? ev.target.closest("[data-rows],[data-wall],[data-wall-photo],[data-wall-add],[data-wall-library],[data-wall-shared],[data-material],[data-reset],[data-dial],[data-pclock],[data-pw],[data-astyle],[data-camera-toggle],[data-flow-option],[data-calendar-weight],[data-analog-sector],[data-date-complication],[data-face-option]") : null;
+      var t = ev.target.closest ? ev.target.closest("[data-rows],[data-wall],[data-wall-photo],[data-wall-add],[data-wall-library],[data-wall-shared],[data-material],[data-reset],[data-dial],[data-pclock],[data-pw],[data-astyle],[data-camera-toggle],[data-flow-option],[data-calendar-weight],[data-analog-sector],[data-date-complication],[data-face-option],[data-pdepth]") : null;
       if (!t) return;
       ev.stopPropagation();
       var fromWheel=t.classList.contains("hf-wheel-item");
@@ -1875,6 +1949,7 @@
       if (t.hasAttribute("data-material")) { P.set("homeTileMaterial."+kind,t.getAttribute("data-material")); rebuild(); }
       if (t.hasAttribute("data-dial")) { P.set("modularDial", t.getAttribute("data-dial")); rebuild(); }
       if (t.hasAttribute("data-pclock")) { P.set("photoClockLarge", t.getAttribute("data-pclock") === "large"); rebuild(); }
+      if (t.hasAttribute("data-pdepth")) { P.inst = id; var pk = P.get("photoPick", null), kd = pk ? "photoDepth." + pk : "photoDepth"; P.set(kd, t.getAttribute("data-pdepth") === "1"); rebuild(); drawSide(); }
       if (t.hasAttribute("data-pw")) { var l = P.photoWidgets(), w = t.getAttribute("data-pw"), i = l.indexOf(w); if (i >= 0) l.splice(i, 1); else l.push(w); P.set("photoWidgets", l); IMPL.photos.widgets(f); }
       if(t.hasAttribute("data-date-complication")){P.set(dateKey(id),t.getAttribute("data-date-complication")==="true");rebuild();}
       if (t.hasAttribute("data-astyle") && RW.selectAnalogStyle(id,+t.getAttribute("data-astyle"))) rebuild();
@@ -1887,6 +1962,7 @@
 
     /* ---- COLOR: Apple's swatch column (4.8% H discs on a 7.75% H pitch; the pick a 7.5% H disc in a 9% H ring). Tap or scrub. ---- */
     function tintNow() { P.inst = id; return P.tint(TINT_KEY[kind]); }
+    var analogPairs=[["Green", "#3d945c", "#000000", "#ffffff", "#ffffff"], ["Mist", "#a8b9b7", "#344849", "#cbea9d"], ["Petal", "#d3b4bc", "#6b3544", "#f8d59d"], ["Dune", "#d2c3a8", "#584b37", "#a7f1dc"], ["Glacier", "#94b8d0", "#24475c", "#f1e0a4"], ["Lilac", "#b5afd2", "#40365e", "#bcefdc"], ["Graphite", "#818e97", "#24303a", "#f0ba83"], ["Pearl", "#e2e0d9", "#3b4146", "#d2ae57"], ["Sage", "#a9bfa0", "#344f42", "#e8cb78"], ["Clay", "#c58d76", "#582e27", "#f5d9ad"], ["Ink", "#9c9ea8", "#24232f", "#9de3ed"], ["Ocean", "#80a5aa", "#1e434b", "#e5bca0"], ["Amethyst", "#c0a3cb", "#553752", "#d4edbc"], ["Snow", "#f1f2f3", "#43484e", "#858b92"], ["Silver", "#c6c9ce", "#41464d", "#82868b"], ["Stone", "#999da2", "#303339", "#686c73"], ["Charcoal", "#676b72", "#e1e3e7", "#a5a8ae"], ["Midnight", "#3b414b", "#dce0e8", "#a8adb6"], ["Cerulean", "#8abce6", "#24496a", "#6084aa"], ["Indigo", "#777ab5", "#302f60", "#a3a5cd"], ["Orchid", "#bc9bcf", "#5f3b75", "#9f7cb8"], ["Rose", "#db9baa", "#773a4c", "#b67080"], ["Coral", "#e2a58b", "#763d29", "#bd7f68"], ["Amber", "#e5c16e", "#684b19", "#b08a3e"], ["Olive", "#abb581", "#465329", "#77854b"], ["Mint", "#9ecdbd", "#315c4c", "#6f9e8d"], ["Jade", "#77b6a0", "#225c4d", "#579585"], ["Ember", "#d77545", "#6e2e20", "#e4b07c"], ["Apricot", "#edbc94", "#75412d", "#ca8d6d"], ["Sea glass", "#8ac4b3", "#2b6053", "#70a58d"], ["Mulberry", "#bd8fa9", "#5d304c", "#e0b6ca"], ["Butter", "#ead791", "#6e582e", "#bda160"], ["Fog blue", "#b8cbdb", "#3c566b", "#91a9bc"], ["Blush", "#d4bfb8", "#832d37", "#e074a4"], ["Eucalyptus", "#94b39a", "#244735", "#fae0ca"], ["Smoke", "#a49796", "#453638", "#ffbba0"], ["Celadon", "#a5bcba", "#28464a", "#ebe9bc"], ["Sienna", "#d88961", "#692d22", "#f8db92"], ["Linen", "#ded3bf", "#685038", "#ec975b"]];
     function drawAnalogSwatches(channel){
       var pf=panelFrame(),cur=analogChannels()[channel],box=RW.el("div","fx-panel rw-scroll hv-colour-panel"),html="";
       RW.box(box,pf.x,pf.y,pf.w,pf.h);
@@ -1898,11 +1974,20 @@
       var base=analogColors(P.analogStyle(),tintNow(),analogChannels());
       var defaultC=channel==="background"?base.field:channel==="numerals"?base.ink:channel==="hands"?(HANDS[P.analogStyle()]||{}).hand||base.ink:(HANDS[P.analogStyle()]||{}).second||base.ink;
       html+=RW.tr('<label class="hv-channel-custom">Custom<br><input type="color" aria-label="Custom ')+channel+' colour" value="'+colorHex(cur||defaultC)+'"></label><div class="hv-palette-grid">';
-      colors.forEach(function(c){html+='<button type="button" class="hv-palette-swatch" data-channel-color="'+colorHex(c)+'" aria-label="'+colorHex(c)+'" aria-pressed="'+(!!cur&&colorHex(cur)===colorHex(c))+'"><span style="background:'+rgb(c)+'"></span></button>';});
+      var paired=false;
+      if(channel==="background")analogPairs.forEach(function(t,i){
+        var matched=!!cur&&colorHex(cur)===t[1]&&colorHex(analogChannels().numerals||[])===t[2];
+        paired=paired||matched;
+        html+='<button class="hv-palette-swatch" data-channel-color="pair'+i+'" aria-label="'+RW.esc(RW.tr(t[0]))+'" aria-pressed="'+matched+'"><span style="background:linear-gradient(135deg,'+t[1]+' 50%,'+t[2]+' 50%)"></span></button>';
+      });
+      colors.forEach(function(c){html+='<button type="button" class="hv-palette-swatch" data-channel-color="'+colorHex(c)+'" aria-label="'+colorHex(c)+'" aria-pressed="'+(!paired&&!!cur&&colorHex(cur)===colorHex(c))+'"><span style="background:'+rgb(c)+'"></span></button>';});
       html+='</div>';
       if(channel==="background")html+=RW.tr('<div class="hv-palette-heading">Linked presets (default colours)</div><div class="hv-palette-grid">')+TINTS.map(function(c,i){return '<button type="button" class="hv-palette-swatch" data-analog-palette="'+i+'" aria-label="'+RW.esc(TINT_NAMES[i])+'" aria-pressed="'+(!cur&&tintNow()===i)+'"><span style="background:linear-gradient(145deg,'+rgb(c[0])+' 50%,'+rgb(c[1])+' 50%)"></span></button>';}).join("")+'</div>';
       box.innerHTML=html;
-      function set(k,fromWheel){P.inst=id;var cs=analogChannels();if(k==="default")delete cs[channel];else if(/^#[0-9a-f]{6}$/i.test(k))cs[channel]=parse(k);else return;P.set("analogChannels",cs);rebuild();if(!fromWheel)drawSide();else{var now=analogChannels()[channel],input=box.querySelector("input");if(now&&input)input.value=colorHex(now);RW.haptic();}}
+      function set(k,fromWheel){P.inst=id;var cs=analogChannels();if(/^pair[0-9]+$/.test(k)){
+        var t=analogPairs[+k.slice(4)];P.setTint("numerals",null);
+        cs={background:parse(t[1]),numerals:parse(t[2]),hands:parse(t[4]||t[2]),seconds:parse(t[3])};
+      }else if(k==="default"){if(channel==="background")cs={};else delete cs[channel];}else if(/^#[0-9a-f]{6}$/i.test(k))cs[channel]=parse(k);else return;P.set("analogChannels",cs);rebuild();if(!fromWheel)drawSide();else{var now=analogChannels()[channel],input=box.querySelector("input");if(now&&input)input.value=colorHex(now);RW.haptic();}}
       box.addEventListener("touchmove",function(e){e.stopPropagation();},{passive:true});
       box.addEventListener("click",function(e){
         var b=e.target.closest("[data-channel-color],[data-analog-palette]");if(!b)return;e.stopPropagation();
@@ -1933,7 +2018,7 @@
     function drawFadeColors(){
       var box=fadeRail("hv-colour-panel hv-fade-palette"),cur=+P.get("fadePalette",0);
       if(!RW.Fade.themes[cur])cur=0;
-      box.innerHTML='<div class="hv-palette-heading">'+RW.esc(RW.tr("Two-tone"))+'</div><div class="hv-palette-grid">'+RW.Fade.themes.map(function(t,i){return (i===RW.Fade.solidStart?'</div><div class="hv-palette-heading">'+RW.esc(RW.tr("Solid colors"))+'</div><div class="hv-palette-grid">':'')+ '<button type="button" class="hv-palette-swatch" data-fp="'+i+'" aria-label="'+RW.esc(RW.tr(t[0]))+'" title="'+RW.esc(RW.tr(t[0]))+'" aria-pressed="'+(cur===i)+'"><span style="background:'+(i>=RW.Fade.solidStart?t[1]:'linear-gradient(145deg,'+t[1]+' 50%,'+t[2]+' 50%)')+'"></span></button>';}).join("")+'</div>';
+      box.innerHTML='<div class="hv-palette-heading">'+RW.esc(RW.tr("Two-tone"))+'</div><div class="hv-palette-grid">'+RW.Fade.themes.map(function(t,i){return i;}).sort(function(a,b){return Number(b>=RW.Fade.pairedStart)-Number(a>=RW.Fade.pairedStart);}).map(function(i){var t=RW.Fade.themes[i];return (i===RW.Fade.solidStart?'</div><div class="hv-palette-heading">'+RW.esc(RW.tr("Solid colors"))+'</div><div class="hv-palette-grid">':'')+ '<button type="button" class="hv-palette-swatch" data-fp="'+i+'" aria-label="'+RW.esc(RW.tr(t[0]))+'" title="'+RW.esc(RW.tr(t[0]))+'" aria-pressed="'+(cur===i)+'"><span style="background:'+(i>=RW.Fade.solidStart&&i<RW.Fade.pairedStart?t[1]:'linear-gradient(145deg,'+t[1]+' 50%,'+t[2]+' 50%)')+'"></span></button>';}).join("")+'</div>';
       box.addEventListener("click",function(e){
         var b=e.target.closest("[data-fp]");if(!b)return;e.stopPropagation();
         var i=+b.getAttribute("data-fp");if(!RW.Fade.themes[i])return;
@@ -2157,8 +2242,9 @@
       tr.up=function(q){ring.style.transform="";var dx=q.x-p.x;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(q.y-p.y)*1.35){var next=st.tab+(dx<0?1:-1);if(next>=0&&next<tabs.length)select(next);}};
       tr.cancel=function(){ring.style.transform="";};return tr;
     };
-    ed.destroy = function () {clearTimeout(tabTimer);clearRingFlight();if(st.wheel)st.wheel.dispose(); if(isGrid){if(f.gridOperation&&f.dragID)f.drop(f.tiles[f.dragID],false);f.gridEditor=false;f.render(false);} P.set=oldSet;P.setTint=oldTint;closePop();clearInterval(timer);if(f._stopPreviewSweep)f._stopPreviewSweep();f._stopPreviewSweep=null; if (root.parentNode) root.parentNode.removeChild(root); };
+    ed.destroy = function () {clearTimeout(tabTimer);clearRingFlight();if(st.wheel)st.wheel.dispose();IMPL.photos.watchDepth(f, null); if(isGrid){if(f.gridOperation&&f.dragID)f.drop(f.tiles[f.dragID],false);f.gridEditor=false;f.render(false);} P.set=oldSet;P.setTint=oldTint;closePop();clearInterval(timer);if(f._stopPreviewSweep)f._stopPreviewSweep();f._stopPreviewSweep=null; if (root.parentNode) root.parentNode.removeChild(root); };
     ed.select = function (name) { var i = tabs.indexOf(name); if (i >= 0) select(i); };
+    if (kind === "photos") IMPL.photos.watchDepth(f, drawSide);   // the Depth Effect's status line follows the photo
     ed.state = st;
     if (st.tab < 0) st.tab = 0;
     if (isGrid && !firstId()) selectEmpty();

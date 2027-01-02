@@ -73,6 +73,9 @@
       var plus = this.faces.indexOf("homeModularPlus"); if (plus >= 0) { this.index = plus; RW.save("faceIndex", plus); }
       RW.save("realStarted", true);
     }
+    if (RW.Access && RW.Access.restricted()) {   // Guest Mode: only the allowed faces, never an unlisted one even if a link names it
+      var keep = (RW.FaceKinds ? RW.FaceKinds.all : ["clock"]).filter(RW.Access.face); this.faces = keep.length ? keep : ["clock"]; this.index = Math.max(0, this.faces.length - 1);
+    }
     this.buildPages();
     this.router();
     var self = this, rt;
@@ -213,6 +216,11 @@
   };
   App.goTo = function (i, velocity) {
     updateGlass(null);
+    if (RW.Access && RW.Access.restricted()) {   // Guest Mode: a swipe stops at the next allowed face
+      var dir = i > this.index ? 1 : -1, j = Math.max(0, Math.min(this.faces.length - 1, i));
+      while (j >= 0 && j < this.faces.length && !RW.Access.face(this.faces[j])) j += dir;
+      i = (j < 0 || j >= this.faces.length) ? this.index : j;
+    }
     var self = this, from = this.index;
     i = Math.max(0, Math.min(this.faces.length - 1, i));
     var off = this.offset + (i - from) * RW.W * 1.025;
@@ -232,7 +240,11 @@
   /* ================= touches ================= */
   App.pt = function (e) {
     var t = e.changedTouches ? e.changedTouches[0] : e;
-    return { x: t.clientX / RW.S, y: t.clientY / RW.S, t: performance.now() };
+    // canvas points of a screen point: Pixel Shift's stage transform (homeview-pixel-shift.js) is undone, so a tap lands on
+    // the tile it is drawn over even while the stage is displaced
+    var x = t.clientX, y = t.clientY;
+    if (RW.PixelShift && RW.PixelShift.shifted) { var q = RW.PixelShift.mapPoint(x, y); x = q.x; y = q.y; }
+    return { x: x / RW.S, y: y / RW.S, t: performance.now() };
   };
   App.router = function () {
     var self = this, stage = this.stage, tr = null, start = null, mode = null, samples = [], touchSeen = 0, ccCandidate=false,assistEdge=false;
@@ -271,7 +283,9 @@
         }
       }
       if(mode==="face-native"||mode==="face-scroll")return;
-      if(!mode&&start.target.closest&&start.target.closest(".hv-face-scroll")&&start.y<RW.H-18/RW.S){
+      // the bottom band (max(44pt, 14% of the height)) belongs to the Home Screen raise (below): a scroll drag
+      // only claims touches that start above it, or the drawer swipe is swallowed on short displays (Echo Show 5)
+      if(!mode&&start.target.closest&&start.target.closest(".hv-face-scroll")&&start.y<RW.H-Math.max(44/RW.S,RW.H*.14)){
         if(Math.abs(dx)+Math.abs(dy)>8&&(Math.abs(dy)>=Math.abs(dx)||start.target.closest("[data-strip],.hv-ap-map"))){if(tr)tr.cancel();tr=null;mode="face-scroll";return;}
         if(Math.abs(dx)+Math.abs(dy)<=8)return;
       }
@@ -330,7 +344,7 @@
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
     document.addEventListener("touchmove", function (e) {
       var t = e.target;
-      if (!(t && t.closest && t.closest(".hp-scroll, .pk-scroll, .cz-body, .wp-body, .cal-body, .ic-log, .st-scroll, .ck-scroll, .rw-scroll, .rh-household, .hv-face-scroll, input[type=range]")) && e.cancelable) e.preventDefault();
+      if (!(t && t.closest && t.closest(".hp-scroll, .pk-scroll, .cz-body, .wp-body, .cal-body, .ic-log, .st-scroll, .ck-scroll, .rw-scroll, .rh-household, .hv-face-scroll, .bi-scroll, input[type=range]")) && e.cancelable) e.preventDefault();
     }, { passive: false });
   };
   App.dragPager = function (dx) {

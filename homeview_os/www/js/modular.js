@@ -85,9 +85,10 @@
       case "scene": { var sc = RW.sceneOf(it); header(c, window.RW.tr("Scene"), k, w); control(c, it.icon || (sc ? sc.symbol : "sparkles"), INK, sc ? sc.name : window.RW.tr("No Scenes"), null, k, w); break; }
       case "accessory": {
         var a = RW.accOf(it), short = a ? RW.TileText.shortName(a.name, a.room) : null;
-        if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.widget(c,a); break; }
+        if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.widget(c, a, RW.Alias ? RW.Alias.title({ face: face, it: it }) : null); break; }
         header(c, a ? (short ? a.room : (KIND_T[a.kind] || window.RW.tr("Accessory"))) : window.RW.tr("Home"), k, w);
-        control(c, it.icon || (a ? RW.symbol(a) : "house.fill"), a && a.isOn ? YELLOW : INK, a ? (short || a.name) : window.RW.tr("No Accessories"), a ? RW.stateText(a) : "", k, w);
+        var alias = a && RW.Alias ? RW.Alias.title({ face: face, it: it }) : null;   // this tile's own name (homeview-tile-alias.js)
+        control(c, it.icon || (a ? RW.symbol(a) : "house.fill"), a && a.isOn ? YELLOW : INK, a ? (alias != null ? alias : (short || a.name)) : window.RW.tr("No Accessories"), a ? RW.stateText(a) : "", k, w);
         if (a && RW.supportsLevel(a)) t.res.level = { targets: [a], lead: a, symbol: a.kind === "light" ? "lightbulb.fill" : RW.symbol(a) };
         break;
       }
@@ -128,7 +129,7 @@
     var fit = RW.TileText.fit(title, 64 * k, true, w), two = fit.lines === 2, pitch = fit.size * 1.193;
     var g = RW.el("div", "gl", RW.icon(sym, RW.n((two ? 96 : 120) * k * 1.15)));
     g.style.color = tint; RW.box(g, 0, 90 * k + ((two ? 110 : 150) * k - (two ? 96 : 120) * k * 1.15) / 2, (two ? 96 : 120) * k * 1.15, (two ? 96 : 120) * k * 1.15); c.appendChild(g);
-    c.appendChild(RW.textBox(title, { x: w / 2, top: 280 * k - (two ? pitch : 0), w: w, size: fit.size, weight: 600, align: "left", lines: fit.lines }));
+    var tb = RW.textBox(title, { x: w / 2, top: 280 * k - (two ? pitch : 0), w: w, size: fit.size, weight: 600, align: "left", lines: fit.lines }); tb.setAttribute("data-role", "title"); c.appendChild(tb);
     if (status != null) line(c, status, 41 * k, 353 * k, 0, w, { weight: 500, opacity: 0.7 });
   }
   function weather(c, k, w, h, wide, tall) {

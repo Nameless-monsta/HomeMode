@@ -15,7 +15,8 @@
     // screen's own height then, and size the page to it (a narrower window, as in Split View, keeps what Safari says).
     var stage = document.getElementById("stage"), root=document.documentElement;
     // Measure the actual layout viewport instead of freezing an earlier height.
-    if(stage){stage.style.width="";stage.style.height="";stage.style.right="0";stage.style.bottom="0";var rect=stage.getBoundingClientRect();if(rect.width>0&&rect.height>0){vw=rect.width;vh=rect.height;}}
+    // Pixel Shift (homeview-pixel-shift.js) scales the stage a hair for its overscan: the measured box is put back in layout pixels.
+    if(stage){stage.style.width="";stage.style.height="";stage.style.right="0";stage.style.bottom="0";var rect=stage.getBoundingClientRect();var k=(RW.PixelShift&&RW.PixelShift.shifted&&RW.PixelShift.k)?RW.PixelShift.k:1;if(rect.width>0&&rect.height>0){vw=rect.width/k;vh=rect.height/k;}}
     if(navigator.standalone && screen.width && screen.height){
       var land=vw>vh, fullW=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),fullH=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
       if(Math.abs(vw-fullW)<3&&fullH>vh&&fullH-vh<=90)vh=fullH;

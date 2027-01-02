@@ -364,21 +364,40 @@
      Native: 620 pt wide at most, 24 from the top, padding 22, corner 32; the symbol 28 semibold in a 48 column, 16 to the text;
      the title 24 bold on one line, the message 21 at 80% on up to three. Shown 5 s (a rehome_notify timeout changes it). */
   var Banner = D.banner = { el: null, cur: null, t: null, expanded: false, touching: false, y: 0, spring: null, keep: false };
+  var queue=[];
+  Banner.resetQueue=function(){if(RW.Notices)RW.Notices.reset();queue=[];Banner.hide(false);};
+  Home.on(function(w){
+    if(!w||!w.id||!/^update\./.test(w.id)||RW.Access&&RW.Access.restricted())return;
+    var s=Home.states[w.id],a=s&&s.attributes||{},k=w.id;
+    if(!s||s.state!=="on"){
+      queue=queue.filter(function(x){return x.updateKey!==k;});
+      if(Banner.cur&&Banner.cur.updateKey===k)Banner.hide(false);
+      RW.save("lastAlert."+k,"");return;
+    }
+    var v=a.latest_version||"available";
+    if(RW.load("lastAlert."+k,"")===v||a.in_progress)return;
+    if(Banner.post({updateKey:k,symbol:"gearshape.fill",title:a.friendly_name||k,body:(a.installed_version||"—")+" → "+v+(a.release_summary?" · "+a.release_summary:"")}))RW.save("lastAlert."+k,v);
+  });
   Banner.post = function (n) {
+    if (window.RW.Access && RW.Access.restricted() && !RW.Access.can("notifications")) return;   // Guest Mode (1.2.0)
     if (RW.Household) RW.Household.record(n.title || "Home notice", n.body || n.message || "");
     var p = prefs();
     var pref=RW.SoundPrefs&&RW.SoundPrefs.get(),critical=!!(n.critical&&pref&&pref.critical);
     if(n.kind!=="doorbell"&&!critical&&(!p.notify||(pref&&!pref.notifications)))return false;
     Sleep.wake();
+    if(RW.Notices&&!n.id&&!n.updateKey&&n.kind!=="doorbell")RW.Notices.event(n);
     Sound.critical=critical;
     if (n.sound === "doorbell" || n.sound === "chime") Sound.doorbell();
     else if (n.sound !== false && (p.sound||critical) && n.kind !== "doorbell") Sound.notify();
     Sound.critical=false;
-    Banner.show(n);
+    if(Banner.cur&&!critical&&n.kind!=="doorbell"){
+      if(n.id)queue=queue.filter(function(x){return x.id!==n.id;});
+      queue.push(n);if(queue.length>40)queue.shift();
+    }else Banner.show(n);
     return true;
   };
   function topY() { return 24 + (Pill.visible ? 52 : 0); }
-  Banner.width = function () { return Math.min(620, RW.W - 48); };
+  Banner.width = function () { return Math.min(410/RW.S, RW.W - 48); };
   Banner.build = function () {
     var el = Banner.el = div("de-banner"); root().appendChild(el);
     var s0 = null;
@@ -422,16 +441,16 @@
   Banner.draw = function () {
     var n = Banner.cur, el = Banner.el; if (!n) return;
     var W = Banner.width(), open = Banner.expanded, lines = open ? 14 : 3, lh = 21 * 1.25;
-    RW.box(el, (RW.W - W) / 2, topY(), W);
+    RW.box(el, (RW.W - W) / 2, topY()+(RW.Island&&RW.Island.open?52/RW.S:0), W);
     el.style.padding = px(22); el.style.borderRadius = px(32);
     RW.toggleClass(el, "open", open);
     var meta = open ? '<div class="de-b-meta" style="' + f(17) + 'margin-top:' + px(10) + '">' + esc((n.id ? "Home Assistant" : n.kind === "doorbell" ? window.RW.tr("Doorbell") : "HomeMode") + " · " + RW.shortTime(new Date(n.at || now())) + (n.id ? window.RW.tr(" · Swipe up to dismiss") : "")) + '</div>' : "";
-    el.innerHTML = '<div class="de-b-ic" style="left:' + px(22) + ';width:' + px(48) + ';height:' + px(48) + ';margin-top:' + px(-24) + ';padding-top:' + px(9) + ';-webkit-box-sizing:border-box;box-sizing:border-box;color:' + (n.tint || "#fff") + '">' + RW.icon(n.symbol || "bell.fill", RW.n(30)) + '</div>' +
+    el.innerHTML = '<div class="de-b-ic" style="left:' + px(22) + ';width:' + px(48) + ';height:' + px(48) + ';margin-top:' + px(-24) + ';padding-top:' + px(9) + ';-webkit-box-sizing:border-box;box-sizing:border-box;color:' + (n.tint || "#fff") + '">' + (RW.playerIcon||RW.icon)(n.symbol || "bell.fill", RW.n(30)) + '</div>' +
       '<div class="de-b-tx" style="margin-left:' + px(48 + 16) + '">' +
       '<div class="de-b-t ell" style="' + f(24) + 'line-height:1.193">' + esc(n.title || "") + '</div>' +
       (n.body ? '<div class="de-b-m' + (open ? "" : " clamp") + '" style="' + f(21) + 'line-height:' + px(lh) + ';max-height:' + px(lh * lines) + '">' + esc(n.body) + '</div>' : "") + meta + '</div>';
   };
-  Banner.hiddenY = function () { var h = Banner.el ? Banner.el.offsetHeight / RW.S : 160; return -(topY() + h + 30); };
+  Banner.hiddenY = function () { var h = Banner.el ? Banner.el.offsetHeight / RW.S : 160; return -(topY() + h + 90/RW.S); };
   function setY(y) { Banner.y = y; var s = Banner.el.style; s.webkitTransform = s.transform = "translate3d(0," + px(y) + ",0)"; }
   /** To y: a spring on newer iPads, a CSS transition in classic mode. */
   Banner.moveTo = function (y, done) {
@@ -468,7 +487,7 @@
   Banner.hide = function (dismiss) {
     var n = Banner.cur; if (!n) return;
     clearTimeout(Banner.t); Banner.cur = null; Banner.expanded = false; Banner.touching = false;
-    if (dismiss && n.id && Home.ha) Home.ha.call("persistent_notification", "dismiss", null, { notification_id: n.id });
+    if(queue.length)setTimeout(function(){if(!Banner.cur&&queue.length&&prefs().notify&&!(RW.Access&&RW.Access.restricted()))Banner.show(queue.shift());},420);
     Banner.moveTo(Banner.hiddenY(), function () { if (!Banner.cur) Banner.el.style.display = "none"; });
     clearTimeout(Banner.hideT); Banner.hideT = setTimeout(function () { if (!Banner.cur && Banner.el) Banner.el.style.display = "none"; }, 1200);
   };
@@ -496,13 +515,16 @@
   var PN = D.pn = { seen: {} };
   PN.handle = function (ev) {
     var kind = ev && ev.type, list = (ev && ev.notifications) || {}, k;
+    if(RW.Notices)RW.Notices.batch(kind,list);
+    if(kind==="removed")queue=queue.filter(function(x){return !x.id||!Object.prototype.hasOwnProperty.call(list,x.id);});
+    if(kind==="current")PN.seen=Object.create(null);
     for (k in list) {
       if (kind === "removed") { delete PN.seen[k]; if (Banner.cur && Banner.cur.id === k) Banner.hide(false); continue; }
-      if (PN.seen[k]) continue;
+      if (PN.seen[k]&&kind!=="updated") continue;
       PN.seen[k] = 1;
-      if (kind !== "added") continue;
+      if (kind !== "added"&&kind!=="updated") continue;
       var n = list[k] || {};
-      Banner.post({ id: k, symbol: "bell.badge.fill", title: capped(n.title || "", 80) || "Home Assistant", body: capped(n.message || "") });
+      Banner.post({ id: k, symbol: "bell.badge.fill", title: capped(n.title || "", 80) || "Home Assistant", full:n.message,body: capped(n.message || "") });
     }
   };
   /** Before persistent_notification/subscribe (Home Assistant before 2023.6): the event says something changed, the list says what. */
@@ -511,7 +533,7 @@
       ha.send({ type: "persistent_notification/get" }).then(function (arr) {
         var cur = {}, k;
         (arr || []).forEach(function (n) { if (n && n.notification_id) cur[n.notification_id] = n; });
-        for (k in PN.seen) if (!cur[k]) delete PN.seen[k];
+        for (k in PN.seen) if (!cur[k]) { if(RW.Notices)RW.Notices.batch("removed",{[k]:1});delete PN.seen[k];queue=queue.filter(function(x){return x.id!==k;}); }
         PN.handle({ type: first ? "current" : "added", notifications: cur });
       }, function () {});
     }
@@ -521,7 +543,7 @@
   function onNotify(ev) {
     var d = (ev && ev.data) || {}, snd = d.sound;
     if (snd === false || snd === "none" || snd === "off" || snd === "false") snd = false;
-    Banner.post({ symbol: symbolFor(d.icon), tint: safeColor(d.color), title: capped(d.title || "Home Assistant", 80), body: capped(d.message != null ? d.message : d.body || ""), timeout: d.timeout != null && !isNaN(+d.timeout) ? +d.timeout : null, sound: snd, critical: d.critical===true });
+    Banner.post({ image:d.image||d.data&&d.data.image,full:d.message||d.body,symbol: symbolFor(d.icon), tint: safeColor(d.color), title: capped(d.title || "Home Assistant", 80), body: capped(d.message != null ? d.message : d.body || ""), timeout: d.timeout != null && !isNaN(+d.timeout) ? +d.timeout : null, sound: snd, critical: d.critical===true });
   }
 
   /* ================= offline ================= */
@@ -670,6 +692,7 @@
   function afterLoad(ha) {
     if (!ha || ha !== Home.ha) return;
     var ok = function () {}, quiet = function () {};
+    ha.subscribe("homemode_notify", onNotify).then(ok,quiet);
     ha.subscribe("rehome_notify", onNotify).then(ok, quiet);
     ha.subscribe("rehome_doorbell", function (ev) {
       var d = (ev && ev.data) || {};
@@ -801,7 +824,7 @@
     h += U.group(window.RW.tr("Doorbell"), U.row(window.RW.tr("Doorbell"), U.popUp("de-bell", bellLabel())) + U.sep() + U.row(window.RW.tr("Camera"), U.popUp("de-cam", camLabel())) + U.sep() + U.row(window.RW.tr("Chime"), U.toggle("de-chime", p.chime !== false)) + U.sep() + U.action(window.RW.tr("Ring Now"), "de-ring"),
       window.RW.tr("When the doorbell rings, its camera fills the screen for a minute with a chime. An automation can ring it too, with the event rehome_doorbell. The chime plays once the screen has been touched since HomeMode opened."));
     h += U.group(window.RW.tr("Notifications"), U.row(window.RW.tr("Show Notifications"), U.toggle("de-notify", p.notify !== false)) + U.sep() + U.row(window.RW.tr("Sound"), U.toggle("de-sound", p.sound !== false)) + U.sep() + U.action(window.RW.tr("Send a Test Notification"), "de-test"),
-      "Home Assistant's notifications appear at the top of the screen. Tap one to read all of it; swipe it up to dismiss it, in Home Assistant too. Automations can send one with the event rehome_notify.");
+      "Home Assistant's notifications appear at the top of the screen. Tap one to read all of it; swipe it up to hide it on this display. Automations can send one with the event rehome_notify.");
     return h;
   };
   D.settingsClick = function (e, st, redraw) {

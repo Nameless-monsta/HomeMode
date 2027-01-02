@@ -1,5 +1,5 @@
 name: HomeMode
-version: "1.0.0"
+version: "1.2.2"
 url: https://github.com/Nameless-monsta/HomeMode
 slug: homeview_os
 description: Local smart-home display with customizable faces, live device controls, and HA-hosted photos and display profile.

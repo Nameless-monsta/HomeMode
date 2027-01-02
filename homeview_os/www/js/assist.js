@@ -280,8 +280,8 @@
     RW.box(scroll, 0, 0, W, HH); scroll.style.padding = "0 " + px(W * 0.06) + " " + px(60); scroll.style.boxSizing = "border-box";
     text.style.marginTop = px(m * 0.115 - m * 0.061 * 0.28); text.style.fontSize = px(m * 0.061); text.style.maxWidth = px(m * 0.85);
     card.style.marginTop = px(26);
-    var big=m*.15,orbBox=RW.el("div","as-orbbox");
-    orbBox.setAttribute("role","button");orbBox.tabIndex=0;
+    var big=Math.min(116/RW.S,m*.19),orbBox=RW.el("div","as-orbbox");
+    orbBox.setAttribute("role","button");orbBox.tabIndex=0;orbBox.setAttribute("aria-label",RW.tr("Assistant"));
     orbBox.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();orbBox.click();}};
     el.appendChild(orbBox);
     var island=RW.siriSession();Mic.meter=island.sample;
@@ -293,7 +293,7 @@
       text.style.marginTop="calc("+px(diameter*1.16+22)+" + env(safe-area-inset-top,0px))";
     }
     // the mic-in-use dot, centred at 25 % H on the left edge
-    var dot = RW.el("div", "as-mdot"); RW.box(dot, 14, HH * 0.25 - 6, 12, 12); el.appendChild(dot);
+    var dot = RW.el("div", "as-mdot"); RW.box(dot,W-24/RW.S,16/RW.S,7/RW.S,7/RW.S);dot.style.marginTop="env(safe-area-inset-top,0px)"; el.appendChild(dot);
     // heard text and the typing row along the bottom (Metrics.margin, 36 up)
     var bottom = RW.el("div", "as-bottom"); bottom.style.left = bottom.style.right = px(48); bottom.style.bottom = px(36);
     var heard = RW.el("div", "as-heard"); heard.style.fontSize = px(26); heard.style.marginBottom = px(14);
@@ -318,7 +318,7 @@
       RW.toggleClass(el, "has-page", st.page);
       RW.toggleClass(el, "listening", st.mode === "listening");
       RW.toggleClass(el, "thinking", st.mode === "thinking");
-      RW.toggleClass(dot, "on", st.mode === "listening" || st.page);
+      RW.toggleClass(dot, "on", st.mode === "listening");
       var h = st.problem || st.heard;
       heard.textContent = !st.page ? h : ""; heard.style.display = h && !st.page ? "block" : "none";
       RW.toggleClass(row, "on", st.field && !st.page);
@@ -505,11 +505,11 @@
     function move(x, y) { if (timer && s && Math.abs(x / RW.S - s.x) + Math.abs(y / RW.S - s.y) > 10) clear(); }
     function end() { if (timer) clear(); if (held) { held = false; if (A.layer && A.layer.release) A.layer.release(); } s = null; }
     function clear() { clearTimeout(timer); timer = null; }
-    stage.addEventListener("touchstart", function (e) { touchAt = Date.now(); if (e.touches && e.touches.length > 1) { clear(); return; } var t = e.changedTouches && e.changedTouches[0]; if (t) begin(t.clientX, t.clientY); }, true);
+    stage.addEventListener("touchstart", function (e) { touchAt = Date.now(); if(e.target.closest&&e.target.closest(".hv-island,.hi-dismiss,.notice10,.card10")){clear();return;} if (e.touches && e.touches.length > 1) { clear(); return; } var t = e.changedTouches && e.changedTouches[0]; if (t) begin(t.clientX, t.clientY); }, true);
     stage.addEventListener("touchmove", function (e) { var t = e.changedTouches && e.changedTouches[0]; if (t) move(t.clientX, t.clientY); }, true);
     stage.addEventListener("touchend", end, true);
     stage.addEventListener("touchcancel",function(){if(!held){clear();s=null;}},true);
-    stage.addEventListener("mousedown", function (e) { if (e.button !== 0 || Date.now() - touchAt < 800) return; begin(e.clientX, e.clientY); }, true);
+    stage.addEventListener("mousedown", function (e) { if (e.button !== 0 || Date.now() - touchAt < 800) return; if(e.target.closest&&e.target.closest(".hv-island,.hi-dismiss,.notice10,.card10")){clear();return;} begin(e.clientX, e.clientY); }, true);
     window.addEventListener("mousemove", function (e) { if (timer) move(e.clientX, e.clientY); }, true);
     window.addEventListener("mouseup", function () { if (timer || held) end(); }, true);
   })();

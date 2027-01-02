@@ -204,108 +204,44 @@
       var nr = RW.el("div", "ck-root");
       if (root) inner.replaceChild(nr, root); else inner.appendChild(nr);
       root = nr;
-      view = opened ? listPage(root) : home(root);
+      view = home(root);
     }
     function clockHTML() { return T(RW.clock(new Date()), W - b.trailing, b.inset + b.button / 2 + 0.352 * b.time, b.time, { a: "r", w: 600, cls: "num", clock: true, c: "#000" }); }
 
-    /* ---------- the list of lists: four coloured tiles, the other lists as rows, Add List ---------- */
-    function home(el) {
-      var sc = RW.el("div", "wp-body ck-scroll"), c = RW.el("div", "ck-content"); sc.appendChild(c); el.appendChild(sc);
-      function build() {
-        var lists = R.lists(), all = R.all(), sch = R.scheduled();
-        var tiles = [[window.RW.tr("Scheduled"), "calendar", sch.length, "rgb(235,97,97)", "scheduled"]];
-        lists.slice(0, 2).forEach(function (l, i) { tiles.push([l.name, glyph(l.name), (R.items[l.id] || []).length, i === 0 ? "rgb(92,219,163)" : "rgb(173,140,240)", "list:" + l.id]); });
-        tiles.push([window.RW.tr("My Tasks"), "house.fill", all.length, "rgb(41,168,250)", "all"]);
-        var head = Math.max(b.inset + b.button, S * 0.166), top = head + S * 0.034, tw = (W - 2 * S * 0.048 - S * 0.017) / 2, th = S * 0.185;
-        var h = T(window.RW.tr("Reminders"), b.inset + b.button * 1.22, m * 0.15, ts, { w: 700, c: "#000" }) + clockHTML();
-        tiles.slice(0, 4).forEach(function (t, i) {
-          var x = S * 0.048 + (i % 2) * (tw + S * 0.017), y = top + Math.floor(i / 2) * (th + S * 0.015), cs = S * 0.058, ns = S * 0.042;
-          h += '<div class="rm-tile" data-act="open" data-open="' + esc(t[4]) + '" style="' + boxCSS(x, y, tw, th) + ';border-radius:' + px(S * 0.03) + ';' + grad(t[3]) + '">' +
-            '<div class="rm-tic" style="left:' + px(S * 0.042) + ';top:' + px(S * 0.03) + '">' + RW.icon(t[1], RW.n(S * 0.05)) + '</div>' +
-            T(String(t[2]), tw - S * 0.042, S * 0.026 + 0.952 * cs, cs, { a: "r", w: 700, c: "#fff" }) +
-            T(esc(t[0]), S * 0.042, th - S * 0.03 - 0.241 * ns, ns, { w: 600, c: "#fff", cls: "ell rm-tname", attrs: ' data-w="1"' }) + '</div>';
-        });
-        var rowsTop = top + Math.ceil(Math.min(4, tiles.length) / 2) * (th + S * 0.015) - S * 0.015 + S * 0.0375, y = rowsTop, dd = S * 0.067;
-        lists.slice(2).forEach(function (l, i) {
-          var rh = S * 0.145, cy = y + rh / 2, hue = HUES[(i + 2) % HUES.length];
-          h += '<div class="rm-lrow" data-act="open" data-open="list:' + esc(l.id) + '" style="' + boxCSS(0, y, W, rh) + '">' +
-            '<div class="rm-disc" style="' + boxCSS(S * 0.075, rh / 2 - dd / 2, dd, dd) + ';background:' + hue + '">' + RW.icon(glyph(l.name), RW.n(S * 0.036)) + '</div>' +
-            T(esc(l.name), S * 0.075 + dd + S * 0.024, rh / 2 + 0.352 * S * 0.04, S * 0.04, { c: "#000" }) +
-            T(String((R.items[l.id] || []).length), W - S * 0.09, rh / 2 + 0.352 * S * 0.036, S * 0.036, { a: "r", c: "rgb(179,179,179)" }) + '</div>';
-          y += rh;
-        });
-        var ah = S * 0.147;
-        h += '<div class="rm-lrow" data-act="addlist" style="' + boxCSS(S * 0.068, y, S * 0.067 + S * 0.024 + RW.tw(window.RW.tr("Add List"), S * 0.038, 400) + 10, ah) + '">' +
-          '<div class="rm-disc" style="' + boxCSS(0, ah / 2 - dd / 2, dd, dd) + ';background:' + BLUE + '">' + RW.icon("plus", RW.n(S * 0.036)) + '</div>' +
-          T(window.RW.tr("Add List"), dd + S * 0.024, ah / 2 + 0.352 * S * 0.038, S * 0.038, { c: BLUE }) + '</div>';
-        if (!lists.length) h += T(window.RW.tr("No to-do lists in Home Assistant yet."), S * 0.068, y + ah + 40, 26, { c: "rgb(140,140,140)" });
-        c.style.height = px(y + ah + 80);
-        c.innerHTML = h;
-        var nm = c.querySelectorAll(".rm-tname"); for (var i = 0; i < nm.length; i++) nm[i].style.width = px(tw - S * 0.084);
-        var x = RW.glassCircle("xmark", b.button, "white", function () { layer.close(); }, "close"); x.classList.add("ck-x"); RW.box(x, b.inset, b.inset); c.appendChild(x);
+    function home(el){
+      var e=RW.esc,t=RW.tr,rows=[],groups=[];
+      el.innerHTML='<div class="r9"><aside class="rw-scroll"><button class="exit9" aria-label="'+e(t("Close"))+'">×</button><h2>'+e(t("Reminders"))+'</h2><input type="search" placeholder="'+e(t("Search"))+'" aria-label="'+e(t("Search"))+'"><nav></nav><button class="addList9">＋ '+e(t("Add List"))+'</button></aside><section><header><h1></h1><button class="plus9" aria-label="'+e(t("New Reminder"))+'">＋</button></header><div class="tasks9 rw-scroll"></div></section></div>';
+      var root9=el.firstChild,search=root9.querySelector("input"),tasks=root9.querySelector(".tasks9"),nav=root9.querySelector("nav");
+      function build(){
+        var all=R.all(),today=ymd(new Date()),lists=R.lists();
+        groups=[["all",t("All"),all,"#53545f"],["today",t("Today"),all.filter(function(x){return x.due&&ymd(x.due)===today;}),"#0878eb"],["scheduled",t("Scheduled"),R.scheduled().sort(function(a,b){return a.due-b.due;}),"#e44740"]];
+        lists.forEach(function(l,i){groups.push(["list:"+l.id,l.name,R.items[l.id]||[],["#7857cf","#108d65","#ce651b"][i%3]]);});
+        var current=groups.filter(function(g){return g[0]===opened;})[0]||groups[0];
+        nav.innerHTML=groups.map(function(g,i){return (i===3?'<h3>'+e(t("My Lists"))+'</h3>':'')+'<button data-list="'+i+'" aria-pressed="'+(g===current)+'"><i style="background:'+g[3]+'">'+RW.icon(["tray.fill","calendar","clock.fill"][i]||"list.bullet",16)+'</i><span>'+e(g[1])+'</span><small>'+g[2].length+'</small></button>';}).join("");
+        rows=current[2].filter(function(x){return x.title.toLowerCase().indexOf(search.value.toLowerCase())>=0;});
+        root9.querySelector("h1").textContent=current[1];
+        tasks.innerHTML=rows.map(function(x,i){
+          var l=listById(x.list),date=x.due?x.due.toLocaleDateString(RW.locale||undefined,{month:"short",day:"numeric"})+(x.allDay?"":" · "+RW.clock(x.due)):"";
+          return '<div data-row="'+i+'"><button class="check9" aria-label="'+e(t("Complete")+" "+x.title)+'"></button><button class="edit9">'+e(x.title)+'<small>'+e(l?l.name:"")+' <span style="color:'+(date&&ymd(x.due)<today?"#e44845":"inherit")+'">'+e(date)+'</span></small></button><button class="more9" aria-label="'+e(t("More"))+'">•••</button></div>';
+        }).join("")||'<p>'+e(t(lists.length?"No Reminders":"Add List"))+'</p>';
       }
-      build();
-      el.addEventListener("click", function (e) {
-        var a = act(e); if (!a || RW.ckSuppressed()) return;
-        var k = a.getAttribute("data-act");
-        if (k === "open") { var o = a.getAttribute("data-open"); opened = o; render(); }
-        if (k === "addlist") note();
-      });
-      return { refresh: build };
-    }
-
-    /* ---------- one list: the round chevron, its name, a plus, then the reminders ---------- */
-    function listPage(el) {
-      var name, ids, cw = RW.tw(RW.clock(new Date()), b.time, 600), plusX = W - b.trailing - cw - 14 - b.button;
-      var sc = RW.el("div", "wp-body ck-scroll rm-lscroll"); sc.style.top = px(b.inset + b.button); sc.style.height = px(H - b.inset - b.button); el.appendChild(sc);
-      var list = RW.el("div", "rm-list"); list.style.padding = px(20) + " " + px(W * 0.06) + " " + px(60); sc.appendChild(list);
-      var hd = RW.el("div", "ck-head"); el.appendChild(hd);
-      var back = RW.glassCircle("chevron.left", b.button, "white", function () { opened = null; render(); }, "close"); back.classList.add("ck-x"); RW.box(back, b.inset, b.inset); el.appendChild(back);
-      var plus = RW.glassCircle("plus", b.button, "white", function () { openEditor(defaultList()); }, "rm-plus"); plus.classList.add("ck-x"); RW.box(plus, plusX, b.inset); el.appendChild(plus);
-      function items() {
-        if (opened === "scheduled") { name = window.RW.tr("Scheduled"); return R.scheduled(); }
-        if (opened === "all") { name = window.RW.tr("My Tasks"); return R.all(); }
-        var l = listById(opened.slice(5)); name = l ? l.name : window.RW.tr("List"); return R.items[opened.slice(5)] || [];
+      search.oninput=build;
+      root9.querySelector(".exit9").onclick=function(){layer.close();};
+      root9.querySelector(".addList9").onclick=note;
+      root9.querySelector(".plus9").onclick=function(){if(defaultList())openEditor(defaultList(),"",false);else note();};
+      nav.onclick=function(ev){var b=ev.target.closest("button");if(b){opened=groups[+b.dataset.list][0];tasks.scrollTop=0;build();}};
+      function options(row,r){
+        var rc=RW.rectOf(row);
+        RW.ckMenu(root,rc.x+rc.w*.5,rc.y+rc.h*.5,[{label:t("Edit"),fn:function(){openEditor(r.list,r.title,!!r.due,r);}},{label:t("Delete"),red:true,fn:function(){R.remove(r);}}],true);
       }
-      function build() {
-        var its = items(), tx = b.inset + b.button * 1.22;
-        hd.innerHTML = '<div class="ck-t ell" style="left:' + px(tx) + ';top:' + px(m * 0.15 - 0.952 * ts) + ';width:' + px(Math.max(100, plusX - tx - 20)) + ';font-size:' + px(ts) + ';font-weight:700;color:#000">' + esc(name) + '</div>' + clockHTML();
-        ids = its;
-        list.innerHTML = its.length ? its.map(function (r, i) {
-          return '<div class="rm-row" data-i="' + i + '" style="height:' + px(124) + '"><div class="rm-cc" style="width:' + px(68) + '"><span class="rm-circ" data-act="done" data-i="' + i + '" style="color:' + circleColor(r, opened) + '">' + RW.icon("circle", RW.n(46)) + '</span></div>' +
-            '<div class="rm-tc"><div class="ell" style="font-size:' + px(40) + ';color:#000;line-height:1.2">' + esc(r.title) + '</div>' + (r.due ? '<div style="font-size:' + px(26) + ';color:' + (dueOverdue(r) ? "rgb(235,97,97)" : "rgb(89,89,89)") + ';font-weight:' + (dueOverdue(r) ? 600 : 400) + ';margin-top:' + px(4) + '">' + esc(dueText(r)) + '</div>' : "") + '</div></div>';
-        }).join("") : '<div class="rm-done"><div class="rm-doneg">' + RW.icon("rw.check", RW.n(120)) + '</div><div style="font-size:' + px(38) + ';font-weight:600;color:rgb(115,115,115)">' + window.RW.tr("All done") + '</div></div>';
-        // Apple's row at the foot of every list, empty or not: a plus in the list's colour and "New Reminder"
-        var pc = opened === "scheduled" || opened === "all" ? listColor(opened) : listColor(opened.slice(5));
-        list.innerHTML += '<div class="rm-newrow" data-act="new" style="height:' + px(110) + '"><div class="rm-cc" style="width:' + px(68) + '"><span class="rm-circ" style="color:' + pc + '">' + RW.icon("plus", RW.n(40)) + '</span></div>' +
-          '<div class="rm-tc"><div style="font-size:' + px(38) + ';color:' + BLUE + ';line-height:110px">' + window.RW.tr("New Reminder") + '</div></div></div>';
-      }
-      build();
-      el.addEventListener("click", function (e) {
-        var a = act(e); if (!a || RW.ckSuppressed()) return;
-        if (a.getAttribute("data-act") === "new") { openEditor(defaultList()); return; }
-        if (a.getAttribute("data-act") === "done") {
-          var r = ids[+a.getAttribute("data-i")]; if (!r || a.ckDone) return;
-          a.ckDone = true;
-          // the circle fills with its list's colour and the check draws, then the row goes
-          var c = circleColor(r, opened);
-          a.innerHTML = '<span class="rm-fill" style="background:' + c + '">' + RW.icon("rw.check", RW.n(30)) + '</span>';
-          var row = a.closest(".rm-row");
-          if (row) row.className += " rm-out";
-          setTimeout(function () { R.complete(r); }, 420);
-        }
-      });
-      return {
-        refresh: build,
-        down: function (p, target) {
-          var row = target && target.closest ? target.closest(".rm-row") : null; if (!row) return null;
-          var r = ids[+row.getAttribute("data-i")]; if (!r) return null;
-          return RW.ckHold(p, function () { var rc = RW.rectOf(row); RW.ckMenu(root, rc.x + rc.w * 0.25, rc.y + rc.h * 0.6, [
-            { label: window.RW.tr("Edit"), fn: function () { openEditor(r.list, r.title, !!r.due, r); } },
-            { label: window.RW.tr("Delete"), red: true, fn: function () { R.remove(r); } }
-          ], true); });
-        }
+      tasks.onclick=function(ev){
+        var row=ev.target.closest("[data-row]");if(!row)return;
+        var r=rows[+row.dataset.row];
+        if(ev.target.closest(".check9"))R.complete(r);
+        else if(ev.target.closest(".more9"))options(row,r);
+        else openEditor(r.list,r.title,!!r.due,r);
       };
+      build();return {refresh:build,down:function(p,target){var row=target&&target.closest&&target.closest("[data-row]");if(row){var r=rows[+row.dataset.row];return RW.ckHold(p,function(){options(row,r);});}}};
     }
     function defaultList() { var l = R.lists(); if (opened && opened.indexOf("list:") === 0) return opened.slice(5); return l.length ? l[0].id : null; }
     function act(e) { var t = e.target; return t && t.closest ? t.closest("[data-act]") : null; }

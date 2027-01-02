@@ -6,6 +6,7 @@
 })(typeof window!=="undefined"?window:this,function(kit){
   "use strict";
   var glyphs=kit.glyphs, themes=kit.themes, white=[248,253,255], dark=[7,10,19];
+  Object.assign(themes,{"smoke": {"name": "Smoke", "a": "#685556", "b": "#aa9e9a", "bg": "#998f8f"}, "blush": {"name": "Blush", "a": "#a05562", "b": "#e5c4ba", "bg": "#a88081"}, "eucalyptus": {"name": "Eucalyptus", "a": "#416b55", "b": "#a6c5a5", "bg": "#779982"}, "celadon": {"name": "Celadon", "a": "#3f666a", "b": "#b4ceca", "bg": "#7faead"}, "sienna": {"name": "Sienna", "a": "#893f30", "b": "#e9a473", "bg": "#be7653"}, "linen": {"name": "Linen", "a": "#84694e", "b": "#ebd8b9", "bg": "#ab987f"}});
   function mix(a,b,k){return a.map(function(v,i){return Math.round(v*(1-k)+b[i]*k);});}
   function rgb(a){return "rgb("+a.join(",")+")";}
   function hex(s){return [parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];}

@@ -18,7 +18,9 @@
     home: { title: RW.tr("Home Assistant"), symbol: "house.fill", tint: "rgb(255,149,0)", keywords: "home assistant sign in token network server connect ingress bridge" },
     assistant: { title: window.RW.tr("Voice & Assistant"), symbol: "waveform", tint: "rgb(175,82,222)", keywords: "voice siri hey rehome listen listening assist conversation agent claude chatgpt api key model answers microphone" },
     faces: { title: window.RW.tr("Faces"), symbol: "clock.fill", tint: "rgb(50,173,230)", keywords: "photos customize cycle rotate widgets wallpaper" },
-    display: { title: window.RW.tr("Display & Brightness"), symbol: "sun.max.fill", tint: "rgb(0,122,255)", keywords: "display night mode clock time format 12 24 hour am pm brightness red dark style liquid glass frosted flat solid motion reduce" },
+    display: { title: window.RW.tr("Display & Brightness"), symbol: "sun.max.fill", tint: "rgb(0,122,255)", keywords: "display night mode clock time format 12 24 hour am pm brightness red dark style liquid glass frosted flat solid motion reduce pixel shift image retention burn in protection" },
+    // Settings → Display & Brightness → Display Protection, and the setup step after Appearance: the same page (RW.PixelShift)
+    displayProtection: { title: RW.tr("Display Protection"), symbol: "arrow.up.and.down.and.arrow.left.and.right", tint: "rgb(50,173,230)", keywords: "pixel shift image retention burn in protection display move screen subtle standard enhanced" },
     apps: { title: window.RW.tr("Apps"), symbol: "square.grid.2x2.fill", tint: "rgb(88,86,214)", keywords: "apple app open guided access" },
     music: { title: RW.tr("Music"), symbol: "music.note", tint: "rgb(250,45,72)", keywords: "music spotify apple music tidal deezer youtube amazon music assistant sonos account sign in connect speaker source qr phone" },
     speaker: { title: window.RW.tr("Speaker"), symbol: "speaker.wave.2.fill", tint: "rgb(255,45,85)", keywords: "airplay homepod output music sound audio spoken answers" },
@@ -208,10 +210,29 @@
       if(!opts.some(function(o){return o[0]===sleep;}))opts.push([sleep,sleep+" min"]);
       h+=group(null,row(RW.tr("Turn Off Display"),'<select class="hv-sys-select" aria-label="'+esc(RW.tr("Turn Off Display"))+'" data-display-sleep>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(sleep===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join("")+'</select>'),RW.tr("After inactivity, HomeMode blacks out the dashboard. Tap to wake. Physical screen power is managed by your device."));
     }
+    h+=group(null,row(RW.tr("Island"),toggle("islandEnabled",RW.load("islandEnabled",true)).replace('aria-label="islandEnabled"', 'aria-label="'+esc(RW.tr("Island"))+'"')),RW.tr("Show playback, charging and timers above the clock."));
+    h+=pixelShiftGroup(false);
     h+=group(null,row(RW.tr("24-Hour Time"),toggle("hour24",RW.use24Hour())));
     h+=nmGroup();
     h += group(RW.tr("Motion"), row(window.RW.tr("Reduce Motion"), toggle("reduce", document.documentElement.classList.contains("reduce"))), window.RW.tr("Tiles stop wobbling while you arrange them."));
     return h+group(null,navLinks(["screen","accessibility"]));
+  }
+  /* ---------- Display Protection: Pixel Shift (RW.PixelShift, js/homeview-pixel-shift.js) ----------
+     One per-display preference; the same rows in the setup step (embedded, after Appearance) and here. The interval is a
+     sentence, not a control: Automatic is the only mode, so a selector would do nothing. */
+  var PS_AMP = { subtle: "Subtle", standard: "Standard", enhanced: "Enhanced" };
+  function ps() { return RW.PixelShift ? RW.PixelShift.settings() : { enabled: false, amplitude: "subtle" }; }
+  function psName(id) { return RW.tr(PS_AMP[id] || "Subtle") + " ±" + (id === "enhanced" ? 6 : id === "standard" ? 4 : 2); }
+  function psInterval() { var m = RW.PixelShift ? RW.PixelShift.minutes() : [2, 5]; return RW.tr("Automatic") + " · " + m[0] + "–" + m[1] + " min"; }
+  function pixelShiftGroup(setup) {
+    var c = ps(), rows = row(RW.tr("Pixel Shift"), toggle("psOn", c.enabled).replace('aria-label="psOn"', 'aria-label="' + esc(RW.tr("Pixel Shift")) + '"'));
+    if (c.enabled) rows += sep() + row(RW.tr("Amount"), popUp("psAmp", psName(c.amplitude)));
+    rows += sep() + row(RW.tr("Interval"), value(psInterval()));
+    var foot = setup ? RW.tr("Recommended for displays that stay on for hours.") :
+      RW.tr("Moves the whole picture by the chosen amount, in screen points (a pair of device pixels on a Retina display), at a random 2 to 5 minute interval. It waits while a finger is down, something is edited or typed, then carries on.") + " " +
+      RW.tr("This may help reduce image retention when the same screen stays on for long periods. It cannot prevent burn-in.") +
+      (RW.PixelShift && RW.PixelShift.reducedMotion && RW.PixelShift.reducedMotion() ? " " + RW.tr("Reduce Motion is on, so each move is a single step.") : "");
+    return group(RW.tr("Display Protection"), rows, foot);
   }
   function performancePage() {
     var spans = RW.perf.spans.slice(-8).reverse(), rows = spans.map(function (s, i) { return (i ? sep() : "") + row(s.name.charAt(0).toUpperCase() + s.name.slice(1), value(s.fps + window.RW.tr(" fps · p95 ") + s.p95 + " ms")); }).join("");
@@ -220,12 +241,12 @@
   /** The brand (kit v2, Mist Blue): the wordmark centred with its clear space, the tagline and the version, above About's groups. */
   function brandHead() {
     var wm = RW.brandWordmark ? RW.brandWordmark(300) : "";
-    return '<div class="st-abouthead">' + wm + '<div style="' + f(22) + window.RW.tr('font-weight:600">Local home dashboard</div><div style="') + f(S.footer) + 'color:' + S.grey + ';margin:' + px(6) + ' 0 ' + px(26) + window.RW.tr('">Version ') + esc(RW.version || "1.0.0") + '</div></div>';
+    return '<div class="st-abouthead">' + wm + '<div style="' + f(22) + window.RW.tr('font-weight:600">Local home dashboard</div><div style="') + f(S.footer) + 'color:' + S.grey + ';margin:' + px(6) + ' 0 ' + px(26) + window.RW.tr('">Version ') + esc(RW.version || "1.2.2") + '</div></div>';
   }
   function aboutPage() {
-    var pp=RW.Profile.get(),rows=row(RW.tr("Name"),value(pp.name),' data-page="profileEdit" role="button" tabindex="0"')+sep()+row(RW.tr("Room"),value(RW.load("displayRoomName",null)||RW.tr("Not configured")),' data-page="displayRoom" role="button" tabindex="0"')+sep()+row(RW.tr("Home"),value(Home.name||"Home"))+sep()+row(RW.tr("Model"),value(RW.tr("HomeMode web display")))+sep()+row(RW.tr("Version"),value(RW.version||"1.0.0"))+sep()+row(window.RW.tr("Data"), value(RW.tr("Home Assistant"))) + sep() +
+    var pp=RW.Profile.get(),rows=row(RW.tr("Name"),value(pp.name),' data-page="profileEdit" role="button" tabindex="0"')+sep()+row(RW.tr("Room"),value(RW.load("displayRoomName",null)||RW.tr("Not configured")),' data-page="displayRoom" role="button" tabindex="0"')+sep()+row(RW.tr("Home"),value(Home.name||"Home"))+sep()+row(RW.tr("Model"),value(RW.tr("HomeMode web display")))+sep()+row(RW.tr("Version"),value(RW.version||"1.2.2"))+sep()+row(window.RW.tr("Data"), value(RW.tr("Home Assistant"))) + sep() +
       row(window.RW.tr("Mode"), value(RW.classic ? window.RW.tr("Classic (iOS ") + RW.ios + ")" : window.RW.tr("Standard")));
-    return brandHead() + group(null, rows, RW.tr("Private local development build for Home Assistant. Not affiliated with Apple.")) +
+    return brandHead() + group(null, rows, RW.tr("HomeMode · Home Assistant")) +
       group(null, row(RW.tr("What’s new"), value(""), ' data-page="release" role="button" tabindex="0"'), RW.tr("A local smart-home display with configurable faces, live accessories and HA-hosted photos."));
   }
 
@@ -368,7 +389,7 @@
   PAGES.voice={title:RW.tr("Siri & Voice"),symbol:"waveform",tint:"#8752df",keywords:"siri voice assistant listening"};
   PAGES.appOpening={title:RW.tr("App opening"),symbol:"square.grid.2x2.fill",tint:"#5c7391",keywords:"apps native homeview app opening"};
   PAGES.release={title:RW.tr("What’s new"),symbol:"info.circle.fill",tint:"#516b78",keywords:"release version changelog updates"};
-  function releasePage(){return group(RW.tr("Version")+" "+esc(RW.version||"1.0.0"),["Private test build","News","TV","Soundscapes","Find My","Photos","Night Mode","Home Assistant Assist","Language & Region"].map(function(x){return line(label(RW.tr(x)));}).join(sep()),RW.tr("Pre-release for testing on your own display."))+group(null,'<a class="hv-settings-deeplink" href="https://github.com/Nameless-monsta/HomeMode" target="_blank" rel="noopener noreferrer">'+esc(RW.tr("Visit HomeMode on GitHub"))+RW.icon("arrow.up.right",14)+'</a>',RW.tr("The public repository is pending publication."));}
+  function releasePage(){return group(RW.tr("Version")+" "+esc(RW.version||"1.2.2"),["Island","Notifications","Guest Mode","Display Protection","Depth Effect","News","Widgets","Control Centre"].map(function(x){return line(label(RW.tr(x)));}).join(sep()),"")+group(null,'<a class="hv-settings-deeplink" href="https://github.com/Nameless-monsta/HomeMode" target="_blank" rel="noopener noreferrer">'+esc(RW.tr("Visit HomeMode on GitHub"))+RW.icon("arrow.up.right",14)+'</a>',"");}
   function navLink(id) {
     var p=PAGES[id];if(!p||!BUILD[id]||(p.visible&&!p.visible()))return "";
     return line(squircle(p.symbol,p.tint)+label(RW.tr(p.title))+icon("chevron.right",14),' data-page="'+id+'" role="button" tabindex="0"',48);
@@ -387,7 +408,7 @@
     });
     return group(null,line(avatar(profile())+label(profile().name)+icon("chevron.right",14),' data-page="profile" role="button" tabindex="0"'))+group(RW.tr("Household"),rows.length?rows.join(sep()):line(label(RW.tr("No people configured"),S.grey)),RW.tr("Presence comes from Home Assistant."));
   }
-  var BUILD = {legal:function(){return group(null,line(label(RW.tr("HomeMode")))+sep()+line(label(RW.tr("Independent Home Assistant dashboard. Not affiliated with Apple."))),RW.tr("No warranty or device regulatory claims are made by this web dashboard."))+group(null,navLink("privacy"));},general:generalPage,people:peoplePage,surfaces:function(){return RW.SurfaceStyle.html();}, release:releasePage, profile: profilePage, appearance: appearancePage, home: homePage, assistant: assistantPage, faces: facesPage, display: displayPage, apps: appsRootPage, appOpening: appOpeningPage, profileEdit:profileEditPage, voice:voicePage, music: musicPage, speaker: speakerPage, performance: performancePage, about: aboutPage };
+  var BUILD = {legal:function(){return group(null,line(label(RW.tr("HomeMode")))+sep()+line(label(RW.tr("Independent Home Assistant dashboard. Not affiliated with Apple."))),RW.tr("No warranty or device regulatory claims are made by this web dashboard."))+group(null,navLink("privacy"));},general:generalPage,people:peoplePage,surfaces:function(){return RW.SurfaceStyle.html();}, release:releasePage, profile: profilePage, appearance: appearancePage, home: homePage, assistant: assistantPage, faces: facesPage, display: displayPage, displayProtection: function (st) { return pixelShiftGroup(!!(st && st.embedded)); }, apps: appsRootPage, appOpening: appOpeningPage, profileEdit:profileEditPage, voice:voicePage, music: musicPage, speaker: speakerPage, performance: performancePage, about: aboutPage };
 
   /* ================= other scripts' pages =================
      RW.registerSettingsPage({ id, title, symbol, tint, group: <index into the sidebar groups> | "new", after: "<page id>", keywords,
@@ -460,7 +481,7 @@
       else if(e.target.matches&&e.target.matches("[data-service],[data-act],[data-pop]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click();}
     });
     function drawSide(){
-      var planned=[[null,["general","people","appearance","display","voice"]],[null,["wifi","bluetooth"]],[null,["notifications","sounds","homeAlerts","privacy"]],[null,["controlCenter","apps"]]];
+      var planned=[[null,["general","people","appearance","display","displayProtection","guestMode","voice"]],[null,["wifi","bluetooth"]],[null,["notifications","sounds","homeAlerts","privacy"]],[null,["controlCenter","apps"]]];
       if(st.query)planned=[[RW.tr("Search results"),Object.keys(PAGES).filter(function(id){return id!=="profile"&&id!=="resetDisplay"&&id!=="initialSetup";})]];
       var h="",count=0;
       if(matches("profile")){
@@ -584,6 +605,9 @@
           var nmo = RW.NightMode ? RW.NightMode.entityOptions() : [], nmc = nmo.filter(function (o) { return o[1] === nm().entity; })[0];
           openMenu(pop1, [[RW.tr("Choose an entity"), null]].concat(nmo), nmc ? nmc[0] : RW.tr("Choose an entity"), function (v) { nmSet("entity", v || null); drawDetail(); });
         }
+        if (id === "psAmp" && RW.PixelShift) {   // Display Protection: Subtle ±2, Standard ±4, Enhanced ±6
+          openMenu(pop1, RW.PixelShift.options(), psName(ps().amplitude), function (v) { RW.PixelShift.set({ amplitude: v }); drawDetail(); });
+        }
         if (id === "cycleMinutes" || id === "photoMinutes") {
           var mins = id === "cycleMinutes" ? [5, 10, 30, 60] : [1, 5, 15, 60];
           openMenu(pop1, mins.map(function (n) { return [minutes(n), n]; }), minutes(RW.load(id, id === "cycleMinutes" ? 10 : 5)), function (v) { RW.save(id, v); drawDetail(); });
@@ -606,6 +630,12 @@
       if (sw) {
         e.stopPropagation();
         var sid = sw.getAttribute("data-sw");
+        if (sid === "islandEnabled") {
+          RW.save("islandEnabled",!RW.load("islandEnabled",true));
+          RW.Island.sync(); drawDetail();
+          if(e.detail===0){var control=document.querySelector('[data-sw="islandEnabled"]');if(control)control.focus();}
+          return;
+        }
         if (sid === "hour24") {
           RW.save("hour24", !RW.use24Hour());
           App.homeChanged("all");
@@ -615,6 +645,11 @@
         if (sid === "reduce") { var on = !document.documentElement.classList.contains("reduce"); RW.toggleClass(document.documentElement, "reduce", on); RW.save("reduce", on); }
         if (sid === "nmOn") { var nmc2 = nm(); nmSet("enabled", !(nmc2.enabled && (nmc2.mode !== "manual" || nmc2.on))); }
         if (sid === "nmAuto") nmSet("autoReturn", !nm().autoReturn);
+        if (sid === "psOn" && RW.PixelShift) {   // Display Protection: off restores at once; a keyboard user keeps the focus on the switch
+          var kbSw = e.detail === 0; RW.PixelShift.set({ enabled: !ps().enabled }); drawDetail();
+          if (kbSw) { var swEl = document.querySelector('[data-sw="psOn"]'); if (swEl) { try { swEl.focus({ preventScroll: true }); } catch (err) { try { swEl.focus(); } catch (e2) {} } } }
+          return;
+        }
         if (sid === "wake") { RW.save("voice.wake", !RW.load("voice.wake", false)); if (RW.Wake) RW.Wake.update(); }   // from the tap: iOS lets the microphone start here
         if (sid === "cycle") RW.save("autoCycle", !RW.load("autoCycle", false));
         if (sid.indexOf("app:") === 0) setAppleApp(sid.slice(4));

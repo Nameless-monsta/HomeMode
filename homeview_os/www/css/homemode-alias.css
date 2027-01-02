@@ -1,0 +1,14 @@
+/* Tile names (js/homeview-tile-alias.js): a popup title that came from a tile is a button; the one editor sits over either title */
+.hv-renameable { -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: none; cursor: text; box-sizing: border-box; }
+button.hv-renameable { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.hv-renameable:focus-visible { outline: 2px solid var(--hv-accent, #0a84ff); outline-offset: -2px; border-radius: 8px; }
+.hv-device-header .hv-renameable, .hf-panel .hv-renameable { pointer-events: auto; }
+.hv-ac-heading { position: relative; }
+.gp-name:focus-visible { outline: 2px solid var(--hv-accent, #0a84ff); outline-offset: -2px; border-radius: 8px; }
+.hv-alias-editing { overflow: visible !important; z-index: 6; }
+.hv-alias-clear { position: absolute; right: 4px; top: 50%; margin-top: -12px; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--hv-accent, #0a84ff); display: flex; align-items: center; justify-content: center; z-index: 7; }
+.hv-alias-original { position: absolute; left: 50%; top: 100%; margin-top: 6px; -webkit-transform: translateX(-50%); transform: translateX(-50%); height: 32px; line-height: 30px; padding: 0 14px; border-radius: 16px; border: 1px solid rgba(128,128,128,.45); background: rgba(40,40,40,.88); color: #fff; font-size: 15px; white-space: nowrap; z-index: 7; }
+.hv-alias-float { position: absolute; left: 50%; top: 50%; width: 72%; height: 40px; margin: -20px 0 0 -36%; color: #fff; font-size: 20px; font-weight: 600; text-align: center; line-height: 40px; z-index: 6; }
+.sz.hv-rn { font-size: 22px; }
+.tile.hv-alias-open { z-index: 30; }
+.tile.hv-alias-open .tc, .tc.hv-alias-open { overflow: visible; }

@@ -46,5 +46,5 @@
     location.replace(location.pathname + search + (search ? '&' : '?') + 'lang=' + lang + location.hash);
   };
   // Parser-blocking, same-origin catalog: compatible with the app's no-inline-script CSP and iOS 5.
-  if (RW.language !== 'en') document.write('<script src="js/locales/' + RW.language + '.js?v=100"><\/script>');
+  if (RW.language !== 'en') document.write('<script src="js/locales/' + RW.language + '.js?v=124c"><\/script>');
 })();

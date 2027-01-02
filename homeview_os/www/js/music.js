@@ -125,6 +125,41 @@
     list.forEach(function (s) { var k = s.name.toLowerCase(); n[k] = (n[k] || 0) + 1; });
     return list.map(function (s) { return { id: s.id, label: n[s.name.toLowerCase()] > 1 && s.detail ? s.name + " (" + (s.detail === "MA" ? "Music Assistant" : s.detail) + ")" : s.name }; });
   }
+  // Keep the display identifier on our gateway only. Never send HA credentials to cover providers.
+  function covers(pl,a){
+    var out=[],id=pl.id,track=[a.media_content_id,a.media_title,a.media_artist,a.media_album_name].join("|"),h=0;
+    if(!a.media_title&&!a.media_content_id&&!a.entity_picture)return out;
+    for(var i=0;i<track.length;i++)h=(h*31+track.charCodeAt(i))|0;
+    function add(u){if(u&&out.indexOf(u)<0)out.push(u);}
+    function gateway(path){
+      var q=new URLSearchParams(path.search),p=path.pathname;
+      if(!/^\/api\/(media_player_proxy|media_player_artwork)\/media_player\.[a-z0-9_]+$/.test(p))return;
+      var args=new URLSearchParams();
+      if(q.get('token'))args.set('token',q.get('token'));
+      args.set('t',q.get('t')||String(h));args.set('display',RW.Access&&RW.Access.display||'');
+      add("ha"+p+"?"+args.toString());
+    }
+    [a.entity_picture,a.media_image_url,a.media_thumbnail,a.thumbnail,a.album_art,a.entity_picture_local].forEach(function(raw){
+      if(typeof raw!=="string"||!raw)return;
+      try{
+        var u=new URL(raw.replace(/^api\//,"/api/"),location.origin);
+        if(/^\/api\/media_player_(proxy|artwork)\//.test(u.pathname))gateway(u);
+        else if(/^https?:\/\//i.test(raw)&&!u.username&&!u.password)add(u.href);
+        else if(/^\/local\//.test(raw)&&u.origin===location.origin)add(u.href);
+      }catch(ex){}
+    });
+    if(/^media_player\.[a-z0-9_]+$/.test(id))gateway(new URL("/api/media_player_proxy/"+id,location.origin));
+    var video=String(a.media_content_id||""),match=video.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/)|youtube:\/\/)([a-zA-Z0-9_-]{11})(?:[?&#/]|$)/);
+    if(match||(/youtube/i.test(a.app_name||a.source||"")&&/^[a-zA-Z0-9_-]{11}$/.test(video)))add("https://i.ytimg.com/vi/"+(match?match[1]:video)+"/hqdefault.jpg");
+    return out;
+  }
+  RW.coverImage=function(img,urls){
+    var next=0;
+    img.referrerPolicy="no-referrer";img.decoding="async";
+    img.onload=function(){img.style.visibility="visible";};
+    img.onerror=function(){if(next<urls.length)img.src=urls[next++];else{img.onerror=null;img.remove();}};
+    img.style.visibility="hidden";img.onerror();
+  };
   function now() {
     var pl = current();
     var n = { source: "homeAssistant", sourceDetail: "", title: "", artist: "", album: "", artwork: null, isPlaying: false, position: 0, duration: 0, positionAt: Date.now(),
@@ -133,7 +168,7 @@
     var s = pl.state, a = s.attributes || {};
     n.sourceDetail = pl.kind === "other" ? "" : KIND_TITLE[pl.kind];
     n.title = a.media_title || ""; n.artist = a.media_artist || a.media_album_artist || a.media_series_title || ""; n.album = a.media_album_name || "";
-    n.artwork = a.entity_picture ? RW.haImage(a.entity_picture) : null;
+    n.covers=covers(pl,a); n.artwork=n.covers[0]||null;
     n.isPlaying = pl.playing && !(pl.status === "off" || pl.status === "standby" || pl.status === "idle");
     n.duration = +(a.media_duration || 0); n.position = +(a.media_position || 0);
     n.positionAt = a.media_position_updated_at ? RW.date(a.media_position_updated_at).getTime() : Date.now();

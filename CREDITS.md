@@ -2,6 +2,14 @@
 
 Thank you to the independent developers, designers and recordists whose work contributes to HomeMode.
 
+## Additions in 1.2.2
+
+- [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) by Microsoft, MIT. See the [licence and third-party notices](homeview_os/www/vendor/ort-1.18.0).
+- [U²-Net](https://github.com/xuebinqin/U-2-Net) by Xuebin Qin and collaborators and [rembg](https://github.com/danielgatis/rembg) by Daniel Gatis. See the [bundled notices](homeview_os/www/vendor/u2netp).
+- [Ionicons](https://github.com/ionic-team/ionicons) by Ionic for the volume glyph, [MIT](homeview_os/www/js/Ionicons-LICENSE.txt).
+- [Arusaky’s Dynamic Island](https://github.com/Arusaky/Dynamic-Island-) informed the compact and expanded layouts. HomeMode uses its own playback and activity glyphs.
+- News headlines and images belong to their respective publishers. Availability and publisher terms vary by feed.
+
 ## Bundled components
 
 | Component | Author / project | Licence recorded in development package |

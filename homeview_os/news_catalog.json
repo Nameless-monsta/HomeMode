@@ -1,0 +1,807 @@
+{
+ "title": "News",
+ "generatedAt": "2026-12-31",
+ "verifiedAt": "2026-12-31",
+ "note": "Publisher feeds verified from this sandbox on 2026-12-31 (HTTP 200, parsed, dated items). Served only through the gateway; see research/feeds.md for exclusions.",
+ "categories": [
+  "World",
+  "UAE & Middle East",
+  "Business",
+  "Technology",
+  "Sport",
+  "Science"
+ ],
+ "sources": [
+  {
+   "id": "bbc-world",
+   "publisher": "BBC News",
+   "name": "BBC News",
+   "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:09Z",
+   "itemsAtFetch": 30,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-middle-east",
+   "publisher": "BBC News",
+   "name": "BBC News",
+   "url": "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "UAE & Middle East",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:31:21Z",
+   "itemsAtFetch": 30,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-business",
+   "publisher": "BBC News",
+   "name": "BBC News",
+   "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "Business",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:09Z",
+   "itemsAtFetch": 49,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-technology",
+   "publisher": "BBC News",
+   "name": "BBC News",
+   "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "Technology",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:09Z",
+   "itemsAtFetch": 21,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-science-environment",
+   "publisher": "BBC News",
+   "name": "BBC News",
+   "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:09Z",
+   "itemsAtFetch": 42,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-sport",
+   "publisher": "BBC Sport",
+   "name": "BBC Sport",
+   "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "en",
+   "category": "Sport",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:09Z",
+   "itemsAtFetch": 73,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-arabic",
+   "publisher": "BBC Arabic",
+   "name": "BBC Arabic",
+   "url": "https://feeds.bbci.co.uk/arabic/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "ar",
+   "category": "World",
+   "region": "Middle East",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:38:50Z",
+   "itemsAtFetch": 25,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-mundo",
+   "publisher": "BBC Mundo",
+   "name": "BBC Mundo",
+   "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "es",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:38:50Z",
+   "itemsAtFetch": 35,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "bbc-afrique",
+   "publisher": "BBC Afrique",
+   "name": "BBC Afrique",
+   "url": "https://feeds.bbci.co.uk/afrique/rss.xml",
+   "host": "feeds.bbci.co.uk",
+   "hosts": [
+    "feeds.bbci.co.uk",
+    "ichef.bbci.co.uk"
+   ],
+   "language": "fr",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:38:50Z",
+   "itemsAtFetch": 35,
+   "imageField": "media:thumbnail",
+   "terms": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "termsNote": "Terms of Use for the BBC's digital services. \"You can add the BBC News RSS feed to your website or social media account.\" provided the feed is not changed, BBC branding is kept and BBC News is credited; and \"For business use of our RSS feeds you'll need to get our permission, and there may be a fee ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "dw-en-all",
+   "publisher": "Deutsche Welle (DW)",
+   "name": "Deutsche Welle (DW)",
+   "url": "https://rss.dw.com/rdf/rss-en-all",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "en",
+   "category": "World",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:27:55Z",
+   "itemsAtFetch": 117,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-en-bus",
+   "publisher": "Deutsche Welle (DW)",
+   "name": "Deutsche Welle (DW)",
+   "url": "https://rss.dw.com/rdf/rss-en-bus",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "en",
+   "category": "Business",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:30:24Z",
+   "itemsAtFetch": 20,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-ar-all",
+   "publisher": "Deutsche Welle (DW) Arabic",
+   "name": "Deutsche Welle (DW) Arabic",
+   "url": "https://rss.dw.com/rdf/rss-ar-all",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "ar",
+   "category": "World",
+   "region": "Middle East",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:29:23Z",
+   "itemsAtFetch": 51,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-de-all",
+   "publisher": "Deutsche Welle (DW) Deutsch",
+   "name": "Deutsche Welle (DW) Deutsch",
+   "url": "https://rss.dw.com/rdf/rss-de-all",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "de",
+   "category": "World",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:29:23Z",
+   "itemsAtFetch": 80,
+   "imageField": "dwsyn:image/dwsyn:imageURL",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-sp-all",
+   "publisher": "Deutsche Welle (DW) Español",
+   "name": "Deutsche Welle (DW) Español",
+   "url": "https://rss.dw.com/rdf/rss-sp-all",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "es",
+   "category": "World",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:34:35Z",
+   "itemsAtFetch": 13,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-sp-eco",
+   "publisher": "Deutsche Welle (DW) Español",
+   "name": "Deutsche Welle (DW) Español",
+   "url": "https://rss.dw.com/rdf/rss-sp-eco",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "es",
+   "category": "Business",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:35:22Z",
+   "itemsAtFetch": 11,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "dw-sp-cyt",
+   "publisher": "Deutsche Welle (DW) Español",
+   "name": "Deutsche Welle (DW) Español",
+   "url": "https://rss.dw.com/rdf/rss-sp-cyt",
+   "host": "rss.dw.com",
+   "hosts": [
+    "rss.dw.com"
+   ],
+   "language": "es",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RDF (RSS 1.0)",
+   "verifiedAt": "2026-12-31T09:35:22Z",
+   "itemsAtFetch": 9,
+   "imageField": "none",
+   "terms": "https://corporate.dw.com/en/rss-feeds/a-68693346",
+   "termsNote": "Official RSS page: \"Get an overview of all the RSS feeds available for subscription from DW. ... Just copy and paste them into your feed reader.\" No usage restriction stated there; legal notice (https://corporate.dw.com/en/legal-notice/a-15718492) does not mention RSS. Spanish list: https://corporat",
+   "termsRestrictive": false
+  },
+  {
+   "id": "gulf-news-all",
+   "publisher": "Gulf News",
+   "name": "Gulf News",
+   "url": "https://gulfnews.com/stories.rss",
+   "host": "gulfnews.com",
+   "hosts": [
+    "gulfnews.com"
+   ],
+   "language": "en",
+   "category": "UAE & Middle East",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:38:51Z",
+   "itemsAtFetch": 41,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://gulfnews.com/general/faqs-1.1376095",
+   "termsNote": "terms not read: FAQ says \"Don’t forget to check the box to indicate you have read and agreed to the Gulfnews.com RSS terms and conditions\" but that terms page (https://gulfnews.com/gnmedia/gulfnews-com-rss-terms-and-conditions-1.1463258) -> 404. Feed is not linked on site pages.",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-all",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/top-section.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "UAE & Middle East",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:38:51Z",
+   "itemsAtFetch": 20,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-uae",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/uae.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "UAE & Middle East",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-world",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/world.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "World",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-business",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/business.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "Business",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-sports",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/sports.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "Sport",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "khaleej-times-space",
+   "publisher": "Khaleej Times",
+   "name": "Khaleej Times",
+   "url": "https://www.khaleejtimes.com/api/v1/collections/space.rss",
+   "host": "www.khaleejtimes.com",
+   "hosts": [
+    "www.khaleejtimes.com"
+   ],
+   "language": "en",
+   "category": "Science",
+   "region": "UAE",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://www.khaleejtimes.com/",
+   "termsNote": "terms not read: feeds are advertised via <link rel=\"alternate\" type=\"application/rss+xml\"> on the home page; no terms page found (/terms, /terms-and-conditions -> 404).",
+   "termsRestrictive": false
+  },
+  {
+   "id": "nasa-news",
+   "publisher": "NASA",
+   "name": "NASA",
+   "url": "https://www.nasa.gov/news-release/feed/",
+   "host": "www.nasa.gov",
+   "hosts": [
+    "images.nasa.gov",
+    "www.nasa.gov"
+   ],
+   "language": "en",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:55Z",
+   "itemsAtFetch": 10,
+   "imageField": "content:encoded <img>",
+   "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "termsNote": "Guidelines for using NASA Images and Media: \"For educational or informational purposes NASA content – images, audio, video, related media and files used in the rendition of 3-dimensional models, such as texture maps and polygon data in any format – generally are not subject to copyright in the Unite",
+   "termsRestrictive": false
+  },
+  {
+   "id": "nasa-iotd",
+   "publisher": "NASA Image of the Day",
+   "name": "NASA Image of the Day",
+   "url": "https://www.nasa.gov/feeds/iotd-feed/",
+   "host": "www.nasa.gov",
+   "hosts": [
+    "images.nasa.gov",
+    "www.nasa.gov"
+   ],
+   "language": "en",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:29:22Z",
+   "itemsAtFetch": 60,
+   "imageField": "enclosure",
+   "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "termsNote": "Guidelines for using NASA Images and Media: \"For educational or informational purposes NASA content – images, audio, video, related media and files used in the rendition of 3-dimensional models, such as texture maps and polygon data in any format – generally are not subject to copyright in the Unite",
+   "termsRestrictive": false
+  },
+  {
+   "id": "ars-technica",
+   "publisher": "Ars Technica",
+   "name": "Ars Technica",
+   "url": "https://feeds.arstechnica.com/arstechnica/index",
+   "host": "feeds.arstechnica.com",
+   "hosts": [
+    "feeds.arstechnica.com"
+   ],
+   "language": "en",
+   "category": "Technology",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:27:55Z",
+   "itemsAtFetch": 20,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://arstechnica.com/rss-feeds/",
+   "termsNote": "terms not read: https://arstechnica.com/rss-feeds/ -> 403 and https://arstechnica.com/terms/ -> 403/404 from this network; only feeds.arstechnica.com is reachable.",
+   "termsRestrictive": false
+  },
+  {
+   "id": "ars-science",
+   "publisher": "Ars Technica",
+   "name": "Ars Technica",
+   "url": "https://feeds.arstechnica.com/arstechnica/science",
+   "host": "feeds.arstechnica.com",
+   "hosts": [
+    "feeds.arstechnica.com"
+   ],
+   "language": "en",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:31:28Z",
+   "itemsAtFetch": 20,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://arstechnica.com/rss-feeds/",
+   "termsNote": "terms not read: https://arstechnica.com/rss-feeds/ -> 403 and https://arstechnica.com/terms/ -> 403/404 from this network; only feeds.arstechnica.com is reachable.",
+   "termsRestrictive": false
+  },
+  {
+   "id": "ansa-main",
+   "publisher": "ANSA",
+   "name": "ANSA",
+   "url": "https://www.ansa.it/sito/ansait_rss.xml",
+   "host": "www.ansa.it",
+   "hosts": [
+    "www.ansa.it"
+   ],
+   "language": "it",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:36Z",
+   "itemsAtFetch": 38,
+   "imageField": "none",
+   "terms": "https://www.ansa.it/sito/static/condizioni_generali_di_servizio.html",
+   "termsNote": "Condizioni Generali di Servizio, 10.4: \"Tutti i contenuti informativi (per esempio: articoli, foto, video, podcast) sono di titolarità o nella disponibilità di ANSA e pertanto l'utente potrà fruirne esclusivamente ad uso strettamente personale, senza alcuna diversa finalità (ad es. di consultazione ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "ansa-scienza",
+   "publisher": "ANSA",
+   "name": "ANSA",
+   "url": "https://www.ansa.it/canale_scienza_tecnica/notizie/scienzaetecnica_rss.xml",
+   "host": "www.ansa.it",
+   "hosts": [
+    "www.ansa.it"
+   ],
+   "language": "it",
+   "category": "Science",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:21Z",
+   "itemsAtFetch": 35,
+   "imageField": "none",
+   "terms": "https://www.ansa.it/sito/static/condizioni_generali_di_servizio.html",
+   "termsNote": "Condizioni Generali di Servizio, 10.4: \"Tutti i contenuti informativi (per esempio: articoli, foto, video, podcast) sono di titolarità o nella disponibilità di ANSA e pertanto l'utente potrà fruirne esclusivamente ad uso strettamente personale, senza alcuna diversa finalità (ad es. di consultazione ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "ansa-tecnologia",
+   "publisher": "ANSA",
+   "name": "ANSA",
+   "url": "https://www.ansa.it/canale_tecnologia/notizie/tecnologia_rss.xml",
+   "host": "www.ansa.it",
+   "hosts": [
+    "www.ansa.it"
+   ],
+   "language": "it",
+   "category": "Technology",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:20Z",
+   "itemsAtFetch": 14,
+   "imageField": "none",
+   "terms": "https://www.ansa.it/sito/static/condizioni_generali_di_servizio.html",
+   "termsNote": "Condizioni Generali di Servizio, 10.4: \"Tutti i contenuti informativi (per esempio: articoli, foto, video, podcast) sono di titolarità o nella disponibilità di ANSA e pertanto l'utente potrà fruirne esclusivamente ad uso strettamente personale, senza alcuna diversa finalità (ad es. di consultazione ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "ansa-english",
+   "publisher": "ANSA English",
+   "name": "ANSA English",
+   "url": "https://www.ansa.it/english/news/english_nr_rss.xml",
+   "host": "www.ansa.it",
+   "hosts": [
+    "www.ansa.it"
+   ],
+   "language": "en",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:19Z",
+   "itemsAtFetch": 100,
+   "imageField": "enclosure",
+   "terms": "https://www.ansa.it/sito/static/condizioni_generali_di_servizio.html",
+   "termsNote": "Condizioni Generali di Servizio, 10.4: \"Tutti i contenuti informativi (per esempio: articoli, foto, video, podcast) sono di titolarità o nella disponibilità di ANSA e pertanto l'utente potrà fruirne esclusivamente ad uso strettamente personale, senza alcuna diversa finalità (ad es. di consultazione ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "ansamed-arabic",
+   "publisher": "ANSAmed (ANSA)",
+   "name": "ANSAmed (ANSA)",
+   "url": "https://www.ansa.it/ansamednew/ar/notizie/ansamedar_nr_rss.xml",
+   "host": "www.ansa.it",
+   "hosts": [
+    "www.ansa.it"
+   ],
+   "language": "ar",
+   "category": "World",
+   "region": "Middle East",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:42Z",
+   "itemsAtFetch": 70,
+   "imageField": "enclosure",
+   "terms": "https://www.ansa.it/sito/static/condizioni_generali_di_servizio.html",
+   "termsNote": "Condizioni Generali di Servizio, 10.4: \"Tutti i contenuti informativi (per esempio: articoli, foto, video, podcast) sono di titolarità o nella disponibilità di ANSA e pertanto l'utente potrà fruirne esclusivamente ad uso strettamente personale, senza alcuna diversa finalità (ad es. di consultazione ",
+   "termsRestrictive": true
+  },
+  {
+   "id": "spiegel-schlagzeilen",
+   "publisher": "DER SPIEGEL",
+   "name": "DER SPIEGEL",
+   "url": "https://www.spiegel.de/schlagzeilen/index.rss",
+   "host": "www.spiegel.de",
+   "hosts": [
+    "www.spiegel.de"
+   ],
+   "language": "de",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:04Z",
+   "itemsAtFetch": 30,
+   "imageField": "enclosure",
+   "terms": "https://www.spiegel.de/impressum",
+   "termsNote": "Impressum: \"Die SPIEGEL-Verlag Rudolf Augstein GmbH & Co. KG und die DER SPIEGEL GmbH & Co. KG behalten sich eine Nutzung ihrer Inhalte für kommerzielles Text- und Data-Mining im Sinne von § 44b UrhG ausdrücklich vor. Für den Erwerb einer entsprechenden Nutzungslizenz wenden Sie sich bitte an syndic",
+   "termsRestrictive": true
+  },
+  {
+   "id": "lemonde-une",
+   "publisher": "Le Monde",
+   "name": "Le Monde",
+   "url": "https://www.lemonde.fr/rss/une.xml",
+   "host": "www.lemonde.fr",
+   "hosts": [
+    "www.lemonde.fr"
+   ],
+   "language": "fr",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:23Z",
+   "itemsAtFetch": 16,
+   "imageField": "media:content",
+   "terms": "https://www.lemonde.fr/en/about-us/article/2026/03/27/le-monde-rss-feeds_6751860_115.html",
+   "termsNote": "RSS-feeds page, Terms of use: \"The use of Le Monde.fr RSS feeds is reserved for strictly personal, non-professional and non-collective use.\" / \"Any other use must be authorized and a fee paid.\" (syndication@lemonde.fr). -> RESTRICTIVE. Page read via alternate fetch path (direct curl gets a bot wall)",
+   "termsRestrictive": true
+  },
+  {
+   "id": "lemonde-en-une",
+   "publisher": "Le Monde (English edition)",
+   "name": "Le Monde (English edition)",
+   "url": "https://www.lemonde.fr/en/rss/une.xml",
+   "host": "www.lemonde.fr",
+   "hosts": [
+    "www.lemonde.fr"
+   ],
+   "language": "en",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:33:23Z",
+   "itemsAtFetch": 14,
+   "imageField": "media:content",
+   "terms": "https://www.lemonde.fr/en/about-us/article/2026/03/27/le-monde-rss-feeds_6751860_115.html",
+   "termsNote": "RSS-feeds page, Terms of use: \"The use of Le Monde.fr RSS feeds is reserved for strictly personal, non-professional and non-collective use.\" / \"Any other use must be authorized and a fee paid.\" (syndication@lemonde.fr). -> RESTRICTIVE. Page read via alternate fetch path (direct curl gets a bot wall)",
+   "termsRestrictive": true
+  },
+  {
+   "id": "rai-tutti",
+   "publisher": "Rai News",
+   "name": "Rai News",
+   "url": "https://www.rainews.it/rss/tutti",
+   "host": "www.rainews.it",
+   "hosts": [
+    "www.rainews.it"
+   ],
+   "language": "it",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:34:36Z",
+   "itemsAtFetch": 40,
+   "imageField": "media:thumbnail, media:content",
+   "terms": "https://www.rainews.it/rss",
+   "termsNote": "terms not read: https://www.rainews.it/rss (\"Archivio RSS RaiNews\") lists the feeds; no terms page found on the site.",
+   "termsRestrictive": false
+  },
+  {
+   "id": "rai-esteri",
+   "publisher": "Rai News",
+   "name": "Rai News",
+   "url": "https://www.rainews.it/rss/esteri",
+   "host": "www.rainews.it",
+   "hosts": [
+    "www.rainews.it"
+   ],
+   "language": "it",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:34:37Z",
+   "itemsAtFetch": 41,
+   "imageField": "media:thumbnail, media:content",
+   "terms": "https://www.rainews.it/rss",
+   "termsNote": "terms not read: https://www.rainews.it/rss (\"Archivio RSS RaiNews\") lists the feeds; no terms page found on the site.",
+   "termsRestrictive": false
+  },
+  {
+   "id": "elpais-mrss-portada",
+   "publisher": "EL PAÍS",
+   "name": "EL PAÍS",
+   "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
+   "host": "feeds.elpais.com",
+   "hosts": [
+    "feeds.elpais.com"
+   ],
+   "language": "es",
+   "category": "World",
+   "region": "International",
+   "feedType": "RSS 2.0",
+   "verifiedAt": "2026-12-31T09:34:39Z",
+   "itemsAtFetch": 154,
+   "imageField": "media:thumbnail, media:content, content:encoded <img>",
+   "terms": "https://elpais.com/info/rss",
+   "termsNote": "RSS page: \"ELPAÍS ofrece en formato RSS todas sus noticias organizadas por titulares, tipos de contenido, tema o sección.\" / \"ELPAÍS.com incorpora este servicio gratuito en su edición digital\". No restriction stated for feeds. Page read via alternate fetch path (direct curl gets DataDome 403).",
+   "termsRestrictive": false
+  }
+ ],
+ "imageHosts": [
+  "feeds.arstechnica.com",
+  "feeds.bbci.co.uk",
+  "feeds.elpais.com",
+  "gulfnews.com",
+  "ichef.bbci.co.uk",
+  "rss.dw.com",
+  "www.ansa.it",
+  "www.khaleejtimes.com",
+  "www.lemonde.fr",
+  "www.nasa.gov",
+  "www.rainews.it",
+  "www.spiegel.de"
+ ],
+ "excluded": [
+  "guardian",
+  "france24",
+  "the-national",
+  "aljazeera"
+ ]
+}

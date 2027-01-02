@@ -518,52 +518,35 @@
       '<div class="mx-cin" style="padding:' + px(h * 0.16) + ' ' + px(w * 0.1) + ' ' + px(h * 0.08) + '">' + rule + '<div class="mx-ctitle" style="' + f(w * 0.115) + 'margin:' + px(h * 0.03) + ' 0">' + esc(bk.title) + '</div>' + rule +
       '<div class="mx-fill"></div><div class="mx-cauthor ell" style="' + f(w * 0.06) + 'letter-spacing:' + px(w * 0.006) + '">' + esc((bk.author || "").toUpperCase()) + '</div></div></div>';
   }
-  function booksPage(inner, layer) {
-    var W = RW.W, H = RW.H, m = Math.min(W, H), inset = m * 0.045, gap = m * 0.03, land = W > H, st = { lib: undefined };
-    inner.style.background = "rgb(18,18,18)";
-    var sc = scroller("mx-books"); RW.box(sc, 0, 0, W, H); inner.appendChild(sc);
-    topBar(inner, null, false, function () { layer.close(); });
-    largeTitle(inner, window.RW.tr("Books"));
-    var cols = land ? 6 : 4, cw = Math.min((W - 2 * inset - gap * (cols - 1)) / cols, land ? 166 : 158), sgap = Math.max(gap, (W - 2 * inset - cw * cols) / Math.max(1, cols - 1));
-    function open() { if (onApple()) handoff(APPLE.audiobooks); }
-    function draw() {
-      var h = "", books, live = !fake();
-      if (!live) books = BOOKS.map(function (x) { return { title: x[0], author: x[1], c0: rgbF(x[2]), c1: rgbF(x[3]), progress: x[4] }; });
-      else books = st.lib ? st.lib.items.map(function (it) { var sum = 0; for (var i = 0; i < it.title.length; i++) sum += it.title.charCodeAt(i); var p = BOOKS[sum % BOOKS.length]; return { title: it.title, author: it.sub, thumb: it.thumb, c0: rgbF(p[2]), c1: rgbF(p[3]), it: it }; }) : [];
-      st.books = books;
-      if (!live) {
-        var cur = books[0];
-        h += '<div class="mx-cont" data-book="0" style="padding:' + px(m * 0.035) + ';border-radius:' + px(m * 0.045) + '">' + bookCover(cur, m * 0.17) + '<div class="mx-grow" style="margin-left:' + px(m * 0.04) + '">' +
-          '<div style="' + f(m * 0.022) + 'font-weight:600;opacity:.55">CONTINUE</div><div class="mx-clamp2" style="' + f(m * 0.045) + 'font-weight:600;margin-top:' + px(m * 0.01) + '">' + esc(cur.title) + '</div><div style="' + f(m * 0.03) + 'opacity:.65;margin-top:' + px(m * 0.01) + '">' + esc(cur.author) + '</div>' +
-          '<div class="mx-row" style="margin-top:' + px(m * 0.02) + '"><span class="mx-cap" style="width:' + px(m * 0.22) + ';height:' + px(m * 0.008) + '"><i style="width:' + (cur.progress * 100) + '%"></i></span><span style="' + f(m * 0.024) + 'font-weight:500;opacity:.65;margin-left:' + px(m * 0.015) + '">' + Math.round(cur.progress * 100) + '%</span></div>' +
-          (onApple() ? '<div class="mx-orange" style="' + f(m * 0.028) + 'height:' + px(m * 0.075) + ';padding:0 ' + px(m * 0.035) + ';border-radius:' + px(m * 0.0375) + ';margin-top:' + px(m * 0.03) + '">' + icon("book.fill", RW.n(m * 0.028)) + '<span style="margin-left:' + px(m * 0.012) + window.RW.tr('">Continue in Books</span></div>') : "") +
-          '</div></div>';
-        books = books.slice(1);
-      }
-      if (books.length) {
-        var n = live ? Math.min(books.length, (land ? 2 : 3) * cols) : Math.min((land ? 1 : 2) * cols, Math.max(cols, Math.floor(books.length / cols) * cols));
-        h += '<div style="' + f(m * 0.04) + 'font-weight:600;margin-top:' + px(live ? 0 : m * 0.04) + '">' + esc(live ? st.lib.node.title : window.RW.tr("Recent")) + '</div><div class="mx-shelf" style="margin-top:' + px(m * 0.03) + ';width:' + px(W - 2 * inset + sgap + 3) + '">' + books.slice(0, n).map(function (bk, i) {
-          var lab = live ? (bk.author || "") : bk.progress >= 1 ? window.RW.tr("Finished") : bk.progress > 0 ? Math.round(bk.progress * 100) + "%" : window.RW.tr("New");
-          return '<div class="mx-bk" data-book="' + (live ? i : i + 1) + '" style="width:' + px(cw) + ';margin:0 ' + px(sgap) + ' ' + px(m * 0.035) + ' 0">' + bookCover(bk, cw) + '<div class="ell" style="' + f(m * 0.022) + 'font-weight:500;opacity:.55;margin-top:' + px(m * 0.012) + '">' + esc(lab) + '</div></div>';
-        }).join("") + '</div>';
-      } else if (live) {
-        h += st.lib === undefined ? '<div style="' + f(m * 0.03) + window.RW.tr('opacity:.55">Looking for audiobooks in Home Assistant…</div>') :
-          '<div class="mx-cont" style="padding:' + px(m * 0.05) + ';border-radius:' + px(m * 0.045) + ';display:block"><div style="' + f(m * 0.04) + window.RW.tr('font-weight:600">No Audiobooks in Home Assistant</div><div style="') + f(m * 0.028) + 'opacity:.65;margin-top:' + px(m * 0.015) + window.RW.tr('">Music Assistant can add audiobooks from Audiobookshelf or your own files, and they appear here.</div>') +
-          (onApple() ? '<div class="mx-orange" data-book="apple" style="' + f(m * 0.028) + 'height:' + px(m * 0.075) + ';padding:0 ' + px(m * 0.035) + ';border-radius:' + px(m * 0.0375) + ';margin-top:' + px(m * 0.03) + ';display:inline-block;line-height:' + px(m * 0.075) + window.RW.tr('">Open Books</div>') : "") + '</div>';
-      }
-      sc.innerHTML = '<div style="padding:' + px(m * CONTENT_TOP) + ' ' + px(inset) + ' ' + px(inset) + '">' + h + '</div>';
+  function booksPage(inner,layer){
+    var t=RW.tr,el=RW.el("section","books9"),lib,books=[],filtered=[],sort=0;
+    inner.appendChild(el);
+    el.innerHTML='<header><button class="exit9" aria-label="'+esc(t("Close"))+'">×</button><h1>'+esc(t("Books"))+'</h1><input type="search" aria-label="'+esc(t("Search"))+'" placeholder="'+esc(t("Search"))+'"></header><div class="shelf9"><b>'+esc(t("Audiobooks"))+'</b><button></button></div><div class="grid9 rw-scroll"></div>';
+    var grid=el.lastChild,input=el.querySelector("input"),order=el.querySelector(".shelf9 button");
+    el.querySelector(".exit9").onclick=function(){layer.close();};
+    function draw(){
+      order.textContent=t(["Library","Title","Author"][sort])+" ⇅";
+      filtered=books.filter(function(x){return (x.title+" "+(x.sub||"")).toLowerCase().indexOf(input.value.toLowerCase())!==-1;});
+      if(sort)filtered.sort(function(a,b){var key=sort===1?"title":"sub";return String(a[key]||"").localeCompare(String(b[key]||""));});
+      grid.innerHTML=filtered.map(function(x,i){
+        var name=x.title||t("Audiobook"),hue=0;
+        for(var j=0;j<name.length;j++)hue=(hue*31+name.charCodeAt(j))%360;
+        return '<button data-b="'+i+'" '+(x.canPlay?'':'disabled')+'><span class="cover9" style="--h:'+hue+'"><strong>'+esc(name)+'</strong><small>'+esc(x.sub)+'</small>'+(x.thumb?'<img loading="lazy" alt="" src="'+esc(x.thumb)+'">':'')+(x.canPlay?'<i>'+RW.icon("play.fill",14)+'</i>':'')+'</span><b>'+esc(name)+'</b><small>'+esc(x.sub)+'</small></button>';
+      }).join("")||'<div class="empty9">'+RW.icon("book.fill",46)+'<h2>'+esc(t(lib===undefined?"Looking for audiobooks in Home Assistant…":books.length?"No results":"No Audiobooks in Home Assistant"))+'</h2>'+(books.length||lib===undefined?'':'<button>'+esc(t("Refresh"))+'</button>')+'</div>';
     }
-    sc.addEventListener("click", function (e) {
-      var c = closest(e.target, "[data-book]"); if (!c) return; stop(e);
-      var k = c.getAttribute("data-book"), bk = st.books && st.books[+k];
-      if (bk && bk.it && st.lib) { if (bk.it.canPlay) M.play(st.lib.player, bk.it); return; }
-      open();
-    });
-    draw();
-    if (!fake()) M.library("audiobooks", function (lib) { st.lib = lib; draw(); });
-    layer.down = edgeClose(layer);
+    function load(){
+      if(fake()){lib=null;books=BOOKS.map(function(x){return {title:x[0],sub:x[1],canPlay:onApple()};});draw();}
+      else{lib=undefined;draw();M.library("audiobooks",function(v){lib=v||null;books=v&&v.items||[];draw();});}
+    }
+    grid.addEventListener("error",function(e){if(e.target.tagName==="IMG")e.target.remove();},true);
+    input.oninput=draw;order.onclick=function(){sort=(sort+1)%3;draw();};
+    grid.onclick=function(e){
+      var b=e.target.closest("button");if(!b)return;
+      if(!b.hasAttribute("data-b"))return load();
+      var x=filtered[+b.dataset.b];if(lib&&x.canPlay)M.play(lib.player,x);else if(fake()&&onApple())handoff(APPLE.audiobooks);
+    };
+    load();layer.down=edgeClose(layer);
   }
-
   /* ================= Find My ================= */
   function zoneName(state) {
     if (state === "home") return window.RW.tr("Home"); if (state === "not_home") return window.RW.tr("Away"); if (state === "unknown" || state === "unavailable" || !state) return window.RW.tr("No Location");
@@ -785,12 +768,14 @@
   }
   M.photoIndex = (function () { var d = new Date(); return d.getDate() * 24 + d.getHours(); })();
   function photosPage(inner, layer) {
+    var density=+RW.load("photosDensity",0)||0;
     var P = RW.Photos, root = div("hf-photos"), scope = "", current = "", chosen = [], selecting = false, query="", sort="new", albums=false;
     var items = [], folders = [], sources = [], folder, menu, busy, closed, hold, toast, suppress = 0, scroll = 0, notice = "", pending = [];
     inner.appendChild(root);
     function btn(action, text, cls, disabled) {
-      var labels={close:"Close Photos",add:"Add photos",more:"Photo actions",prev:"Previous photo",next:"Next photo"};
-      return '<button type="button" aria-label="'+esc(labels[action]||text)+'" data-act="'+action+'" class="'+(cls||"")+'" '+(disabled?"disabled":"")+'>'+esc(text)+'</button>';
+      var icons={close:"xmark",add:"plus",back:"chevron.left",prev:"chevron.left",next:"chevron.right",more:"ellipsis",favorite:text==="♥"?"heart.fill":"heart",density:"square.grid.2x2.fill"};
+      var labels={density:"Change grid size",favorite:text==="♥"?"Remove from favourites":"Add to favourites",close:"Close Photos",add:"Add photos",more:"Photo actions",prev:"Previous photo",next:"Next photo"};
+      return '<button type="button" aria-label="'+esc(labels[action]||text)+'" data-act="'+action+'" class="'+(cls||"")+'" '+(disabled?"disabled":"")+'>'+(icons[action]&&text!=="Add Photos"?RW.icon(icons[action],19):esc(RW.tr(text)))+'</button>';
     }
     function updateList() {
       var local = P.localNow(), ids = local.map(function(p){return p.id;});
@@ -830,7 +815,7 @@
           foot=btn("library","Library")+'<span>'+folders.length+' albums</span>'+btn("new","New Album");
         }else{
           var last=null;
-          body='<div class="rw-scroll ph-grid"><div class="ph-tools"><input type="search" data-ph-search placeholder="Search photos" value="'+esc(query)+'" aria-label="Search photos">'+btn("sort",sort==="new"?"Newest":"Oldest")+'</div>'+items.map(function(p,k){
+          body='<div class="rw-scroll ph-grid"><div class="ph-tools"><input type="search" data-ph-search placeholder="Search photos" value="'+esc(query)+'" aria-label="Search photos">'+btn("sort",sort==="new"?"Newest":"Oldest")+btn("density","Grid")+'</div>'+items.map(function(p,k){
             var picked=chosen.indexOf(p.name)>=0 && p.managed,date=p.mtime?new Date(p.mtime*1000):null,key=date?date.getFullYear()+"-"+date.getMonth():"Other sources",head="";
             if(last!==key){last=key;head='<h2 class="ph-date">'+esc(date?date.toLocaleDateString(RW.locale||undefined,{month:"long",year:"numeric"}):"Other sources")+'</h2>';}
             return head+'<button type="button" aria-label="'+esc(p.caption||"Photo "+(k+1))+'" data-photo="'+k+'" '+(selecting?(p.managed?'aria-pressed="'+picked+'"':'disabled'):'')+'>'+(p.favorite?'<span class="ph-fav-marker">♥</span>':"")+'</button>';
@@ -839,7 +824,14 @@
             btn("albums","Albums")+'<span>'+items.length+(items.length===1?" photo":" photos")+'</span>'+btn(folder?"manage":"new",folder?"Edit Folder":"New Folder");
         }
       }
-      root.className="hf-photos"+(view?" viewing":"");
+      if(view&&items.length>1){
+        var start=Math.max(0,Math.min(i-3,items.length-7));
+        var strip=items.slice(start,start+7).map(function(x,k){
+          return '<button data-jump="'+(start+k)+'" aria-label="'+esc(x.caption||"Photo "+(start+k+1))+'" aria-pressed="'+(i===start+k)+'">'+(x.src?'<img alt="" src="'+esc(x.thumb||x.src)+'">':String(start+k+1))+'</button>';
+        }).join("");
+        foot=foot.replace("<span>",'<div class="film9">'+strip+'</div><span>');
+      }
+      root.className="hf-photos size9-"+density+(view?" viewing":"");
       root.innerHTML=header+body+'<footer>'+foot+'</footer>'+(notice||P.folderError?'<button class="ph-note" role="status" data-act="dismiss">'+esc(notice||"Folders unavailable")+'</button>':"");
       Array.prototype.forEach.call(root.querySelectorAll("[data-photo]"),function(el){
         var p=items[+el.dataset.photo], img=document.createElement("img");
@@ -918,6 +910,8 @@
     root.addEventListener("click",function(e){
       stop(e);
       if(busy || Date.now()<suppress)return;
+      var jump=e.target.closest("[data-jump]");
+      if(jump&&current&&!menu){current=items[+jump.dataset.jump].id;return draw();}
       var t=e.target.closest("[data-act],[data-photo]");
       if(!t || (t===menu && e.target!==menu) || t.disabled)return;
       var a=t.dataset.act, i=+t.dataset.photo, p=items[i], n;
@@ -929,6 +923,7 @@
         return draw();
       }
       if(a==="close")return layer.close();
+      if(a==="density"){density=(density+1)%3;RW.save("photosDensity",density);return draw();}
       if(a==="more")return details(position());
       if(a==="folders")return choices(false);
       if(a==="albums"){albums=true;current="";query="";draw();return;}

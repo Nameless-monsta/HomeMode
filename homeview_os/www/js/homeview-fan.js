@@ -16,8 +16,8 @@ function quant(r,v){return Math.max(r.min,Math.min(r.max,+(r.min+Math.round((v-r
 function model(id){let m=mapped(id),rows=A.controls(id),get=k=>rows.find(r=>r.key===k),pr=get("preset"),p=pr?.options||[],auto=p.find(v=>/^auto(?:matic)?$/i.test(v)),manual=p.find(v=>/^(manual|normal|off|none)$/i.test(v)),on=raw(id).state==="on",sr=get("speed"),dir=get("direction"),osc=get("oscillation");return {m,on,reached:valid(id)&&H.connected,power:get("power"),speed:sr,preset:pr,auto,manual,autoOn:!!auto&&at(id).preset_mode===auto,dir,osc,angle:range(m.angle),center:range(m.center),timer:range(m.timer),night:valid(m.night),quality:valid(m.quality)?fmt(raw(m.quality).state):null,monitor:valid(m.monitor)};}
 function command(id,service,data){return {id,domain:dom(id),service,data:data||{}};}
 function setNum(r,v){return r&&command(r.id,"set_value",{value:quant(r,v)});}
-function mount(inner,layer,id){
- const {frame,title,time}=A.deviceFrame(inner,layer,id,"fan");frame.classList.add("hf-panel");
+function mount(inner,layer,id,ref){
+ const {frame,title,time}=A.deviceFrame(inner,layer,id,"fan",ref);frame.classList.add("hf-panel");
  const body=RW.el("div","hv-shared-fan-body rw-scroll"),feedback=RW.el("div","hv-shared-fan-feedback");
  feedback.setAttribute("role","status");frame.append(body,feedback);
  let bindings=null,tab="controls",closed=false,busy=false,drag=false,mapping=false,signature="",actions=[],history=null,historySeq=0;
@@ -46,7 +46,7 @@ function mount(inner,layer,id){
  function render(force){
    if(closed||busy||drag||(!force&&body.contains(document.activeElement)&&document.activeElement.matches("input,select")))return;
    const s=model(id),a=at(id),n=H.byId(id),disabled=!s.reached,off=disabled||!s.on,sig=JSON.stringify([s,a.direction,a.oscillating,a.preset_mode,Object.values(s.m).map(k=>raw(k).state),mapping,history,tab]);
-   title.textContent=n?.name||friendly(id);time.textContent=RW.clock(new Date());
+   if(RW.Alias)RW.Alias.setText(title,id,ref);else title.textContent=n?.name||friendly(id);time.textContent=RW.clock(new Date());
    if(!force&&sig===signature)return;signature=sig;actions=[];
    const scroll=body.scrollTop,p=s.speed?.value||0;
    const status=s.reached?(s.on?(s.autoOn?tr("Auto"):s.speed?Math.round(p)+"%":tr("On")):tr("Off")):tr("Unavailable");
@@ -92,6 +92,6 @@ function mount(inner,layer,id){
  body.onpointercancel=()=>{drag=false;render(true);};
  layer.update=()=>render(false);layer.minute=()=>{time.textContent=RW.clock(new Date());};layer.resizeContent=()=>render(false);layer.willClose=()=>{closed=true;historySeq++;};render(true);
 }
-function open(id,from){if(!H.states[id])return;const layer=RW.App.morph(from,"#252b36",true,(inner,l)=>{l.name="accessoryControls";mount(inner,l,id);});layer.open();}
+function open(id,from,ref){if(!H.states[id])return;const layer=RW.App.morph(from,"#252b36",true,(inner,l)=>{l.name="accessoryControls";mount(inner,l,id,ref);});layer.open();}
 RW.FanPanel={open,mount,mapped,model,handles:id=>dom(id)==="fan"};
 })(window.RW);

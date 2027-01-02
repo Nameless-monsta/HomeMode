@@ -1,8 +1,15 @@
-# HomeMode 1.0.0 — private iPad test build
+# HomeMode 1.2.2
 
-**Private pre-release**: this is the previous installable runtime with consolidated version metadata, cache invalidation and release links. The public repository is not yet available. No on-device validation is claimed.
+For a first installation, follow the [repository guide](README.md#installation). Sign in to Home Assistant as an administrator.
 
+## Update from the HomeMode repository
 
+1. Create a backup including HomeMode. Keep your browser data and the current installation.
+2. Open **Settings → Apps → Install app → ⋮ → Check for updates**. Return to **Settings → Apps → HomeMode**.
+3. Choose **Update** when 1.2.2 appears. Start the app if stopped and reopen the panel. Refresh once if the old interface remains.
+4. Check **Settings → About** in HomeMode. Test the Island, a timer and a device tile. Confirm that your photos and layout remain available.
+
+If the update is missing, check whether your app was installed from the HomeMode repository. A manually copied local app or HomeMode Test uses a separate installation. Pushing to GitHub will not update those copies. To roll back, restore your pre-update backup.
 
 ## Sidebar icon
 
@@ -12,16 +19,6 @@ Skip this section if the HomeMode icon already works. The sidebar module is unch
 2. Merge sidebar/configuration-snippet.yaml into /config/configuration.yaml. Replace old homemode icons.js entries with v=3. Keep other frontend settings and list entries. Only one frontend key should exist. The ES5 list supports older clients.
 3. Check your Home Assistant configuration and restart Home Assistant. Reload each client. Open /local/homemode/icons.js?v=3 on the HA origin and verify it returns JavaScript. In a temporary dashboard card, enter homemode:logo as the icon. Expect the rounded display and short stand, tinted by the HA theme.
 
-
-## Updating your existing HAOS app
-
-1. Back up your current HomeMode local app folder before replacing it. Keep the backup outside the local apps directory.
-2. Stop HomeMode in Home Assistant.
-3. Extract this ZIP. Replace the source folder in your HA Samba local apps share with the extracted `homeview_os` folder. The resulting path must be `/local_apps/homeview_os/config.yaml` (older installations may expose `/addons/homeview_os/config.yaml`). Do not nest a second folder inside it. Prefer replacing the folder rather than merging so removed demo assets disappear.
-4. In HA **Settings → Apps → Install app → ⋮ → Check for updates**, open the local HomeMode app and update to **1.0.0** (rebuild if necessary). Keep the existing app/slug; **do not uninstall or delete its stored data**.
-5. Start the app and select Open Web UI. Hard-refresh Safari (avoid clearing website data before the first profile migration).
-
-The app uses HA Supervisor ingress and the Core API. No separate server, external port, licence key, copied HA token or additional hardware is required. Building the container may use the usual base image and Alpine packages. The runtime communicates locally with HA.
 
 ## Before clearing browser data
 
@@ -74,8 +71,4 @@ Long press a tile or widget. Swipe horizontally or tap a bottom segment. Open th
 
 ## News
 
-Open News in the drawer or search Settings for News. The app can open without a feed. Headlines come from Home Assistant Feedreader events or sensors with an entries list.
-
-## Release candidate checks
-
-The installation uses administrator ingress. Confirm access from each kiosk before deployment. Test touch, scrolling, media permissions, display sleep and orientation on hardware. This archive has not been installed on a physical Echo Show or iPad. Review upstream redistribution permissions before public distribution.
+Open News, tap **+**, select publishers and choose **Done**. Reopen News in the same browser to check your choices. Internet access is required for online articles.

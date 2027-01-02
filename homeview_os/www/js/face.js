@@ -211,7 +211,7 @@
       else if (sizeChanged || !t.drawn || t.stale || t.kindKey !== it.kind + "|" + it.param + "|" + it.icon) {
         // the tile under the finger (lifted or dragged) keeps its node and its contents until it is put down: replacing them
         // ends the touch on iPad (the target leaves the page), the web's form of native's round-15 drag bug
-        if (t.drawn && (t.id === self.dragID || t.id === self.liftedID)) t.stale = true;
+        if (t.drawn && (t.id === self.dragID || t.id === self.liftedID || t.id === self.renamingID)) t.stale = true;
         else if (!t.drawn && self.drawUntil && Date.now() > self.drawUntil) self.undrawn++;
         else { t.drawn = true; t.stale = false; t.kindKey = it.kind + "|" + it.param + "|" + it.icon; self.drawTile(t, r); }
       }
@@ -309,7 +309,7 @@
       "Porch Light, Entry, On", "Thermostat, Living Room, 70 degrees". Built from the words the tile drew. */
   function speakable(t, c, res) {
     var pick = function (sel) { var e = c.querySelector(sel); return e ? String(e.textContent || "").replace(/\s+/g, " ").trim() : ""; };
-    var words = [pick('[data-role="title"]'), pick('[data-role="subtitle"]'), pick('[data-role="value"]')].filter(Boolean);
+    var words = [c._hvFullTitle || pick('[data-role="title"]'), pick('[data-role="subtitle"]'), pick('[data-role="value"]')].filter(Boolean);
     if (!words.length) words = [String(c.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120) || (t.it && t.it.kind) || window.RW.tr("Tile")];
     var label = words.join(", ").replace(/\u00a0/g, " ").replace(/\s*[•·]\s*/g, ", ").replace(/(\d)°/g, "$1 degrees").replace(/(\d)%/g, "$1 percent");
     var it = t.it || {}, a = it.kind === "accessory" && RW.accOf ? RW.accOf(it) : null, toggle = !!(a && RW.controllable && RW.controllable(a) && a.kind !== "thermostat" && a.kind !== "lock" && a.kind !== "garage" && a.kind !== "blinds");
@@ -361,7 +361,7 @@
   Face.prototype.refresh = function (id) { if (RW.FacePrefs) RW.FacePrefs.inst = this.id;
     var self = this;
     Object.keys(this.tiles).forEach(function (k) {
-      var t = self.tiles[k]; if (!t.it || t.dimming || !t.drawn) return;   // (a tile not drawn yet is drawn fresh by the next render)
+      var t = self.tiles[k]; if (!t.it || t.dimming || t.renaming || !t.drawn) return;   // (a tile not drawn yet is drawn fresh by the next render; one being renamed keeps its field)
       if (id && !self.shows(t.it, id)) return;
       if (t.id === self.dragID || t.id === self.liftedID || t.id === self.resizing) { t.stale = true; return; }
       self.drawTile(t, { x: t.x, y: t.y, w: t.w, h: t.h, s: self.modular ? self.rectFor(t.p, t.it).s : 1, trailing: self.modular ? self.rectFor(t.p, t.it).trailing : false });
@@ -418,13 +418,13 @@
     if(it.kind==="accessory"){
       a=RW.accOf(it); if(!a)return false;
       RW.haptic(); if(a.kind==="camera" && RW.LiveCamera) RW.LiveCamera.open(a.id);
-      else RW.App.openDetail(a.id,rect,this);
+      else RW.App.openDetail(a.id,rect,this.tileRef(t));
       return true;
     }
     if(it.kind==="thermostat"){
       src=(t.res&&t.res.hero)||(RW.heroSource?RW.heroSource(it.param):null);
-      if(src&&src.kind==="thermostat"){RW.haptic();RW.App.openDetail(src.t.id,rect,this);return true;}
-      if(src&&src.kind==="sensor"){RW.haptic();RW.App.openDetail(src.a.id,rect,this);return true;}
+      if(src&&src.kind==="thermostat"){RW.haptic();RW.App.openDetail(src.t.id,rect,tileRefFor(this,t,src.t.id));return true;}
+      if(src&&src.kind=="sensor"){RW.haptic();RW.App.openDetail(src.a.id,rect,this.tileRef(t));return true;}
     }
     if(it.kind==="haCamera" && it.param){RW.haptic();if(RW.LiveCamera)RW.LiveCamera.open(it.param);else RW.App.openDetail(it.param,rect,this);return true;}
     if(it.kind==="group" || it.kind==="room" || it.kind==="homeApp"){RW.haptic();RW.App.openScreen("homeApp",rect);return true;}
@@ -438,7 +438,9 @@
     var t = this.tileAt(pt);
     if (this.editing) {
       if (!t) return { claimed: true, move: function () {}, up: function (q) { if (Math.hypot(q.x - pt.x, q.y - pt.y) < 10) self.finish(); }, cancel: function () {} };
-      return this.editTracker(t, pt);
+      // a tap on the tile's own title renames it in place (homeview-tile-alias.js); a drag still reorders
+      var ttl = target && target.closest ? target.closest('[data-role="title"]') : null;
+      return this.editTracker(t, pt, ttl && t.c.contains(ttl) && RW.Alias && RW.Alias.can(t.it) ? ttl : null);
     }
     // Stationary hold on an accessory opens its controls; clock/blank space opens face customization.
     if (!t) return RW.faceHold ? RW.faceHold(this, pt) : null;
@@ -477,12 +479,12 @@
     tr.cancel = function () { clearTimeout(tr.hold); if (tr.dim) tr.dim.end(); };
     return tr;
   };
-  Face.prototype.editTracker = function (t, pt) {
+  Face.prototype.editTracker = function (t, pt, ttl) {
     var self = this, moved = false;
     return { claimed: true,
       // the same tap rule as outside rearranging (TAP_PT of wobble is still a tap: it selects, it doesn't start a drag)
       move: function (q) { var dx = q.x - pt.x, dy = q.y - pt.y; if (moved || Math.hypot(dx,dy)*(RW.S||1)>9) { moved = true; self.dragSoon(t, [dx,dy]); } },
-      up: function (q) { if(moved&&q)self.dragSoon(t,[q.x-pt.x,q.y-pt.y]);self.flushDrag(); if (self.dragID) self.drop(t,true); else { self.selected = self.selected === t.id ? null : t.id; self.picking = null; self.browse = null; self.renderChrome(); } },
+      up: function (q) { if(moved&&q)self.dragSoon(t,[q.x-pt.x,q.y-pt.y]);self.flushDrag(); if (self.dragID) self.drop(t,true); else { self.selected = ttl ? t.id : self.selected === t.id ? null : t.id; self.picking = null; self.browse = null; self.renderChrome(); if (ttl && RW.Alias) RW.Alias.inlineTile(self, t, ttl); } },
       cancel: function () { self.pendingDrag=null; if (self.dragID) self.drop(t,false); } };
   };
   /** Tap: the face is a quick-action surface, independent from the split tiles inside Home. */
@@ -494,8 +496,8 @@
       case "thermostat":
         // the hero's own source: the thermostat's page, the sensor's page, or Weather; nothing with no sensor at all
         var src = (t.res && t.res.hero) || (RW.heroSource ? RW.heroSource(it.param) : { kind: "none" });
-        if (src.kind === "thermostat") RW.App.openDetail(src.t.id, rect, this);
-        else if (src.kind === "sensor") RW.App.openDetail(src.a.id, rect, this);
+        if (src.kind === "thermostat") RW.App.openDetail(src.t.id, rect, tileRefFor(this, t, src.t.id));
+        else if (src.kind === "sensor") RW.App.openDetail(src.a.id, rect, this.tileRef(t));
         else if (src.kind === "outdoor") RW.App.openScreen("weather", rect);
         return;
       case "clock": RW.App.openScreen("worldClock", rect); return;
@@ -505,7 +507,7 @@
       case "scene": var sc = RW.sceneOf(it); if (sc) { Home.run(sc); this.flash(t); } return;
       case "accessory":
         var a = RW.accOf(it); if (!a) return;
-        if (RW.AccessoryControls) RW.AccessoryControls.quick(a,rect);
+        if (RW.AccessoryControls) RW.AccessoryControls.quick(a, rect, null, this.tileRef(t));
         else Home.toggle(a);
         return;
       case "group": case "room": RW.toggleAll(RW.members(it)); return;
@@ -660,7 +662,10 @@
     if(plan.changed){this.save(plan.layout);this.selected=id;this.render(true);RW.haptic();}
     return true;
   };
-  Face.prototype.save = function (g) { G.store.set(this.id, g); };
+  Face.prototype.save = function (g) { G.store.set(this.id, g); if (RW.Alias && !this._noSweep) RW.Alias.sweep(this.id); };   // names of tiles that are gone go with them
+  /** The tile reference the popups rename through (homeview-tile-alias.js). */
+  Face.prototype.tileRef = function (t) { return RW.Alias ? RW.Alias.ref(this, t) : null; };
+  function tileRefFor(face, t, entity) { var r = face.tileRef(t); if (r) r.entity = entity; return r; }
   Face.prototype.resize = function (id, size) {
     var g = G.clone(this.layout()), got = G.resize(g, id, size, this.geo.cols, this.geo.rows);
     if(got){this.save(g);this.render(true);RW.haptic();}
@@ -725,10 +730,11 @@
   /** A − badge's tap: the tile goes at once, and for 5 s an Undo pill puts it and the whole layout back exactly as they were. */
   Face.prototype.removeWithUndo = function (id) {
     var self = this, before = G.clone(this.layout()), hadDraft = !!this.draft, name = this.tileName(id);
-    this.remove(id);
+    this._noSweep = true;   // the name waits with the tile for Undo
+    this.remove(id); this._noSweep = false;
     clearTimeout(this.undoT);
     this.undoRemove = { layout: before, draft: hadDraft, name: name };
-    this.undoT = setTimeout(function () { self.undoRemove = null; self.renderChrome(); }, 5000);
+    this.undoT = setTimeout(function () { self.undoRemove = null; self.renderChrome(); if (RW.Alias) RW.Alias.sweep(self.id); }, 5000);
     this.renderChrome();
   };
   Face.prototype.undoRemoval = function () {
@@ -741,6 +747,7 @@
     if(this.gridOperation&&this.dragID)this.drop(this.tiles[this.dragID],false);
     else if(this.gridOperation){this.draft=this.gridOperation.oldDraft;this.gridOperation=null;this.resizing=null;this.gridTarget(null);}
     clearTimeout(this.undoT); this.undoRemove = null;   // Done makes a removal final
+    if (RW.Alias) RW.Alias.sweep(this.id);
     if (this.draft) { this.save(this.draft); this.draft = null; }
     this.editing = false; this.selected = null; this.picking = null; this.browse = null; this.adding = false; this.dragID = null; this.liftedID = null;
     if(this.gridHint&&this.gridHint.parentNode)this.gridHint.parentNode.removeChild(this.gridHint);this.gridHint=null;clearTimeout(this.gridHintT);
@@ -840,9 +847,28 @@
     chg.setAttribute("aria-label", "Change…"); chg.setAttribute("role", "button");
     chg.onclick = function (e) { e.stopPropagation(); self.browse = null; self.picking = self.picking === it.id ? null : it.id; self.renderChrome(); };
     el.appendChild(chg);
+    // Rename (accessible: a focusable button, also for a tile that shows no title): the one editor over the tile's title (homeview-tile-alias.js)
+    if (RW.Alias && RW.Alias.can(it)) {
+      var rn = RW.el("div", "sz chg" + (compact ? "" : " hv-rn"), RW.esc(RW.tr("Rename")));
+      rn.style.height = px(44); rn.style.fontSize = px(22); rn.style.padding = "0 " + px(compact ? 11 : 14); rn.style.borderRadius = px(22);
+      rn.setAttribute("role", "button"); rn.tabIndex = 0; rn.setAttribute("aria-label", RW.tr("Rename"));
+      rn.onclick = function (e) { e.stopPropagation(); self.renameTile(it.id); };
+      rn.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); self.renameTile(it.id); } };
+      el.appendChild(rn);
+    }
     el.style.left = px(x); el.style.top = px(y - barH / 2);
     el.style.webkitTransform = el.style.transform = "translateX(-50%)";
     return { el: el, rect: { x: x - half, y: y - barH / 2, w: half * 2, h: barH } };
+  };
+  /** Edit mode: rename a tile in place over its own title (or a field over the tile when it shows no title). */
+  Face.prototype.renameTile = function (id) {
+    var t = this.tiles[id], it = this.layout().filter(function (x) { return x.id === id; })[0];
+    if (!t || !it || !RW.Alias || !RW.Alias.can(it)) return false;
+    var host = t.c.querySelector('[data-role="title"]');
+    if (host) return RW.Alias.inlineTile(this, t, host);
+    host = RW.el("div", "hv-alias-float"); host.style.cssText = "position:absolute;left:50%;top:50%;width:72%;height:40px;margin:-20px 0 0 -36%;color:#fff;font-size:20px;font-weight:600;text-align:center;line-height:40px";
+    t.c.appendChild(host);
+    return RW.Alias.inlineTile(this, t, host);
   };
   /** The bottom bar's rect (+ / Customize / Done), canvas pts: 44 pt high, centred on the face's bottom edge. */
   Face.prototype.bottomBarRect = function () { var b = this.barInset(); return { x: RW.W / 2 - 230, y: RW.H - b - 46, w: 460, h: 46 }; };
@@ -977,6 +1003,7 @@
     var ok2 = this.sizesOf(kind);
     if (ok2.indexOf(it.size) < 0) { var order = G.SIZES, cur = order.indexOf(it.size); g[i].size = ok2.slice().sort(function (a, b) { return Math.abs(order.indexOf(a) - cur) - Math.abs(order.indexOf(b) - cur); })[0] || "small"; g[i].w = g[i].h = null; }
     if (g[i].kind !== kind) g[i].icon = null;
+    if ((g[i].kind !== kind || g[i].param !== (param == null ? null : param)) && RW.Alias) RW.Alias.remove(this.id, it.id, g[i].param);   // a replacement tile never inherits the name
     g[i].kind = kind; g[i].param = param == null ? null : param;
     this.save(g); this.render(true);
   };

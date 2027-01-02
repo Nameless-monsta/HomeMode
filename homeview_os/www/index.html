@@ -9,129 +9,161 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HomeMode">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="img/icon-180.png?v=100">
-<link rel="apple-touch-icon" sizes="57x57" href="img/icon-57.png?v=100">
-<link rel="apple-touch-icon" sizes="72x72" href="img/icon-72.png?v=100">
-<link rel="apple-touch-icon" sizes="76x76" href="img/icon-76.png?v=100">
-<link rel="apple-touch-icon" sizes="114x114" href="img/icon-114.png?v=100">
-<link rel="apple-touch-icon" sizes="120x120" href="img/icon-120.png?v=100">
-<link rel="apple-touch-icon" sizes="144x144" href="img/icon-144.png?v=100">
-<link rel="apple-touch-icon" sizes="152x152" href="img/icon-152.png?v=100">
-<link rel="apple-touch-icon" sizes="167x167" href="img/icon-167.png?v=100">
-<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png?v=100">
-<link rel="apple-touch-icon-precomposed" href="apple-touch-icon-precomposed.png?v=100">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=100">
-<link rel="manifest" href="manifest.json?v=100">
-<link rel="preload" href="fonts/inter-400.woff2?v=100" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-600.woff2?v=100" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/brand/wordmark-slate.png?v=100" as="image">
-<link rel="preload" href="img/brand/wordmark-white.png?v=100" as="image">
+<link rel="apple-touch-icon" href="img/icon-180.png?v=1220">
+<link rel="apple-touch-icon" sizes="57x57" href="img/icon-57.png?v=1220">
+<link rel="apple-touch-icon" sizes="72x72" href="img/icon-72.png?v=1220">
+<link rel="apple-touch-icon" sizes="76x76" href="img/icon-76.png?v=1220">
+<link rel="apple-touch-icon" sizes="114x114" href="img/icon-114.png?v=1220">
+<link rel="apple-touch-icon" sizes="120x120" href="img/icon-120.png?v=1220">
+<link rel="apple-touch-icon" sizes="144x144" href="img/icon-144.png?v=1220">
+<link rel="apple-touch-icon" sizes="152x152" href="img/icon-152.png?v=1220">
+<link rel="apple-touch-icon" sizes="167x167" href="img/icon-167.png?v=1220">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png?v=1220">
+<link rel="apple-touch-icon-precomposed" href="apple-touch-icon-precomposed.png?v=1220">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=1220">
+<link rel="manifest" href="manifest.json?v=1220">
+<link rel="preload" href="fonts/inter-400.woff2?v=1220" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-600.woff2?v=1220" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/brand/wordmark-slate.png?v=1220" as="image">
+<link rel="preload" href="img/brand/wordmark-white.png?v=1220" as="image">
 <script>try{var a=localStorage.getItem("homeview.appearance");if(a==="dark"||a==="light"){document.documentElement.setAttribute("data-appearance",a);if(a==="dark")document.documentElement.classList.add("hv-dark");}}catch(e){}</script>
 <script>try{var n=JSON.parse(localStorage.getItem("hv.nightMode")||"null");if(n&&n.enabled===true){var ok=false,h=new Date().getHours();if(n.mode==="manual"&&n.on)ok=true;else if(n.mode==="schedule"){var s=n.start!=null?+n.start:22,e=n.end!=null?+n.end:7;ok=s>e?(h>=s||h<e):(h>=s&&h<e);}if(ok||(n.mode!=="manual"&&n.autoReturn===false&&n.pinned)){document.documentElement.classList.add("night-mode");document.documentElement.style.setProperty("--nm-brightness",(0.34+0.38*((n.intensity!=null?+n.intensity:55)/100)).toFixed(3));}}}catch(e){}</script><!-- Night Mode before first paint (sun/entity modes are judged once Home Assistant's states arrive) -->
 <script>try{var t=JSON.parse(localStorage.getItem("hv.textSize")||"0");if(t>0)document.documentElement.style.setProperty("--hv-type",["1","1.12","1.25","1.5"][t]||"1");}catch(e){}</script><!-- Text Size, applied before first paint (A-AC-01) -->
+<script>/* Early-start error path (1.2.0 WIP2): if a script fails to load or run during start-up and HomeMode never boots, a
+   minimal message with Reload appears even though the main bundle could not initialise. The error text is sanitised: no URLs,
+   no query strings, no tokens. Visible text is translated for every supported locale. */
+(function(){var bad=0,seen=0;
+window.addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName&&/^(SCRIPT|LINK)$/.test(String(t.tagName).toUpperCase())){bad++;return;}if(e&&e.message)seen++;},true);
+var T={en:["HomeMode could not start on this display.","Reload"],de:["HomeMode konnte auf diesem Display nicht starten.","Neu laden"],
+fr:["HomeMode n’a pas pu démarrer sur cet écran.","Recharger"],es:["HomeMode no pudo iniciarse en esta pantalla.","Volver a cargar"],
+it:["HomeMode non si è avviato su questo schermo.","Ricarica"]};
+var lang="en";try{var l=localStorage.getItem("rw.language");if(l&&T[l])lang=l;else{var n=(navigator.language||"").toLowerCase().split("-")[0];if(T[n])lang=n;}}catch(e){}
+function show(){var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;background:rgba(28,28,30,.94);color:#fff;border-radius:18px;padding:24px 28px;max-width:70%;text-align:center;font:500 17px -apple-system,'Helvetica Neue',Arial,sans-serif";
+d.innerHTML='<div style="font-size:19px;font-weight:600;margin-bottom:8px"></div><div style="opacity:.6;font-size:13px;margin:8px 0 16px"></div><button type="button" style="height:44px;min-width:140px;border-radius:22px;border:0;background:#0a84ff;color:#fff;font:600 16px -apple-system,Helvetica Neue,Arial,sans-serif"></button>';
+var n=d.childNodes;n[0].textContent=T[lang][0];n[1].textContent=(bad?"":"")+("script errors: "+(bad+seen));n[2].textContent=T[lang][1];
+n[2].addEventListener("click",function(){location.reload();});document.body.appendChild(d);}
+var waited=0;
+(function check(){if(window.RW&&RW.App&&RW.App.stage)return;/* bootTime alone is not proof: main.js sets it before go(), and a bundle can crash after it (a missing script leaves a half-booted shell with an empty stage); the stage exists only when App.boot got that far */if(waited>=18000)return;if(bad||seen){show();return;}waited+=3000;setTimeout(check,3000);})();
+})();</script>
 <style>#hv-launch{position:fixed;inset:0;z-index:2147483647;background:#f8f8fa;display:flex;align-items:center;justify-content:center}#hv-launch img{width:min(46vw,380px);max-width:78%;height:auto}#hv-launch .hv-launch-dark{display:none}@media(prefers-color-scheme:dark){#hv-launch{background:#101012}#hv-launch .hv-launch-light{display:none}#hv-launch .hv-launch-dark{display:block}}</style>
-<link rel="stylesheet" href="css/inter.css?v=100">
-<link rel="stylesheet" href="css/app.css?v=100">
-<link rel="stylesheet" href="css/app-music.css?v=100">
-<link rel="stylesheet" href="css/app-clock.css?v=100">
-<link rel="stylesheet" href="css/app-media.css?v=100">
-<link rel="stylesheet" href="css/homeview-findmy.css?v=100">
-<link rel="stylesheet" href="css/homeview-tv.css?v=100">
-<link rel="stylesheet" href="css/homeview-soundscapes.css?v=100">
-<link rel="stylesheet" href="css/faces.css?v=100">
-<link rel="stylesheet" href="css/faces/fade.css?v=100">
-<link rel="stylesheet" href="css/homeview-face-editor.css?v=100">
-<link rel="stylesheet" href="css/app-extra.css?v=100">
-<link rel="stylesheet" href="css/display-essentials.css?v=100">
-<link rel="stylesheet" href="css/photos-displays.css?v=100">
-<link rel="stylesheet" href="css/homeview-theme.css?v=100">
-<link rel="stylesheet" href="css/homeview-night-mode.css?v=100">
-<link rel="stylesheet" href="css/homeview-control-center.css?v=100">
+<link rel="stylesheet" href="css/inter.css?v=1220">
+<link rel="stylesheet" href="css/app.css?v=1220">
+<link rel="stylesheet" href="css/app-music.css?v=1220">
+<link rel="stylesheet" href="css/app-clock.css?v=1220">
+<link rel="stylesheet" href="css/app-media.css?v=1220">
+<link rel="stylesheet" href="css/homeview-findmy.css?v=1220">
+<link rel="stylesheet" href="css/homeview-tv.css?v=1220">
+<link rel="stylesheet" href="css/homeview-soundscapes.css?v=1220">
+<link rel="stylesheet" href="css/faces.css?v=1220">
+<link rel="stylesheet" href="css/faces/fade.css?v=1220">
+<link rel="stylesheet" href="css/homeview-face-editor.css?v=1220">
+<link rel="stylesheet" href="css/app-extra.css?v=1220">
+<link rel="stylesheet" href="css/display-essentials.css?v=1220">
+<link rel="stylesheet" href="css/photos-displays.css?v=1220">
+<link rel="stylesheet" href="css/homeview-theme.css?v=1220">
+<link rel="stylesheet" href="css/homeview-night-mode.css?v=1220">
+<link rel="stylesheet" href="css/homeview-control-center.css?v=1220">
 
-<link rel="stylesheet" href="css/homeview-calendar-face.css?v=100">
-<link rel="stylesheet" href="css/homeview-flow.css?v=100">
-<link rel="stylesheet" href="css/homeview-settings.css?v=100">
-<link rel="stylesheet" href="css/homeview-accessories.css?v=100">
-<link rel="stylesheet" href="css/homeview-wallpapers.css?v=100">
-<link rel="stylesheet" href="css/homeview-refined.css?v=100">
-<link rel="icon" media="(prefers-color-scheme:dark)" href="img/brand/icon-dark.png?v=100">
-<link rel="icon" media="(prefers-color-scheme:light)" href="img/icon-512.png?v=100">
-<link rel="stylesheet" href="css/homeview-appliances.css?v=100">
-<link rel="stylesheet" href="css/app-safari.css?v=100">
-<link rel="stylesheet" href="css/app-tutorial.css?v=100">
-<link rel="stylesheet" href="css/homeview-setup.css?v=100">
-<script src="js/homemode-icon.js?v=100"></script>
+<link rel="stylesheet" href="css/homeview-calendar-face.css?v=1220">
+<link rel="stylesheet" href="css/homeview-flow.css?v=1220">
+<link rel="stylesheet" href="css/homeview-settings.css?v=1220">
+<link rel="stylesheet" href="css/homeview-accessories.css?v=1220">
+<link rel="stylesheet" href="css/homeview-wallpapers.css?v=1220">
+<link rel="stylesheet" href="css/homeview-refined.css?v=1220">
+<link rel="icon" media="(prefers-color-scheme:dark)" href="img/brand/icon-dark.png?v=1220">
+<link rel="icon" media="(prefers-color-scheme:light)" href="img/icon-512.png?v=1220">
+<link rel="stylesheet" href="css/homeview-appliances.css?v=1220">
+<link rel="stylesheet" href="css/app-safari.css?v=1220">
+<link rel="stylesheet" href="css/app-tutorial.css?v=1220">
+<link rel="stylesheet" href="css/homeview-setup.css?v=1220">
+<link rel="stylesheet" href="css/homemode-alias.css?v=1220">
+<script src="js/homemode-icon.js?v=1220"></script>
+<link rel="stylesheet" href="css/hm-news.css?v=1220">
+<link rel="stylesheet" href="css/glass5.css?v=1220"><link rel="stylesheet" href="css/island.css?v=1220"><link rel="stylesheet" href="css/player8.css?v=1220"><link rel="stylesheet" href="css/refine.css?v=1220">
 </head>
 <body>
 <div id="voice-satellite-ui" style="--siri-island-enabled:1;--siri-island-shape:circle;--siri-island-entrance:drop;pointer-events:none"><div class="vs-rainbow-bar"></div></div>
-<script type="module" src="siri/dist/siri-island.js?v=100"></script>
+<script type="module" src="siri/dist/siri-island.js?v=1220"></script>
 <div id="stage"></div>
 <div id="hv-launch" role="status" aria-label="HomeMode is starting">
-  <img class="hv-launch-light" src="img/brand/wordmark-slate.png?v=100" alt="HomeMode">
-  <img class="hv-launch-dark" src="img/brand/wordmark-white.png?v=100" alt="HomeMode">
+  <img class="hv-launch-light" src="img/brand/wordmark-slate.png?v=1220" alt="HomeMode">
+  <img class="hv-launch-dark" src="img/brand/wordmark-white.png?v=1220" alt="HomeMode">
 </div>
-<script src="js/homeview-launch.js?v=100"></script>
-<script src="js/compat.js?v=100"></script>
-<script src="js/i18n.js?v=100"></script>
-<script src="js/util.js?v=100"></script>
-<script src="js/icons.js?v=100"></script>
-<script src="js/homeview-profile.js?v=100"></script>
-<script src="js/sf-symbols.js?v=100"></script>
-<script src="js/data.js?v=100"></script>
-<script src="js/grid.js?v=100"></script>
-<script src="js/tiles.js?v=100"></script>
-<script src="js/homeview-wallpapers.js?v=100"></script>
-<script src="js/face.js?v=100"></script>
-<script src="js/picker.js?v=100"></script>
-<script src="js/modular.js?v=100"></script>
-<script src="js/shell.js?v=100"></script>
-<script src="js/homeview-control-center.js?v=100"></script>
-<script src="js/music.js?v=100"></script>
-<script src="js/qr.js?v=100"></script>
-<script src="js/homeview-accessories.js?v=100"></script>
-<script src="js/homeview-fan.js?v=100"></script>
+<script src="js/homeview-launch.js?v=1220"></script>
+<script src="js/compat.js?v=1220"></script>
+<script src="js/i18n.js?v=1220"></script>
+<script src="js/util.js?v=1220"></script>
+<script src="js/homeview-recovery.js?v=1220"></script><!-- connection recovery panel (1.2.0 WIP2) -->
+<script src="js/homeview-access.js?v=1220"></script><!-- Guest Mode: display identity and the gateway's policy (1.2.0) -->
+<script src="js/icons.js?v=1220"></script>
+<script src="js/homeview-profile.js?v=1220"></script>
+<script src="js/sf-symbols.js?v=1220"></script>
+<script src="js/data.js?v=1220"></script>
+<script src="js/grid.js?v=1220"></script>
+<script src="js/tiles.js?v=1220"></script>
+<script src="js/homeview-wallpapers.js?v=1220"></script>
+<script src="js/face.js?v=1220"></script>
+<script src="js/picker.js?v=1220"></script>
+<script src="js/modular.js?v=1220"></script>
+<script src="js/shell.js?v=1220"></script>
+<script src="js/homeview-pixel-shift.js?v=1220"></script>
+<script src="js/homeview-tile-alias.js?v=1220"></script>
+<script src="js/homeview-depth.js?v=1220"></script>
+<script src="js/homeview-control-center.js?v=1220"></script>
+<script src="js/ion8.js?v=1221"></script>
+<script src="js/music.js?v=1220"></script>
+<script src="js/qr.js?v=1220"></script>
+<script src="js/homeview-accessories.js?v=1220"></script>
+<script src="js/homeview-fan.js?v=1220"></script>
 
-<script src="js/homeview-appliances.js?v=100"></script>
+<script src="js/homeview-appliances.js?v=1220"></script>
 
-<script src="js/pages.js?v=100"></script>
-<script src="js/homeview-theme.js?v=100"></script>
-<script src="js/homeview-night-mode.js?v=100"></script>
-<script src="js/settings.js?v=100"></script>
-<script src="js/homeview-inventory.js?v=100"></script>
-<script src="js/language-settings.js?v=100"></script>
-<script src="js/home-screen.js?v=100"></script>
-<script src="js/app-icons.js?v=100"></script>
-<script src="js/app-music.js?v=100"></script>
-<script src="js/app-clock.js?v=100"></script>
-<script src="js/app-reminders.js?v=100"></script>
+<script src="js/pages.js?v=1220"></script>
+<script src="js/homeview-theme.js?v=1220"></script>
+<script src="js/homeview-night-mode.js?v=1220"></script>
+<script src="js/settings.js?v=1221"></script>
+<script src="js/homeview-inventory.js?v=1220"></script>
+<script src="js/language-settings.js?v=1220"></script>
+<script src="js/home-screen.js?v=1220"></script>
+<script src="js/app-icons.js?v=1220"></script>
+<script src="js/app-music.js?v=1220"></script>
+<script src="js/app-clock.js?v=1220"></script>
+<script src="js/app-reminders.js?v=1220"></script>
 <script src="vendor/muuri/muuri.min.js"></script>
-<script src="js/homeview-tv.js?v=100"></script>
-<script src="js/homeview-findmy.js?v=100"></script>
-<script src="js/app-media.js?v=100"></script>
-<script src="js/app-safari.js?v=100"></script>
-<script src="js/app-soundscapes.js?v=100"></script>
-<script src="js/homeview-flow-kit.js?v=100"></script>
-<script src="js/homeview-flow.js?v=100"></script>
-<script src="js/face-wheel.js?v=100"></script>
-<script src="js/faces-extra.js?v=100"></script>
-<script src="js/homeview-face-appearance.js?v=100"></script>
-<script src="js/faces/fade.js?v=100"></script>
-<script src="js/camera-viewer.js?v=100"></script>
-<script src="js/app-extra.js?v=100"></script>
-<script src="js/assistant-connect.js?v=100"></script>
-<script src="js/suggestions.js?v=100"></script>
-<script src="js/display-essentials.js?v=100"></script>
-<script src="js/homeview-system-settings.js?v=100"></script>
-<script src="js/photos-import.js?v=100"></script>
-<script src="js/homeview-wallpapers-ui.js?v=100"></script>
-<script src="js/a2hs-hint.js?v=100"></script>
+<script src="js/homeview-tv.js?v=1220"></script>
+<script src="js/homeview-findmy.js?v=1220"></script>
+<script src="js/app-media.js?v=1220"></script>
+<script src="js/app-news.js?v=1220"></script><!-- News: the gateway catalogue, first-run publishers, Today/Following/Saved (1.2.0) -->
+<script src="js/tesla-studio.js?v=1220"></script>
 
-<script src="js/siri-bridge.js?v=100"></script>
-<script src="js/assist.js?v=100"></script>
-<script src="js/bench.js?v=100"></script>
-<script src="js/homeview-settings-navigation.js?v=100"></script>
-<script src="js/app-tutorial.js?v=100"></script>
-<script src="js/homeview-setup.js?v=100"></script>
-<script src="js/main.js?v=100"></script>
+<script src="js/app-island.js?v=1220"></script><!-- the Island: the one compact activity area (timers, charging, playback) (1.2.0) -->
+<script src="js/app-safari.js?v=1220"></script>
+<script src="js/app-soundscapes.js?v=1220"></script>
+<script src="js/homeview-flow-kit.js?v=1220"></script>
+<script src="js/homeview-flow.js?v=1220"></script>
+<script src="js/face-wheel.js?v=1220"></script>
+<script src="js/faces-extra.js?v=1220"></script>
+<script src="js/homeview-face-appearance.js?v=1220"></script>
+<script src="js/faces/fade.js?v=1220"></script>
+<script src="js/face-tesla.js?v=1220"></script><!-- the Tesla Studio face: the clock behind the vehicle render (1.2.0) -->
+<script src="js/camera-viewer.js?v=1220"></script>
+<script src="js/app-extra.js?v=1220"></script>
+<script src="js/assistant-connect.js?v=1220"></script>
+<script src="js/suggestions.js?v=1220"></script>
+<script src="js/display-essentials.js?v=1220"></script>
+<script src="js/homeview-system-settings.js?v=1220"></script>
+<script src="js/homeview-guest-settings.js?v=1220"></script><!-- Settings → Guest Mode (1.2.0) -->
+<script src="js/photos-import.js?v=1220"></script>
+<script src="js/homeview-wallpapers-ui.js?v=1220"></script>
+<script src="js/a2hs-hint.js?v=1220"></script>
+
+<script src="js/siri-bridge.js?v=1220"></script>
+<script src="js/assist.js?v=1220"></script>
+<script src="js/bench.js?v=1220"></script>
+<script src="js/homeview-settings-navigation.js?v=1220"></script>
+<script src="js/app-tutorial.js?v=1220"></script>
+<script src="js/homeview-setup.js?v=1220"></script>
+<script src="js/notices.js?v=1220"></script>
+<script src="js/main.js?v=1220"></script>
 </body>
 </html>

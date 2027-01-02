@@ -7,6 +7,12 @@
   function HA() {
     this.nextId = 1; this.pending = {}; this.subs = {}; this.ws = null; this.fake = null; this.status = window.RW.tr("Connecting…");
     this.retry = 1000; this.onReady = null; this.onStatus = null; this.failedOpens = 0; this.outbox = [];
+    // 1.2.0 WIP2 (the iPadOS 15 connection investigation): every phase of the connection is bounded and diagnosable, so a socket
+    // that never opens, one that opens but never authenticates, or a request that is never answered can no longer leave the
+    // display on "Connecting..." for ever. Retries back off with jitter; stale callbacks are discarded by generation; the stage
+    // and counters are the only diagnostics (no URLs, tokens, nonces or household data ever leave the display).
+    this.gen = 0; this.failedAuths = 0; this.missed = 0; this.attempts = 0; this.reason = ""; this.stage = "config";
+    this.stageAt = Date.now(); this.bootAt = Date.now(); this.live = false; this.everLive = false;
   }
   HA.prototype.start = function (mode) {
     this.mode = mode;
@@ -86,41 +92,75 @@
   HA.prototype.url = function () {
     // ?ws= (a test-only websocket override) is gone: the page only ever talks to its own add-on (security review H1)
     var base = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
-    return base.replace(/^http/, "ws") + "ws?nonce=" + encodeURIComponent(this.gatewayNonce || "");
+    return base.replace(/^http/, "ws") + "ws?nonce=" + encodeURIComponent(this.gatewayNonce || "") + (window.RW.Access ? "&display=" + RW.Access.display : "");   // the display id: the gateway looks up its Guest Mode policy
   };
   HA.prototype.open = function () {
     var self = this;
     if (this.opening) return; this.opening = true;
+    this.attempts++; this.stage = "config"; this.stageAt = Date.now();
     this.setStatus(window.RW.tr("Connecting…"));
     xhr("GET", this.base() + "config.json?ts=" + Date.now(), null, 8000, function (code, cfg) {
       self.opening = false;
       if (code !== 200 || !cfg || !cfg.gateway_nonce || !cfg.ha_configured) {
+        self.reason = code ? "http " + code : (cfg && cfg.ha_configured === false ? "no ha" : "network");   // sanitised: a code, never a URL
         self.setStatus("Home Assistant not connected"); self.later(); return;
       }
       self.gatewayNonce = cfg.gateway_nonce;
+      if (cfg.access && window.RW.Access) RW.Access.apply(cfg.access);   // Guest Mode state for this display (1.2.0)
+      RW.newsCatalogue = !!cfg.news;
       RW.version = cfg.version || RW.version;
       self.openSocket();
     });
   };
+  // 1.2.0 WIP2: how long each phase may take before it counts as a failure (an old display on a slow HA is inside these).
+  var OPEN_MS = 12000, AUTH_MS = 12000, MSG_MS = 25000;
   HA.prototype.openSocket = function () {
-    var self = this, ws;
-    try { ws = new WebSocket(this.url()); } catch (e) { this.later(); return; }
+    var self = this, ws, gen = ++this.gen;
+    clearTimeout(this.openTimer); clearTimeout(this.authTimer);
+    this.stage = "socket"; this.stageAt = Date.now();
+    try { ws = new WebSocket(this.url()); } catch (e) {
+      this.failedOpens++; this.reason = "websocket"; this.stage = "retry";
+      this.setStatus(window.RW.tr("This browser could not open the connection")); this.later(); return;
+    }
     this.ws = ws;
     this.setStatus(window.RW.tr("Connecting…"));
-    ws.onopen = function () { self.everOpened = true; };
+    // the socket must open: on an old WebKit that leaves sockets half-open (WebKit bug 247943 and its kin) no close ever fires,
+    // so the deadline below is the only thing that ends the wait.
+    this.openTimer = setTimeout(function () {
+      if (self.gen !== gen || self.ws !== ws) return;   // a newer attempt owns the cycle
+      self.failedOpens++; self.reason = "open"; self.stage = "retry";
+      try { ws.close(); } catch (e) {}
+      self.setStatus(window.RW.tr("Reconnecting…")); self.later();
+    }, OPEN_MS);
+    ws.onopen = function () {
+      if (self.gen !== gen) return;
+      clearTimeout(self.openTimer);
+      self.failedOpens = 0; self.stage = "auth"; self.stageAt = Date.now();
+      // the gateway signs the socket in as it opens; silence here is a stalled connection, not a slow one
+      self.authTimer = setTimeout(function () {
+        if (self.gen !== gen || self.ws !== ws) return;
+        self.failedAuths++; self.reason = "auth"; self.stage = "retry";
+        try { ws.close(); } catch (e) {}
+        self.setStatus(window.RW.tr("Reconnecting…")); self.later();
+      }, AUTH_MS);
+    };
     ws.onmessage = function (m) {
-      if (self.ws !== ws) return;
+      if (self.gen !== gen) return;
       var o; try { o = JSON.parse(m.data); } catch (e) { return; }
       var list = Array.isArray(o) ? o : [o];
       for (var i = 0; i < list.length; i++) self.handle(list[i]);
     };
     ws.onclose = function () {
-      if (self.ws !== ws) return;
-      self.ws = null; self.setStatus(window.RW.tr("Reconnecting…"));
+      if (self.gen !== gen) return;   // a stale callback from an older socket: discarded (the audit's "stale callbacks")
+      clearTimeout(self.openTimer); clearTimeout(self.authTimer);
+      self.gen++;   // anything this socket still had pending is void
+      self.ws = null; self.live = false;
+      self.setStatus(window.RW.tr("Reconnecting…"));
       for (var k in self.pending) { self.pending[k].reject(new Error("closed")); }
       self.pending = {}; self.subs = {};
-      // a websocket that never opened twice running (a too-old Safari, or a proxy that refuses it): plain HTTP from now on
-      // Reconnect via ingress websocket; never silently switch to simulated data.
+      // 1.2.0 WIP2: the retry that follows is the websocket again, with backoff below. The plain-HTTP bridge the old comment
+      // promised ("plain HTTP from now on") has no gateway routes in any shipped version and is deliberately not activated:
+      // see the investigation report, "the bridge" section.
       self.later();
     };
     ws.onerror = function () {};
@@ -141,7 +181,8 @@
   };
   HA.prototype.later = function () {
     var self = this; clearTimeout(this.retryTimer);
-    this.retryTimer = setTimeout(function () { self.open(); }, this.retry);
+    var wait = this.retry * (0.75 + Math.random() * 0.5);   // 1.2.0 WIP2: capped backoff with jitter (no retry storms)
+    this.retryTimer = setTimeout(function () { self.open(); }, wait);
     this.retry = Math.min(30000, this.retry * 1.8);
   };
   HA.prototype.setStatus = function (s) { this.status = s; if (this.onStatus) this.onStatus(s); };
@@ -151,6 +192,8 @@
     if (o.type === "auth_ok") { this.retry = 1000; this.haVersion = o.ha_version; this.ready(); return; }
     if (o.type === "result") {
       var p = this.pending[o.id]; if (!p) return; delete this.pending[o.id];
+      if (p.timer) clearTimeout(p.timer);
+      this.missed = 0;
       if (o.success) p.resolve(o.result); else p.reject(o.error || {});
       return;
     }
@@ -161,20 +204,30 @@
     var self = this;
     return new Promise(function (resolve, reject) {
       var id = self.nextId++; msg.id = id;
-      self.pending[id] = { resolve: resolve, reject: reject };
+      var entry = { resolve: resolve, reject: reject };
+      self.pending[id] = entry;
       if (self.viaBridge) {
         if (!self.bridge) { delete self.pending[id]; reject(new Error("offline")); return; }
         self.outbox.push(msg); if (!self.flushT) self.flushT = setTimeout(function () { self.flush(); }, 0);
         return;
       }
       if (!self.ws || self.ws.readyState !== 1) { delete self.pending[id]; reject(new Error("offline")); return; }
+      // 1.2.0 WIP2: a request that is never answered ends here, not in a promise that never settles
+      entry.timer = setTimeout(function () {
+        if (self.pending[id] !== entry) return;
+        delete self.pending[id]; entry.reject(new Error("timeout"));
+        self.missed++;
+        if (self.missed >= 2) { self.missed = 0; self.reason = "silent"; self.resume(); }   // the connection is dead: rebuild it
+      }, MSG_MS);
       self.ws.send(JSON.stringify(msg));
     });
   };
   HA.prototype.subscribe = function (eventType, fn) {
     var self = this, id = this.nextId;
-    this.subs[id] = fn;
-    return this.send({ type: "subscribe_events", event_type: eventType });
+    return this.send({ type: "subscribe_events", event_type: eventType }).then(function () {
+      self.subs[id] = fn;   // 1.2.0 WIP2: armed only on the acknowledgement (a rejected subscription no longer leaves a live-less handler)
+      return id;
+    }, function (err) { delete self.subs[id]; throw err; });
   };
   HA.prototype.call = function (domain, service, entity, data, returnResponse) {
     if (RW.Home && !RW.Home.connected && !returnResponse) return Promise.resolve(null);
@@ -185,7 +238,11 @@
   };
   HA.prototype.ready = function () {
     var self = this;
-    this.setStatus("Connected");
+    clearTimeout(this.openTimer); clearTimeout(this.authTimer);
+    this.failedAuths = 0; this.retry = 1000;
+    // 1.2.0 WIP2: the transport being up is not the app being live. "Connected" is set by Home.load once the initial state
+    // and a confirmed subscription exist; until then the status truthfully stays "Connecting..." (a first start) or
+    // "Reconnecting..." (after a drop, while the snapshot reloads).
     if (this.onReady) this.onReady();
     clearInterval(this.pinger);
     this.pingId = null;
@@ -195,6 +252,21 @@
       self.pingId = self.nextId++;
       try { self.ws.send(JSON.stringify({ type: "ping", id: self.pingId })); } catch (e) { self.resume(); }
     }, 15000);
+  };
+  /** Sanitised connection diagnostics (1.2.0 WIP2): stage, timings, retry counts and status codes only. No URLs, query
+      strings, cookies, tokens, nonces, PINs, display identifiers, entity names or household data are ever included. */
+  HA.prototype.diag = function () {
+    function engine() {
+      var ua = navigator.userAgent || "", w = /AppleWebKit\/([0-9.]+)/.exec(ua), v = /Version\/([0-9.]+)/.exec(ua);
+      if (w) return "AppleWebKit/" + w[1] + (v ? " Version/" + v[1] : "");
+      if (/Chrome|Chromium/.test(ua)) return "Blink";
+      return "Gecko";
+    }
+    return { app: "HomeMode " + (RW.version || ""), engine: engine(),
+             launch: (window.self !== window.top) ? "embedded" : (navigator.standalone ? "standalone" : "browser"),
+             stage: this.stage, stageMs: Date.now() - this.stageAt, bootMs: Date.now() - this.bootAt,
+             attempts: this.attempts, failedOpens: this.failedOpens, failedAuths: this.failedAuths, missed: this.missed,
+             reason: this.reason || "none", live: this.live, everLive: this.everLive, transport: this.viaBridge ? "bridge" : "websocket" };
   };
   RW.HA = HA;
 
@@ -216,19 +288,35 @@
     },
     load: function () {
       var self = this, ha = this.ha;
+      // 1.2.0 WIP2: one load at a time; the live subscription is confirmed before the snapshot is trusted; events that arrive
+      // while the snapshot loads are buffered and replayed after it; a rejected or unanswered step is retried with backoff
+      // instead of leaving the display half-loaded ("Connected" with nothing in it, or a stale snapshot with no live updates).
+      if (this.loading) return; this.loading = true;
+      ha.stage = "load"; ha.stageAt = Date.now();
+      this.buffering = true; this.buffer = [];
+      var live = ha.subscribe("state_changed", function (ev) {
+        if (self.buffering) { self.buffer.push(ev.data); return; }   // during the snapshot: buffered, applied once it lands
+        self.changed(ev.data);
+      }).then(function (id) {
+        var old = self.subId; self.subId = id;
+        if (old) { delete ha.subs[old]; ha.send({ type: "unsubscribe_events", subscription: old }).catch(function () {}); }   // one active subscription, not one per retry
+        return id;
+      });
       return Promise.all([
+        live.catch(function () { return null; }),   // rejected below with the rest, not silently
         ha.send({ type: "get_config" }),
         ha.send({ type: "config/area_registry/list" }).catch(function () { return []; }),
         ha.send({ type: "config/device_registry/list" }).catch(function () { return []; }),
         ha.send({ type: "config/entity_registry/list_for_display" }).catch(function () { return null; })
       ]).then(function (r) {
-        var cfg = r[0] || {};
+        if (r[0] === null) throw new Error("subscription");   // the live subscription was refused: the snapshot alone would be stale
+        var cfg = r[1] || {};   // r[0] is the confirmed subscription; the snapshot follows
         self.config = cfg;
-        self.deviceCount = (r[2] || []).length;
+        self.deviceCount = (r[3] || []).length;
         self.name = cfg.location_name || window.RW.tr("Home");
         self.unitF = !!(cfg.unit_system && /F/.test(cfg.unit_system.temperature || ""));
         var names = {}, deviceArea = {}, out = { byEntity: {}, hidden: {}, device: {}, platform: {} };
-        (r[1] || []).forEach(function (a) { names[a.area_id] = a.name; });
+        (r[2] || []).forEach(function (a) { names[a.area_id] = a.name; });
         // Home Assistant names a second area with the same name "Living Room (2)" (an integration added its own): that is the
         // same room to the person at the wall, so it joins "Living Room" (the owner's Home app showed both)
         var have = {}; Object.keys(names).forEach(function (k) { have[String(names[k]).toLowerCase()] = names[k]; });
@@ -236,8 +324,8 @@
           var m = /^(.*\S)\s*\(\d+\)$/.exec(String(names[k] || "")), base = m && have[m[1].toLowerCase()];
           if (base && base !== names[k]) names[k] = base;   // "Bedroom 2" stays its own room: only HA's "(2)" joins
         });
-        (r[2] || []).forEach(function (d) { if (d.area_id) deviceArea[d.id] = d.area_id; });
-        var ents = r[3] && r[3].entities;
+        (r[3] || []).forEach(function (d) { if (d.area_id) deviceArea[d.id] = d.area_id; });
+        var ents = r[4] && r[4].entities;
         if (ents) ents.forEach(function (e) {
           var area = e.ai || (e.di && deviceArea[e.di]);
           if (area && names[area]) out.byEntity[e.ei] = names[area];
@@ -252,12 +340,35 @@
         (states || []).forEach(function (s) { self.states[s.entity_id] = s; });
         self.climateOrder = (states || []).filter(function (s) { return s.entity_id.indexOf("climate.") === 0; }).map(function (s) { return s.entity_id; });
         self.rebuild();
-        self.connected = true;
+        // the buffered updates first, then live from here: nothing that changed during the snapshot is lost
+        self.buffering = false;
+        var held = self.buffer || []; self.buffer = [];
+        held.forEach(function (d) { self.changed(d); });
+        self.connected = true; self.loading = false; self.loadTries = 0;
+        clearTimeout(self.loadTimer);   // a retry timer left over from the failed attempts is abandoned (no duplicate load)
+        ha.live = true; ha.everLive = true; ha.stage = "live"; ha.stageAt = Date.now(); ha.reason = "";
+        ha.setStatus("Connected");
         self.emit("all");
-        ha.subscribe("state_changed", function (ev) { self.changed(ev.data); });
         self.loadWeather(); self.loadEvents();
         clearInterval(self.wTimer); self.wTimer = setInterval(function () { self.loadWeather(); self.loadEvents(); }, 15 * 60000);
-      }).catch(function (e) { console.warn("load failed", e); });
+      }).catch(function (e) {
+        console.warn("load failed", e);
+        self.buffering = false; self.buffer = []; self.loading = false; self.connected = false;
+        ha.reason = e && (e.message === "timeout") ? "silent" : (e && e.code && e.code !== "closed" ? "rejected" : "failed");
+        self.emit("status");
+        // a refused or unanswered step is retried with backoff: the display recovers on its own, and the panel says why meanwhile
+        // 1.2.0 WIP2.1 (the sustained-outage defect): the first five retries back off quickly; after that the display
+        // keeps trying at a capped, jittered low frequency for as long as the socket is healthy, so a prolonged outage
+        // (six refused snapshots in a row, a Home Assistant restarting for minutes) still recovers by itself instead of
+        // stopping at six attempts with "connected" false. The panel's "keeps retrying in the background" is now always true.
+        self.loadTries = (self.loadTries || 0) + 1;
+        var wait = (self.loadTries <= 5 ? Math.min(20000, 800 * Math.pow(1.8, self.loadTries)) : 30000) * (0.75 + Math.random() * 0.5);
+        clearTimeout(self.loadTimer);
+        self.loadTimer = setTimeout(function () {
+          if (self.loading) return;   // a load from another path (the pinger's resume) owns the cycle
+          if (ha.ws && ha.ws.readyState === 1) self.load();   // only while the transport is up: a dead socket reconnects itself
+        }, wait);
+      });
     },
     changed: function (d) {
       var id = d.entity_id, s = d.new_state;
@@ -276,7 +387,7 @@
         var i = this.accessories.indexOf(old); this.accessories[i] = a; this.index[id] = a;
         this.emit({ id: id });
       } else if (old || a || dom === "scene" || dom === "script" || dom === "camera") { this.rebuild(); this.emit("all"); }
-      else if (dom === "sensor") {
+      else if (dom === "sensor" || dom === "update") {
         // Power, battery and other raw sensors are used by dashboard tiles even
         // though map() only makes temperature/humidity accessories. Redraw the
         // tiles that show this entity, including when it becomes unavailable or

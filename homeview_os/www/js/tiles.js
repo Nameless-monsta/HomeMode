@@ -157,7 +157,7 @@
     var subTop = o.top + tS * 0.705 + o.gap - (lines[1] - 1) * pS, titleTop = o.top - (lines[0] - 1) * pT - (lines[1] - 1) * pS;
     // the label band starts at the top of the title's line box: a tap from there down opens the page (face.js inBand)
     root.bandTop = titleTop - (0.952 - 0.7046) * tS;
-    root.titleTop = titleTop;
+    root.titleTop = titleTop; root._hvFullTitle = String(o.title);   // the whole name, for the accessible label (never the cut form)
     var te = RW.textBox(shownT, { x: o.x, top: titleTop, w: o.avail, size: tSize, weight: 600, lines: lines[0], opacity: o.titleOpacity });
     if (lines[0] === 2) te.style.whiteSpace = "pre-line";
     te.setAttribute("data-role", "title"); root.appendChild(te);
@@ -410,6 +410,7 @@
     };
     stepper(-1, w * 0.138); stepper(1, w * 0.862);
     var names = heroLabels(t, on);
+    if (RW.Alias) { var alias = RW.Alias.title(c); if (alias != null) names = { title: alias, subtitle: names.subtitle }; }
     labels(root, { title: names.title, subtitle: names.subtitle, x: w / 2, top: labelTop, avail: Math.max(20, Math.min(w * 0.62, w - 2 * inset)), tSize: 34 * ts, sSize: 34.5 * ts, gap: 44 * ts - 34 * ts * 0.705, titleOpacity: on ? 0.75 : 1, subOpacity: on ? 0.45 : 0.6, lines: [1, 1] });
     return { on: on, hero: src };
   };
@@ -529,7 +530,7 @@
   T.accessory = function (c, root) {
     var a = accOf(c.it);
     if (!a) return missing(c, root, window.RW.tr("Accessory"), c.it.icon || "questionmark.square.dashed");
-    if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.widget(root,a); return; }
+    if (RW.Appliances && RW.Appliances.handles(a)) { RW.Appliances.widget(root, a, RW.Alias ? RW.Alias.title(c) : null); return; }
     var held = c.settled && Date.now() < c.settled.until;
     if (held) { a = Object.create ? Object.create(a) : a; a.isOn = c.settled.level > 0; a.level = c.settled.level; }
     var on = a.isOn && a.reachable && a.kind !== "lock";
@@ -561,6 +562,7 @@
     // a garage door named for its room ("Garage Door" in Garage) keeps its whole name, not a bare "Door"; the room isn't said twice
     if (!held && a.kind === "garage" && /^(door|gate)$/i.test(names.title) && a.name) names = { title: a.name, subtitle: a.reachable ? (a.statusText || RW.stateText(a)) : window.RW.tr("No Response") };
     if (held) names = { title: names.title, subtitle: c.settled.level > 0 ? Math.round(c.settled.level) + "%" : window.RW.tr("Off") };
+    if (RW.Alias) { var alias = RW.Alias.title(c); if (alias != null) names = { title: alias, subtitle: names.subtitle }; }   // this tile's own name (homeview-tile-alias.js)
     var sym = c.it.icon || smartGlyph(a) || RW.symbol(a), bulb = sym === "lightbulb.fill";
     var res;
     {
@@ -794,7 +796,7 @@
     }
     if (r.items.length < 2) { root.style.color = "#fff"; hmLabel(root, c, window.RW.tr("Rotating"), window.RW.tr("Add one more"), false, function (cx, cy, k, s) { root.appendChild(glyph("square.stack.3d.up.fill", 77 * s * k, cx, cy)); }); return { on: false }; }
     var i = (Math.floor(Date.now() / 1000 / r.interval)) % r.items.length;
-    var sub = { it: { id: c.it.id + "." + i, kind: r.items[i][0], param: r.items[i][1], size: c.it.size }, p: c.p, w: c.w, h: c.h, k: c.k, dark: c.dark };
+    var sub = { it: { id: c.it.id + "." + i, kind: r.items[i][0], param: r.items[i][1], size: c.it.size }, p: c.p, w: c.w, h: c.h, k: c.k, dark: c.dark, face: c.face };
     var res = (T[sub.it.kind] || T.photo)(sub, root) || {};
     var dots = RW.el("div", "dots");
     for (var j = 0; j < r.items.length; j++) dots.appendChild(RW.el("i", j === i ? "on" : ""));
@@ -1559,7 +1561,7 @@
     if (it.kind === "haSunAir" || open === "weather") { RW.App.openScreen("weather", rect); return true; }
     if (open === "reminders" || it.kind === "haTodo") { if (RW.App.screens.reminders) RW.App.openScreen("reminders", rect); else if (RW.openApp) RW.openApp("reminders", rect); return true; }
     if (it.kind === "haSecurity" || it.kind === "haOpenings" || it.kind === "haPeople" || it.kind === "haBatteries") { RW.App.openScreen("homeApp", rect); return true; }
-    if (open && Home.byId(open)) { RW.App.openDetail(open, rect, face); return true; }
+    if (open && Home.byId(open)) { RW.App.openDetail(open, rect, face && face.tiles && face.tiles[it.id] && face.tileRef ? face.tileRef(face.tiles[it.id]) : face); return true; }
     if (open && RW.App.openDetail) { RW.App.openScreen("homeApp", rect); return true; }
     return false;
   };

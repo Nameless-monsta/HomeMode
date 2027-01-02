@@ -113,3 +113,11 @@ html.reduce .fx .hf-ring-next,html.reduce .fx .hf-ring-prev,html.reduce .fx .hf-
 /* Explicit edge spacers avoid the trailing flex padding bug in older WebKit. */
 .fx .hf-editor-category-track::before,.fx .hf-editor-category-track::after{content:"";flex:0 0 var(--hf-category-pad,0px);height:1px;pointer-events:none}
 .fx .hv-vertical-options button.fx-opt{width:100%;font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointer}
+/* Depth Effect (faces-extra.js): the two choices drawn small: the clock over the picture, or a subject in front of it */
+.hv-mini-depth{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#537f75,#d3ab76)}
+.hv-mini-depth .num{position:relative;font-size:22px;font-weight:700;color:#fff;z-index:1}
+.hv-mini-depth i{position:absolute;display:block;z-index:0}
+.hv-mini-depth .a{left:16%;bottom:0;width:48%;height:46%;border-radius:50% 50% 0 0/70% 70% 0 0;background:#3b3f4a}
+.hv-mini-depth .b{left:28%;bottom:40%;width:24%;height:24%;border-radius:50%;background:#f1d6b8}
+.hv-mini-depth.on .a,.hv-mini-depth.on .b{z-index:2}
+.hv-depth-status{color:rgba(235,243,248,.75);text-align:center}

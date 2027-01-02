@@ -38,10 +38,10 @@
     }
     return {mode:"detail"};
   }
-  function quick(a,rect,onDetail) {
+  function quick(a,rect,onDetail,ref) {
     var p=quickPlan(a), id=a&&a.id;
     if (p.mode==="camera") { if(RW.LiveCamera) RW.LiveCamera.open(id); else if(onDetail) onDetail(id,rect); return; }
-    if (p.mode==="detail") { (onDetail||RW.App.openDetail)(id,rect); return; }
+    if (p.mode==="detail") { (onDetail||RW.App.openDetail)(id,rect,ref); return; }
     if (p.mode==="service") {
       // Keep the existing optimistic feedback for the original supported accessory types; use real state for TV power.
       if (a.kind==="media") send(p.cmd).catch(function(){if(Home.emit) Home.emit("all");});
@@ -187,18 +187,18 @@
     if(num(a.color_temp_kelvin)){var t=clamp((+a.color_temp_kelvin-2200)/4300,0,1);return rgbHex([255-35*t,166+78*t,70+185*t]);}
     return "#efb458";
   }
-  function deviceFrame(inner,layer,id,kind){
+  function deviceFrame(inner,layer,id,kind,ref){
     inner.classList.add("hv-full-control","hv-"+kind+"-full");
     var frame=RW.el("div","hv-device-surface"),header=RW.el("div","hv-device-header"),close=RW.el("button","hv-device-close",RW.icon("xmark",24)),title=RW.el("div","hv-device-title"),time=RW.el("div","hv-device-clock num");
-    close.type="button";close.setAttribute("aria-label",RW.tr("Close"));close.onclick=function(){layer.close();};
+    close.type="button";close.setAttribute("aria-label",RW.tr("Close"));close.onclick=function(){layer.close();};if(RW.Alias)RW.Alias.mount(title,id,ref);   // from a tile: tappable to rename (homeview-tile-alias.js)
     time.setAttribute("data-clock","1");time.textContent=RW.clock(new Date());
     header.appendChild(close);header.appendChild(title);header.appendChild(time);frame.appendChild(header);inner.appendChild(frame);
     return {frame:frame,title:title,time:time};
   }
-  function fullControls(inner,layer,id,kind){
+  function fullControls(inner,layer,id,kind,ref){
     var fan=kind==="fan",keyLevel=fan?"speed":"brightness";
     function snap(v){var r=get(keyLevel);return fan&&r?Math.round(clamp(Math.round(v/r.step)*r.step,0,100)):v;}
-    var shell=deviceFrame(inner,layer,id,fan?"light":kind),frame=shell.frame,title=shell.title,time=shell.time;
+    var shell=deviceFrame(inner,layer,id,fan?"light":kind,ref),frame=shell.frame,title=shell.title,time=shell.time;
     var field=RW.el("div","hv-device-field"),status=RW.el("div","hv-device-status"),options=RW.el("button","hv-device-options"),panel=RW.el("div","hv-device-panel");
     status.setAttribute("role","status");options.type="button";panel.hidden=true;
     frame.appendChild(field);frame.appendChild(status);frame.appendChild(options);frame.appendChild(panel);
@@ -302,7 +302,7 @@
     }
     function refresh(){
       if(closed||active||busy||Date.now()<hold)return;
-      var a=Home.byId(id);title.textContent=a?a.name:id;rows=currentRows();
+      var a=Home.byId(id);if(RW.Alias)RW.Alias.setText(title,id,ref);else title.textContent=a?a.name:id;rows=currentRows();
       options.hidden=!fan&&!panelRows().length;field.setAttribute("aria-disabled",String(!available(id)));
       if(fan||kind==="light"){var r=get(keyLevel);level=r?r.value:0;color=fan?"#74d3ff":colorForLight(id);paintLight();}
       else paintClimate();
@@ -314,15 +314,15 @@
     refresh();
   }
 
-  function open(id,from) {
+  function open(id,from,ref) {
     if(!Home.byId(id))return;
-    if(RW.FanPanel&&RW.FanPanel.handles(id)&&!findRow(controls(id),"speed")){RW.FanPanel.open(id,from);return;}
-    var l=RW.App.morph(from,"#252b36",true,function(inner,layer){layer.name="accessoryControls";var d=domain(id);if(d==="fan")fullControls(inner,layer,id,"fan");else if(d==="light"&&findRow(controls(id),"brightness"))fullControls(inner,layer,id,"light");else if(d==="climate")fullControls(inner,layer,id,"climate");else page(inner,layer,id);});l.open();
+    if(RW.FanPanel&&RW.FanPanel.handles(id)&&!findRow(controls(id),"speed")){RW.FanPanel.open(id,from,ref);return;}
+    var l=RW.App.morph(from,"#252b36",true,function(inner,layer){layer.name="accessoryControls";var d=domain(id);if(d==="fan")fullControls(inner,layer,id,"fan",ref);else if(d==="light"&&findRow(controls(id),"brightness"))fullControls(inner,layer,id,"light",ref);else if(d==="climate")fullControls(inner,layer,id,"climate",ref);else page(inner,layer,id,ref);});l.open();
   }
-  function page(inner,layer,id) {
+  function page(inner,layer,id,ref) {
     inner.classList.add("hv-ac-page");
     var header=RW.el("div","hv-ac-header"),back=RW.el("button","hv-ac-back",RW.icon("chevron.left",22)),head=RW.el("div","hv-ac-heading");
-    back.type="button";back.setAttribute("aria-label",RW.tr("Back"));back.addEventListener("click",function(){layer.close();});header.appendChild(back);header.appendChild(head);inner.appendChild(header);
+    back.type="button";back.setAttribute("aria-label",RW.tr("Back"));back.addEventListener("click",function(){layer.close();});if(RW.Alias)RW.Alias.mount(head,id,ref);header.appendChild(back);header.appendChild(head);inner.appendChild(header);
     var scroll=RW.el("div","rw-scroll hv-ac-scroll"),body=RW.el("div","hv-ac-body");scroll.appendChild(body);inner.appendChild(scroll);
     var feedback=RW.el("div","hv-ac-feedback");feedback.setAttribute("role","status");inner.appendChild(feedback);
     var advanced=false,active=false,busy=false,serial=0,current=[],defer=null;
@@ -341,7 +341,7 @@
     function render() {
       if(layer.closing||active||busy)return;
       var a=Home.byId(id),at=attrs(id);if(!a)return;
-      var y=scroll.scrollTop;head.textContent=a.name;
+      var y=scroll.scrollTop;if(RW.Alias)RW.Alias.setText(head,id,ref);else head.textContent=a.name;
       current=all(id);
       var state=available(id)?RW.stateText(a):"Unavailable",sub=esc(a.room||"");
       var hero='<section class="hv-ac-hero"><div class="hv-ac-symbol'+(a.isOn&&available(id)?" active":"")+'">'+RW.icon(RW.symbol(a),42)+'</div><div class="hv-ac-identity"><div class="hv-ac-room">'+sub+'</div><div class="hv-ac-state">'+esc(state)+'</div>';

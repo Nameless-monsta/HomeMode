@@ -764,7 +764,9 @@
       inner.appendChild(root);
       // the Timers app: the tab it opens on is the one asked for, else the last one used (Timers the first time)
       var tab = want0 != null ? want0 : Timers.items.length ? 0 : RW.clamp(RW.load("clock.tab", null) == null ? 0 : +RW.load("clock.tab", 0) || 0, 0, 2);   // the app is called Timers: Timers first
-      var tabs = RW.el("div", "ck-tabs"), NAMES = [[2, window.RW.tr("World Clock"), "globe"], [1, window.RW.tr("Alarms"), "alarm.fill"], [0, window.RW.tr("Timers"), "timer"]];
+      var NAMES = [[2, window.RW.tr("World Clock"), "globe"], [1, window.RW.tr("Alarms"), "alarm.fill"], [0, window.RW.tr("Timers"), "timer"]];
+      if (RW.Access && RW.Access.restricted() && !RW.Access.app("alarms")) NAMES = NAMES.filter(function (n) { return n[0] !== 1; });   // Guest Mode: no Alarms tab unless the owner allows it
+      var tabs = RW.el("div", "ck-tabs");
       function drawTabs() {
         var h = Math.max(44 * u, 46), fs = Math.max(24 * u, 23);   // labels never under 22 pt (review)
         tabs.style.cssText = "bottom:" + px(30 * u) + ";height:" + px(h + 12 * u) + ";padding:" + px(6 * u) + ";border-radius:" + px((h + 12 * u) / 2);
